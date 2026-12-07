@@ -23,7 +23,7 @@ class EmailQueueRepository extends EntityRepository
             ->andWhere('c.id IS NULL OR c.isActive = 1')
             ->andWhere('q.sendAt IS NULL OR q.sendAt <= :now')
             ->orderBy('q.createdAt', 'DESC')
-            ->setParameter('now', new \DateTime())
+            ->setParameter('now', new \DateTimeImmutable())
             ->setParameter('status', $status)
         ;
 

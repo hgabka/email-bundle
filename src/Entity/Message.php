@@ -44,11 +44,11 @@ class Message implements TranslatableInterface
     #[ORM\Column(name: 'bcc_data', type: 'json', nullable: true)]
     protected ?array $bccData = null;
 
-    #[ORM\Column(name: 'send_at', type: 'datetime', nullable: true)]
-    protected ?\DateTime $sendAt = null;
+    #[ORM\Column(name: 'send_at', type: 'datetime_immutable', nullable: true)]
+    protected ?\DateTimeImmutable $sendAt = null;
 
-    #[ORM\Column(name: 'sent_at', type: 'datetime', nullable: true)]
-    protected ?\DateTime $sentAt = null;
+    #[ORM\Column(name: 'sent_at', type: 'datetime_immutable', nullable: true)]
+    protected ?\DateTimeImmutable $sentAt = null;
 
     #[ORM\Column(name: 'status', type: 'string', length: 20)]
     protected ?string $status = MessageStatusEnum::STATUS_INIT;
@@ -121,12 +121,12 @@ class Message implements TranslatableInterface
         return $this;
     }
 
-    public function getSendAt(): ?\DateTime
+    public function getSendAt(): ?\DateTimeImmutable
     {
         return $this->sendAt;
     }
 
-    public function setSendAt(?\DateTime $sendAt = null): self
+    public function setSendAt(?\DateTimeImmutable $sendAt = null): self
     {
         $this->sendAt = $sendAt;
 
@@ -264,12 +264,12 @@ class Message implements TranslatableInterface
         return $this;
     }
 
-    public function getSentAt(): ?\DateTime
+    public function getSentAt(): ?\DateTimeImmutable
     {
         return $this->sentAt;
     }
 
-    public function setSentAt(?\DateTime $sentAt): self
+    public function setSentAt(?\DateTimeImmutable $sentAt): self
     {
         $this->sentAt = $sentAt;
 

@@ -42,8 +42,8 @@ class EmailQueue extends AbstractQueue
     #[ORM\Column(name: 'content_html', type: 'text', nullable: true)]
     protected ?string $contentHtml = null;
 
-    #[ORM\Column(name: 'send_at', type: 'datetime', nullable: true)]
-    protected ?\DateTime $sendAt = null;
+    #[ORM\Column(name: 'send_at', type: 'datetime_immutable', nullable: true)]
+    protected ?\DateTimeImmutable $sendAt = null;
 
     #[ORM\ManyToOne(targetEntity: EmailCampaign::class, cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'email_campaign_id', nullable: true, referencedColumnName: 'id', onDelete: 'CASCADE')]
@@ -133,12 +133,12 @@ class EmailQueue extends AbstractQueue
         return $this;
     }
 
-    public function getSendAt(): ?\DateTime
+    public function getSendAt(): ?\DateTimeImmutable
     {
         return $this->sendAt;
     }
 
-    public function setSendAt(?\DateTime $sendAt): self
+    public function setSendAt(?\DateTimeImmutable $sendAt): self
     {
         $this->sendAt = $sendAt;
 

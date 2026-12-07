@@ -278,7 +278,7 @@ class MessageSender
                 if ($mailer->send($mail)) {
                     $this->log('Email kuldese sikeres. Email: ' . $email);
 
-                    $message->setSentAt(new \DateTime());
+                    $message->setSentAt(new \DateTimeImmutable());
                     ++$sent;
                 } else {
                     $this->log('Email kuldes sikertelen. Email: ' . $email);
@@ -307,7 +307,7 @@ class MessageSender
         $sendAt = $message->getSendAt();
         $message->setStatus(MessageStatusEnum::STATUS_KULDENDO);
 
-        if (empty($sendAt) || $sendAt < new \DateTime()) {
+        if (empty($sendAt) || $sendAt < new \DateTimeImmutable()) {
             $this->addMessageToQueue($message);
         } else {
             $this->doctrine->getManager()->flush();
