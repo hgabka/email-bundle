@@ -6,17 +6,17 @@ use Symfony\Component\PropertyAccess\PropertyAccess;
 
 abstract class AbstractMessageRecipientType extends AbstractRecipientType implements MessageRecipientTypeInterface
 {
-    public function getMessageVariables()
+    public function getMessageVariables(): array
     {
         return [];
     }
 
-    public function alterHtmlBody($html, $params, $locale)
+    public function alterHtmlBody($html, $params, $locale): string
     {
         return $html;
     }
 
-    public function getVariableValues($params)
+    public function getVariableValues($params): array
     {
         if (empty($this->getMessageVariables())) {
             return [];
@@ -35,7 +35,7 @@ abstract class AbstractMessageRecipientType extends AbstractRecipientType implem
         return $result;
     }
 
-    public function getFormTemplate()
+    public function getFormTemplate(): ?string
     {
         return null;
     }

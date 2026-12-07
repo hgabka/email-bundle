@@ -10,75 +10,75 @@ interface RecipientTypeInterface
     /**
      * @return mixed
      */
-    public function getName();
+    public function getName(): string;
 
     /**
      * @return mixed
      */
-    public function addFormFields(FormBuilderInterface $formBuilder);
+    public function addFormFields(FormBuilderInterface $formBuilder): void;
 
     /**
      * @return mixed
      */
-    public function getParams();
+    public function getParams(): ?array;
 
     /**
      * @return mixed
      */
-    public function getStaticParams();
+    public function getStaticParams(): array;
 
     /**
      * @param mixed $name
      *
      * @return mixed
      */
-    public function getStaticParam($name);
+    public function getStaticParam($name): mixed;
 
     /**
      * @param mixed $staticParams
      *
      * @return mixed
      */
-    public function setStaticParams($staticParams);
+    public function setStaticParams($staticParams): static;
 
     /**
      * @return mixed
      */
-    public function setParams(array $params);
+    public function setParams(array $params): void;
 
     /**
      * @return mixed
      */
-    public function getRecipients();
+    public function getRecipients(): array;
 
     /**
      * @return mixed
      */
-    public function getTitle();
+    public function getTitle(): string;
 
     /**
      * @return mixed
      */
-    public function getRecipientCount();
+    public function getRecipientCount(): int;
 
     /**
      * @return mixed
      */
-    public function setManager(RecipientManager $manager);
+    public function setManager(RecipientManager $manager): void;
 
     /**
      * @return mixed
      */
-    public function isPublic();
+    public function isPublic(): bool;
 
     /**
      * @return mixed
      */
-    public function getPriority();
+    public function getPriority(): ?int;
 
-    public function getParamDefaults();
+    public function getParamDefaults(): array;
 
-    public function getFormTemplate();
+    public function getFormTemplate(): ?string;
 
-    public function setPriority($priority);
+    public function setPriority($priority): void;
 }

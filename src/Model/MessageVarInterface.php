@@ -16,7 +16,7 @@ interface MessageVarInterface
 
     public function isEnabled(?Message $message): bool;
 
-    public function setPriority(?int $priority);
+    public function setPriority(?int $priority): static;
 
     public function getPriority(): ?int;
 

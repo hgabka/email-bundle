@@ -72,7 +72,7 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         return true;
     }
 
-    protected function computeRecipients()
+    protected function computeRecipients(): array|string
     {
         if (empty($this->getRecipientEmail())) {
             return [];

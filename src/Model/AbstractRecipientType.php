@@ -35,7 +35,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         $this->translator = $translator;
     }
 
-    public function getParams()
+    public function getParams(): ?array
     {
         return $this->params;
     }
@@ -87,7 +87,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return $recipients;
     }
 
-    public function getRecipients()
+    public function getRecipients(): array
     {
         if (null === $this->recipients) {
             $this->recipients = $this->createRecipients();
@@ -103,17 +103,16 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return !\is_array($recipients) ? 0 : \count($recipients);
     }
 
-    public function addFormFields(FormBuilderInterface $formBuilder)
+    public function addFormFields(FormBuilderInterface $formBuilder): void
     {
-        return $formBuilder;
     }
 
-    public function isPublic()
+    public function isPublic(): bool
     {
         return false;
     }
 
-    public function getPriority()
+    public function getPriority(): ?int
     {
         return $this->priority;
     }
@@ -141,37 +140,37 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return $this;
     }
 
-    public function getStaticParam($name)
+    public function getStaticParam($name): mixed
     {
         return $this->getStaticParams[$name] ?? null;
     }
 
-    public function getParamDefaults()
+    public function getParamDefaults(): array
     {
         return [];
     }
 
-    public function alterHtmlBody($html, $params, $locale)
+    public function alterHtmlBody($html, $params, $locale): string
     {
         return $html;
     }
 
-    public function getVariableValues($params)
+    public function getVariableValues($params): array
     {
         return [];
     }
 
-    public function getMessageVariables()
+    public function getMessageVariables(): array
     {
         return [];
     }
 
-    public function getFormTemplate()
+    public function getFormTemplate(): ?string
     {
         return null;
     }
 
-    abstract protected function computeRecipients();
+    abstract protected function computeRecipients(): array|string;
 
     protected function getRecipientDisplay($recipient)
     {

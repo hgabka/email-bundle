@@ -73,7 +73,7 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         return $this->subscriptionEnabled;
     }
 
-    public function getParams()
+    public function getParams(): ?array
     {
         if (\is_array($this->params)) {
             $this->params['addUnsubscribe'] = \array_key_exists('addUnsubscribe', $this->params) ? (bool) $this->params['addUnsubscribe'] : false;
@@ -103,7 +103,7 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         return $defaults;
     }
 
-    public function alterHtmlBody($html, $params, $locale)
+    public function alterHtmlBody($html, $params, $locale): string
     {
         $unsub = $this->getParams()['addUnsubscribe'] ?? null;
         if (!$unsub) {
