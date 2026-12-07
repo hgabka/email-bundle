@@ -14,8 +14,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class MessageListAdmin extends AbstractAdmin
 {
-    /** @var SubscriptionManager */
-    protected $manager;
+    protected ?SubscriptionManager $manager = null;
 
     public function getManager()
     {

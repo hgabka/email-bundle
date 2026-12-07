@@ -10,26 +10,19 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class BuildTemplateMailEvent extends Event
 {
-    /** @var MailBuilder */
-    protected $builder;
+    protected ?MailBuilder $builder = null;
 
-    /** @var ParamSubstituter */
-    protected $paramSubstituter;
+    protected ?ParamSubstituter $paramSubstituter = null;
 
-    /** @var Message */
-    protected $message;
+    protected ?Message $message = null;
 
-    /** @var EmailTemplateTypeInterface */
-    protected $templateType;
+    protected ?EmailTemplateTypeInterface $templateType = null;
 
-    /** @var string */
-    protected $body;
+    protected ?string $body = null;
 
-    /** @var string */
-    protected $locale;
+    protected ?string $locale = null;
 
-    /** @var array */
-    protected $params;
+    protected ?array $params = null;
 
     public function getBuilder(): ?MailBuilder
     {

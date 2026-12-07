@@ -10,7 +10,7 @@ abstract class MessageStatusEnum
     public const STATUS_ELKULDVE = 'elkuldve';
 
     /** @var array user friendly named type */
-    protected static $statusName = [
+    protected static array $statusName = [
         self::STATUS_INIT => 'hg_email.statuses.init',
         self::STATUS_KULDENDO => 'hg_email.statuses.kuldendo',
         self::STATUS_FOLYAMATBAN => 'hg_email.statuses.folyamatban',

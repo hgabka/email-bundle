@@ -15,17 +15,11 @@ class EmailParser
     /**
      * @var array of string (each element is a line)
      */
-    protected $rawBodyLines;
+    protected ?array $rawBodyLines = null;
 
-    /**
-     * @var bool
-     */
-    private $isImapExtensionAvailable = false;
+    private bool $isImapExtensionAvailable = false;
 
-    /**
-     * @var string
-     */
-    private $emailRawContent;
+    private ?string $emailRawContent = null;
 
     /**
      * @param string $emailRawContent

@@ -29,8 +29,7 @@ use function is_callable;
 
 class MessageSender
 {
-    /** @var array */
-    protected $config;
+    protected ?array $config = null;
 
     /** @var bool */
     protected $forceLog = false;

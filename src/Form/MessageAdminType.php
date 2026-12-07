@@ -23,8 +23,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 
 class MessageAdminType extends AbstractType
 {
-    /** @var MailBuilder */
-    private $mailBulder;
+    private ?MailBuilder $mailBulder = null;
 
     public function __construct(
         private ?EntityManager $manager = null,

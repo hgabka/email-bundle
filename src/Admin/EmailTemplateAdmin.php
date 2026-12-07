@@ -30,17 +30,13 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class EmailTemplateAdmin extends AbstractAdmin
 {
-    /** @var MailBuilder */
-    private $builder;
+    private ?MailBuilder $builder = null;
 
-    /** @var AuthorizationCheckerInterface */
-    private $authChecker;
+    private ?AuthorizationCheckerInterface $authChecker = null;
 
-    /** @var TemplateTypeManager */
-    private $templateTypeManager;
+    private ?TemplateTypeManager $templateTypeManager = null;
 
-    /** @var HgabkaUtils */
-    private $utils;
+    private ?HgabkaUtils $utils = null;
 
     public function setBuilder(MailBuilder $builder): void
     {

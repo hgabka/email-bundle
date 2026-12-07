@@ -10,22 +10,17 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 abstract class AbstractRecipientType implements RecipientTypeInterface
 {
-    /** @var MailBuilder */
-    protected $builder;
+    protected ?MailBuilder $builder = null;
 
-    /** @var array */
-    protected $params;
+    protected ?array $params = null;
 
-    /** @var array */
-    protected $staticParams;
+    protected ?array $staticParams = null;
 
     protected $recipients;
 
-    /** @var RecipientManager */
-    protected $manager;
+    protected ?RecipientManager $manager = null;
 
-    /** @var TranslatorInterface */
-    protected $translator;
+    protected ?TranslatorInterface $translator = null;
 
     protected $priority;
 

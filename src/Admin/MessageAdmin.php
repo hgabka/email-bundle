@@ -27,18 +27,15 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class MessageAdmin extends AbstractAdmin
 {
-    protected $accessMapping = [
+    protected array $accessMapping = [
         'prepare' => 'PREPARE',
     ];
 
-    /** @var HgabkaUtils */
-    protected $utils;
+    protected ?HgabkaUtils $utils = null;
 
-    /** @var MailBuilder */
-    private $builder;
+    private ?MailBuilder $builder = null;
 
-    /** @var AuthorizationCheckerInterface */
-    private $authChecker;
+    private ?AuthorizationCheckerInterface $authChecker = null;
 
     public function setUtils(HgabkaUtils $utils): void
     {

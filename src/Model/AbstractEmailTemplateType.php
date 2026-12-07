@@ -86,7 +86,7 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 
     public function setComment(?string $comment): self
     {
-        $this->comment = $comment;
+        $this->comment = $comment ?? '';
 
         return $this;
     }

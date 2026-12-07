@@ -11,11 +11,9 @@ class MailerEvent extends Event
     public const EVENT_MAIL_SENT = 'email.log.mail_sent';
     public const EVENT_ADD_HEADERS = 'email.add_headers';
 
-    /** @var Email */
-    private $message;
+    private ?Email $message = null;
 
-    /** @var array */
-    private $parameters;
+    private ?array $parameters = null;
 
     private $returnValue;
 

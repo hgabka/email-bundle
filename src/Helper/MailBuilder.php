@@ -31,10 +31,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class MailBuilder
 {
-    /** @var array */
-    protected $config;
+    protected ?array $config = null;
 
-    protected $messageVars = [];
+    protected array $messageVars = [];
 
     /** @var iterable<MessageVarInterface>|null tagged (hg_email.message_var) services, ordered by tag priority */
     private ?iterable $pendingMessageVars;

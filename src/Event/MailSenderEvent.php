@@ -7,8 +7,7 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class MailSenderEvent extends Event
 {
-    /** @var array */
-    protected $senderData;
+    protected ?array $senderData = null;
 
     /**
      * MailSenderEvent constructor.

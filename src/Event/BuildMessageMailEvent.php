@@ -9,23 +9,17 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class BuildMessageMailEvent extends Event
 {
-    /** @var MailBuilder */
-    protected $builder;
+    protected ?MailBuilder $builder = null;
 
-    /** @var Message */
-    protected $message;
+    protected ?Message $message = null;
 
-    /** @var MessageRecipientTypeInterface */
-    protected $recipientType;
+    protected ?MessageRecipientTypeInterface $recipientType = null;
 
-    /** @var string */
-    protected $body;
+    protected ?string $body = null;
 
-    /** @var array */
-    protected $params;
+    protected ?array $params = null;
 
-    /** @var string */
-    protected $locale;
+    protected ?string $locale = null;
 
     public function getBuilder(): ?MailBuilder
     {

@@ -12,8 +12,7 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 
 class SubscriptionManager
 {
-    /** @var bool */
-    protected $editableLists;
+    protected ?bool $editableLists = null;
 
     /**
      * SubscriptionManager constructor.

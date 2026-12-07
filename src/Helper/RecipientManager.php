@@ -31,8 +31,7 @@ class RecipientManager
 
     private ?iterable $pendingMessageRecipientTypes;
 
-    /** @var array */
-    protected $excludedRecipientClasses;
+    protected ?array $excludedRecipientClasses = null;
 
     /**
      * RecipientManager constructor.

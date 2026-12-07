@@ -9,8 +9,7 @@ use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 
 class BounceChecker
 {
-    /** @var array */
-    protected $config;
+    protected ?array $config = null;
 
     /**
      * BounceChecker constructor.

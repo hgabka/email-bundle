@@ -16,8 +16,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class EmailLayoutAdmin extends AbstractAdmin
 {
-    /** @var MailBuilder */
-    protected $mailBuilder;
+    protected ?MailBuilder $mailBuilder = null;
 
     public function getMailBuilder(): ?MailBuilder
     {

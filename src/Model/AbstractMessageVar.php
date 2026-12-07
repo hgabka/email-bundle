@@ -9,8 +9,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 abstract class AbstractMessageVar implements MessageVarInterface
 {
-    /** @var TranslatorInterface */
-    protected $translator;
+    protected ?TranslatorInterface $translator = null;
 
     protected $placeholder;
 

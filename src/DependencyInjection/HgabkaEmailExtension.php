@@ -16,8 +16,7 @@ use Symfony\Component\DependencyInjection\Loader;
 
 class HgabkaEmailExtension extends Extension implements PrependExtensionInterface
 {
-    /** @var string */
-    protected $formTypeTemplate = '@HgabkaEmail/Form/fields.html.twig';
+    protected string $formTypeTemplate = '@HgabkaEmail/Form/fields.html.twig';
 
     /**
      * {@inheritdoc}

@@ -16,8 +16,7 @@ class EmailVoter extends Voter
 {
     public const EDIT = 'edit';
 
-    /** @var string */
-    protected $editorRole;
+    protected ?string $editorRole = null;
 
     /**
      * BannerVoter constructor.

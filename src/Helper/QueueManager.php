@@ -29,14 +29,11 @@ class QueueManager
     /** @var bool */
     protected $forceLog = false;
 
-    /** @var MailBuilder */
-    protected $mailBuilder;
+    protected ?MailBuilder $mailBuilder = null;
 
-    /** @var string */
-    protected $messageReturnPath;
+    protected ?string $messageReturnPath = null;
 
-    /** @var string */
-    protected $emailReturnPath;
+    protected ?string $emailReturnPath = null;
 
     public function __construct(
         protected Registry $doctrine,

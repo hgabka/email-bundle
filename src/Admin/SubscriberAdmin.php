@@ -21,11 +21,9 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class SubscriberAdmin extends AbstractAdmin
 {
-    /** @var SubscriptionManager */
-    protected $manager;
+    protected ?SubscriptionManager $manager = null;
 
-    /** @var HgabkaUtils */
-    protected $utils;
+    protected ?HgabkaUtils $utils = null;
 
     public function getManager()
     {
