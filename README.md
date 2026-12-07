@@ -187,3 +187,13 @@ vendor/bin/phpunit
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
+
+## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
+
+A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ezért a mezők `datetime_immutable` típusúak lettek (az SQL oszloptípus ugyanaz, migráció nem kell). A getter `\DateTimeImmutable`-t ad, a setter ilyet vár:
+
+- `Entity\Message`: `getSendAt()`/`setSendAt()`, `getSentAt()`/`setSentAt()`;
+- `Entity\EmailQueue`: `getSendAt()`/`setSendAt()`;
+- a `createdAt`/`updatedAt` mezők a `hgabka/utils-bundle` `TimestampableEntity` trait-jéből jönnek (minden entitásnál).
+
+A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
