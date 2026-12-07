@@ -46,7 +46,7 @@ class EmailParser
      *
      * @return string (in UTF-8 format)
      */
-    public function getSubject()
+    public function getSubject(): string
     {
         if (!isset($this->rawFields['subject'])) {
             throw new \Exception("Couldn't find the subject of the email");
@@ -69,7 +69,7 @@ class EmailParser
     /**
      * @return array
      */
-    public function getCc()
+    public function getCc(): array
     {
         if (!isset($this->rawFields['cc'])) {
             return [];
@@ -83,7 +83,7 @@ class EmailParser
      *
      * @return array
      */
-    public function getTo()
+    public function getTo(): array
     {
         if (empty($this->rawFields['to'])) {
             throw new \Exception("Couldn't find the recipients of the email");
@@ -240,7 +240,7 @@ class EmailParser
      *
      * @return bool
      */
-    public static function isNewLine($line)
+    public static function isNewLine($line): bool
     {
         $line = str_replace("\r", '', $line);
         $line = str_replace("\n", '', $line);
@@ -248,7 +248,7 @@ class EmailParser
         return '' === $line;
     }
 
-    private function extractHeadersAndRawBody()
+    private function extractHeadersAndRawBody(): void
     {
         $lines = preg_split("/(\r?\n|\r)/", $this->emailRawContent);
 
@@ -283,7 +283,7 @@ class EmailParser
      *
      * @return bool
      */
-    private function isLineStartingWithPrintableChar($line)
+    private function isLineStartingWithPrintableChar($line): int|false
     {
         return preg_match('/^[A-Za-z]/', $line);
     }

@@ -89,7 +89,7 @@ class MessageSender
      *
      * @return MessageSender
      */
-    public function setForceLog($forceLog)
+    public function setForceLog($forceLog): static
     {
         $this->forceLog = $forceLog;
 
@@ -129,7 +129,10 @@ class MessageSender
         $this->updateMessageSendData($message);
     }
 
-    public function getDefinedListRecipients($lists)
+    /**
+     * @return mixed[]
+     */
+    public function getDefinedListRecipients($lists): array
     {
         $lists = $this->getDefinedRecipientLists($lists);
 
@@ -188,7 +191,10 @@ class MessageSender
         return $recs;
     }
 
-    public function getRecipientsForMessage($message)
+    /**
+     * @return mixed[]
+     */
+    public function getRecipientsForMessage($message): array
     {
         $recs = [];
         foreach ($this->hgabkaUtils->getAvailableLocales() as $locale) {
@@ -215,7 +221,10 @@ class MessageSender
         return $recs;
     }
 
-    public function getListsForMessage($message)
+    /**
+     * @return mixed[]
+     */
+    public function getListsForMessage($message): array
     {
         $lists = [];
         $sendLists = $message->getSendLists();
@@ -226,7 +235,10 @@ class MessageSender
         return $lists;
     }
 
-    public function getListRecipientsForMessage(Message $message)
+    /**
+     * @return mixed[][]
+     */
+    public function getListRecipientsForMessage(Message $message): array
     {
         $recs = [];
 
@@ -371,7 +383,7 @@ class MessageSender
      *
      * @return array
      */
-    public function sendEmailQueue(?int $limit = null)
+    public function sendEmailQueue(?int $limit = null): array
     {
         return $this->queueManager->sendEmails($limit);
     }
@@ -410,7 +422,7 @@ class MessageSender
         $em->flush();
     }
 
-    public function getTos($tos, $locale = null)
+    public function getTos($tos, $locale = null): array
     {
         $toArray = explode("\r\n", trim($tos, "\r\n"));
 
@@ -436,7 +448,10 @@ class MessageSender
         return $recs;
     }
 
-    public function getDefinedRecipientLists($lists)
+    /**
+     * @return int[]|string[]
+     */
+    public function getDefinedRecipientLists($lists): array
     {
         $recipientsConfig = $this->config['pre_defined_message_recipients'];
         $lists = explode("\r\n", $lists);
@@ -448,7 +463,7 @@ class MessageSender
         return array_intersect(array_keys($recipientsConfig), $lists);
     }
 
-    public function sendMessages($limit = null)
+    public function sendMessages($limit = null): array
     {
         if (empty($limit)) {
             $limit = $this->config['send_limit'];
@@ -478,7 +493,10 @@ class MessageSender
         return ['sent' => $sent, 'fail' => $fail, 'total' => $sent + $fail];
     }
 
-    public function getDefinedRecipientListChoices()
+    /**
+     * @return mixed[]
+     */
+    public function getDefinedRecipientListChoices(): array
     {
         $recipientsConfig = $this->config['pre_defined_message_recipients'];
 
@@ -563,7 +581,10 @@ class MessageSender
         return $count;
     }
 
-    public function getSendDataForMessage(Message $message)
+    /**
+     * @return mixed[]
+     */
+    public function getSendDataForMessage(Message $message): array
     {
         $data = $this->doctrine
             ->getRepository(MessageQueue::class)

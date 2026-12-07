@@ -91,7 +91,7 @@ class Message implements TranslatableInterface
         return $this->id;
     }
 
-    public function setId(?int $id)
+    public function setId(?int $id): static
     {
         $this->id = $id;
 
@@ -115,7 +115,7 @@ class Message implements TranslatableInterface
         return $this->status;
     }
 
-    public function setType(?string $status)
+    public function setType(?string $status): static
     {
         if (!in_array($status, MessageStatusEnum::getAvailableStatuses(), true)) {
             throw new InvalidArgumentException('Invalid type');
@@ -262,7 +262,7 @@ class Message implements TranslatableInterface
         return $this->bccData;
     }
 
-    public function setBccData(?array $bccData)
+    public function setBccData(?array $bccData): static
     {
         $this->bccData = $bccData;
 

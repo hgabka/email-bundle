@@ -36,7 +36,7 @@ class TemplateTypeManager
         $this->pendingTypes = $templateTypes;
     }
 
-    public function addTemplateType(EmailTemplateTypeInterface $templateType, $priority = null)
+    public function addTemplateType(EmailTemplateTypeInterface $templateType, $priority = null): void
     {
         $this->load();
         $this->register($templateType, $priority);
@@ -50,7 +50,10 @@ class TemplateTypeManager
         return $this->templateTypes[$class] ?? null;
     }
 
-    public function getTemplateTypeEntities($onlyPublic = false)
+    /**
+     * @return mixed[]
+     */
+    public function getTemplateTypeEntities($onlyPublic = false): array
     {
         $this->load();
         $res = [];
@@ -89,7 +92,7 @@ class TemplateTypeManager
      *
      * @return array
      */
-    public function getTemplateTypeClasses($onlyPublic = false)
+    public function getTemplateTypeClasses($onlyPublic = false): array
     {
         return array_keys($this->getTemplateTypes($onlyPublic));
     }

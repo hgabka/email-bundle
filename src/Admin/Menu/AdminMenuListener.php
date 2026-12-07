@@ -33,7 +33,7 @@ class AdminMenuListener
         $this->mailBuilder = $mailBuilder;
     }
 
-    public function addMenuItems(ConfigureMenuEvent $event)
+    public function addMenuItems(ConfigureMenuEvent $event): void
     {
         $emailAdmin = $this->adminPool->getAdminByAdminCode('hg_email.admin.email_template');
         $messageAdmin = $this->adminPool->getAdminByAdminCode('hg_email.admin.message');

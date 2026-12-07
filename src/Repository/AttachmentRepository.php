@@ -9,7 +9,7 @@ use Hgabka\EmailBundle\Entity\Message;
 
 class AttachmentRepository extends EntityRepository
 {
-    public function getByQueue(AbstractQueue $queue)
+    public function getByQueue(AbstractQueue $queue): mixed
     {
         return $this
             ->createQueryBuilder('a')
@@ -32,7 +32,7 @@ class AttachmentRepository extends EntityRepository
         ;
     }
 
-    public function deleteByTypeAndId($type, $id, $locale = null)
+    public function deleteByTypeAndId($type, $id, $locale = null): void
     {
         $this
             ->createQueryBuilderByTypeAndId($type, $id, $locale)

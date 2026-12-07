@@ -125,7 +125,7 @@ class MailBuilder
         $this->messageVars = $loaded + $this->messageVars;
     }
 
-    public function addMessageVar(MessageVarInterface $messageVar, $priority = null)
+    public function addMessageVar(MessageVarInterface $messageVar, $priority = null): void
     {
         $this->loadMessageVars();
         $alias = \get_class($messageVar);
@@ -151,7 +151,7 @@ class MailBuilder
         return $this->config;
     }
 
-    public function setConfig(array $config)
+    public function setConfig(array $config): void
     {
         $this->config = $config;
     }
@@ -173,7 +173,7 @@ class MailBuilder
     /**
      * @return Address
      */
-    public function getDefaultFrom()
+    public function getDefaultFrom(): \Symfony\Component\Mime\Address
     {
         $senderData = $this->config['default_sender'];
         $event = new MailSenderEvent($this);
@@ -443,7 +443,7 @@ class MailBuilder
         return $this->config['editable_layouts'];
     }
 
-    public function embedImages($html, $mail)
+    public function embedImages($html, $mail): string|array|null
     {
         return $this->paramSubstituter->embedImages($html, $mail);
     }
@@ -460,7 +460,7 @@ class MailBuilder
      *
      * @return array
      */
-    public function createMessageMail(Message $message, $to, $locale = null, $addCcs = true, $parameters = [], $recType = null, $embedImages = true, $webversion = false, ?MessageQueue $queue = null)
+    public function createMessageMail(Message $message, $to, $locale = null, $addCcs = true, $parameters = [], $recType = null, $embedImages = true, $webversion = false, ?MessageQueue $queue = null): array
     {
         $locale = $this->hgabkaUtils->getCurrentLocale($locale);
         $params = [];
@@ -630,7 +630,10 @@ class MailBuilder
         return $vars;
     }
 
-    public function getMessageVariablesByToData($toData)
+    /**
+     * @return mixed[]
+     */
+    public function getMessageVariablesByToData($toData): array
     {
         if (empty($toData)) {
             return [];
@@ -648,7 +651,7 @@ class MailBuilder
         return $vars;
     }
 
-    public function getFromToParams()
+    public function getFromToParams(): array
     {
         $toNameLabel = $this->translateDefaultVariable('hg_email.variables.to') . '_' . $this->translateDefaultVariable('hg_email.variables.name');
         $toEmailLabel = $this->translateDefaultVariable('hg_email.variables.to') . '_' . $this->translateDefaultVariable('hg_email.variables.email');
@@ -685,7 +688,7 @@ class MailBuilder
         return empty($name) ? new Address($email) : new Address($email, $name);
     }
 
-    public function translateDefaultVariable($code)
+    public function translateDefaultVariable($code): string
     {
         return $this->translator->trans($code, [], 'messages', $this->hgabkaUtils->getDefaultLocale());
     }
@@ -705,7 +708,7 @@ class MailBuilder
         return $this->templateTypeManager->getTemplateEntity($type);
     }
 
-    public function addHeadersFromArray(Email $message, ?array $headers)
+    public function addHeadersFromArray(Email $message, ?array $headers): void
     {
         $this->mailHelper->addHeadersFromArray($message, $headers);
     }
@@ -755,7 +758,7 @@ class MailBuilder
         return empty($name) ? new Address($email) : new Address($email, $name);
     }
 
-    protected function addDefaultParams($paramFrom, $paramTo, &$params)
+    protected function addDefaultParams($paramFrom, $paramTo, &$params): array
     {
         $to = $this->translateEmailAddress($paramTo);
         $from = $this->translateEmailAddress($paramFrom);

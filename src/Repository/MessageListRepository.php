@@ -6,7 +6,7 @@ use Doctrine\ORM\EntityRepository;
 
 class MessageListRepository extends EntityRepository
 {
-    public function getDefaultList()
+    public function getDefaultList(): mixed
     {
         return $this
             ->createQueryBuilder('l')

@@ -107,7 +107,7 @@ class EmailQueue extends AbstractQueue
         return $this->subject;
     }
 
-    public function setSubject(?string $subject)
+    public function setSubject(?string $subject): static
     {
         $this->subject = $subject;
 

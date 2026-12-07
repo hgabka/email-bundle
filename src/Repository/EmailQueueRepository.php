@@ -15,7 +15,7 @@ class EmailQueueRepository extends EntityRepository
      *
      * @return array
      */
-    public function getQueuesByStatus($status, $limit = null)
+    public function getQueuesByStatus($status, $limit = null): mixed
     {
         $q = $this
             ->createQueryBuilder('q')
@@ -58,7 +58,7 @@ class EmailQueueRepository extends EntityRepository
     /**
      * @return mixed
      */
-    public function getQueues(?EmailCampaign $campaign = null)
+    public function getQueues(?EmailCampaign $campaign = null): mixed
     {
         $qb = $this
             ->createQueryBuilder('q')

@@ -11,7 +11,7 @@ class MessageRepository extends EntityRepository
     /**
      * @return array
      */
-    public function getMessagesToSend()
+    public function getMessagesToSend(): mixed
     {
         return $this
             ->createQueryBuilder('m')
@@ -26,7 +26,7 @@ class MessageRepository extends EntityRepository
     /**
      * @return array
      */
-    public function getMessagesToQueue()
+    public function getMessagesToQueue(): mixed
     {
         return $this
             ->createQueryBuilder('n')
@@ -42,7 +42,7 @@ class MessageRepository extends EntityRepository
     /**
      * @return array
      */
-    public function getMessagesToUpdate()
+    public function getMessagesToUpdate(): mixed
     {
         return $this
             ->createQueryBuilder('n')

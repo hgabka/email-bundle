@@ -35,7 +35,7 @@ class SubscriptionManager
         $this->useNames = $useNames;
     }
 
-    public function addSubscriberToLists(MessageSubscriber $subscriber, $lists = null, $withFlush = true)
+    public function addSubscriberToLists(MessageSubscriber $subscriber, $lists = null, $withFlush = true): void
     {
         $em = $this->doctrine->getManager();
         $subscrRepo = $em->getRepository(MessageListSubscription::class);
@@ -57,7 +57,7 @@ class SubscriptionManager
         }
     }
 
-    public function updateListSubscriptions(MessageSubscriber $subscriber, $withFlush = true)
+    public function updateListSubscriptions(MessageSubscriber $subscriber, $withFlush = true): void
     {
         $lists = $subscriber->getLists();
 
@@ -104,7 +104,7 @@ class SubscriptionManager
         ;
     }
 
-    public function createSubscription($email, $name = null, $locale = null, $lists = null)
+    public function createSubscription($email, $name = null, $locale = null, $lists = null): void
     {
         $em = $this->doctrine->getManager();
         $existing = $em->getRepository(MessageSubscriber::class)->findOneByEmail($email);
@@ -122,7 +122,7 @@ class SubscriptionManager
         $this->addSubscriberToLists($existing, $lists);
     }
 
-    public function deleteSubscription($email, $lists = null)
+    public function deleteSubscription($email, $lists = null): void
     {
         $em = $this->doctrine->getManager();
         $existing = $em->getRepository(MessageSubscriber::class)->findOneByEmail($email);
@@ -147,7 +147,7 @@ class SubscriptionManager
         $em->flush();
     }
 
-    public function generateSubscriberToken(MessageSubscriber $subscriber)
+    public function generateSubscriberToken(MessageSubscriber $subscriber): void
     {
         if (!empty($subscriber->getToken())) {
             return;
@@ -172,7 +172,7 @@ class SubscriptionManager
      *
      * @return SubscriptionManager
      */
-    public function setEditableLists($editableLists)
+    public function setEditableLists($editableLists): static
     {
         $this->editableLists = $editableLists;
 

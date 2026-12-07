@@ -91,7 +91,7 @@ class QueueManager
     /**
      * @return QueueManager
      */
-    public function setMailBuilder(MailBuilder $mailBuilder)
+    public function setMailBuilder(MailBuilder $mailBuilder): static
     {
         $this->mailBuilder = $mailBuilder;
 
@@ -220,7 +220,7 @@ class QueueManager
         }
     }
 
-    public function sendMessageQueue(MessageQueue $queue)
+    public function sendMessageQueue(MessageQueue $queue): bool
     {
         $mailer = $this->mailer;
         $message = $queue->getMessage();
@@ -299,7 +299,7 @@ class QueueManager
         return $this->doctrine->getRepository(Attachment::class)->getByQueue($queue);
     }
 
-    public function setError(string $message, AbstractQueue $queue)
+    public function setError(string $message, AbstractQueue $queue): void
     {
         $retries = $queue->getRetries();
         $this->lastError = $message;
@@ -572,7 +572,7 @@ class QueueManager
         return ['total' => $count, 'sent' => $sent, 'fail' => $fail];
     }
 
-    public function deleteMessageFromQueue($message)
+    public function deleteMessageFromQueue($message): void
     {
         if (!$message) {
             return;
@@ -581,12 +581,12 @@ class QueueManager
         $this->doctrine->getRepository(MessageQueue::class)->deleteMessageFromQueue($message);
     }
 
-    public function deleteEmailFromQueue($email)
+    public function deleteEmailFromQueue($email): void
     {
         $this->doctrine->getRepository(MessageQueue::class)->deleteEmailFromQueue($email);
     }
 
-    public function deleteEmailFromEmailQueue($email, ?EmailCampaign $campaign = null, $withFlush = true)
+    public function deleteEmailFromEmailQueue($email, ?EmailCampaign $campaign = null, $withFlush = true): void
     {
         $em = $this->doctrine->getManager();
 

@@ -91,7 +91,7 @@ class MailHelper
         return new Address($address['email']);
     }
 
-    public function addHeadersFromArray(Email $message, ?array $headers)
+    public function addHeadersFromArray(Email $message, ?array $headers): void
     {
         if (empty($headers)) {
             return;

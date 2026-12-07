@@ -35,7 +35,7 @@ class EmailLogger
      *
      * @param sfEvent $event
      */
-    public function logMessage(MailerEvent $event)
+    public function logMessage(MailerEvent $event): void
     {
         if (!$this->useEmailLogging) {
             return;

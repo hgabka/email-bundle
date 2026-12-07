@@ -12,7 +12,7 @@ class MessageQueueRepository extends EntityRepository
     /**
      * @return mixed
      */
-    public function deleteMessageFromQueue(Message $message)
+    public function deleteMessageFromQueue(Message $message): mixed
     {
         return $this
             ->createQueryBuilder('q')
@@ -29,7 +29,7 @@ class MessageQueueRepository extends EntityRepository
      *
      * @return mixed
      */
-    public function deleteEmailFromQueue($email)
+    public function deleteEmailFromQueue($email): mixed
     {
         return $this
             ->createQueryBuilder('q')
@@ -46,7 +46,7 @@ class MessageQueueRepository extends EntityRepository
      *
      * @return mixed
      */
-    public function clearQueue($days)
+    public function clearQueue($days): mixed
     {
         $q = $this
             ->createQueryBuilder('q')
@@ -68,7 +68,7 @@ class MessageQueueRepository extends EntityRepository
     /**
      * @return array
      */
-    public function getSendDataForMessage(Message $message)
+    public function getSendDataForMessage(Message $message): array
     {
         return $this->createQueryBuilder('q')
                     ->select('q.status AS status', 'COUNT(q.id) AS num')
@@ -85,7 +85,7 @@ class MessageQueueRepository extends EntityRepository
      *
      * @return array
      */
-    public function getErrorQueuesForSend($limit)
+    public function getErrorQueuesForSend($limit): mixed
     {
         $q = $this
             ->createQueryBuilder('q')
@@ -106,7 +106,7 @@ class MessageQueueRepository extends EntityRepository
      *
      * @return array
      */
-    public function getNotSentQueuesForSend($limit)
+    public function getNotSentQueuesForSend($limit): mixed
     {
         $q = $this->createQueryBuilder('q')
                   ->where('q.status = :status')
@@ -121,7 +121,7 @@ class MessageQueueRepository extends EntityRepository
         return $q->getQuery()->getResult();
     }
 
-    public function getForMessageAndEmail(Message $message, $email)
+    public function getForMessageAndEmail(Message $message, $email): mixed
     {
         return
             $this

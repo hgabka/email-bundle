@@ -110,7 +110,7 @@ class Attachment
         return $this->locale;
     }
 
-    public function setLocale(?string $locale)
+    public function setLocale(?string $locale): static
     {
         $this->locale = $locale;
 

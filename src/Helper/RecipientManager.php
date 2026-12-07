@@ -66,13 +66,13 @@ class RecipientManager
         $this->mailHelper = $mailHelper;
     }
 
-    public function addTemplateRecipientType(EmailTemplateRecipientTypeInterface $type, $priority = null)
+    public function addTemplateRecipientType(EmailTemplateRecipientTypeInterface $type, $priority = null): void
     {
         $this->loadTypes();
         $this->registerType($this->templateRecipientTypes, $type, $priority);
     }
 
-    public function addMessageRecipientType(MessageRecipientTypeInterface $type, $priority = null)
+    public function addMessageRecipientType(MessageRecipientTypeInterface $type, $priority = null): void
     {
         $this->loadTypes();
         $this->registerType($this->messageRecipientTypes, $type, $priority);
@@ -183,7 +183,7 @@ class RecipientManager
     /**
      * @return array
      */
-    public function getTemplateRecipientTypeChoices()
+    public function getTemplateRecipientTypeChoices(): array
     {
         $this->loadTypes();
 
@@ -203,7 +203,7 @@ class RecipientManager
     /**
      * @return array
      */
-    public function getMessageRecipientTypeChoices()
+    public function getMessageRecipientTypeChoices(): array
     {
         $this->loadTypes();
 
@@ -282,9 +282,9 @@ class RecipientManager
     /**
      * @param EmailTemplateTypeInterface $templateType
      *
-     * @return array|mixed
+     * @return mixed[]
      */
-    public function getCcDataByTemplate(EmailTemplate $template)
+    public function getCcDataByTemplate(EmailTemplate $template): array
     {
         $toData = [];
         $templateType = $this->templateTypeManager->getTemplateType($template->getType());
@@ -308,9 +308,9 @@ class RecipientManager
     /**
      * @param EmailTemplateTypeInterface $templateType
      *
-     * @return array|mixed
+     * @return mixed[]
      */
-    public function getBccDataByTemplate(EmailTemplate $template)
+    public function getBccDataByTemplate(EmailTemplate $template): array
     {
         $toData = [];
         $templateType = $this->templateTypeManager->getTemplateType($template->getType());
@@ -363,7 +363,7 @@ class RecipientManager
      *
      * @return array
      */
-    public function composeCc($ccData, $locale, $defaultTo)
+    public function composeCc($ccData, $locale, $defaultTo): array
     {
         $paramCc = [];
         if (empty($ccData)) {
@@ -448,14 +448,14 @@ class RecipientManager
         return null;
     }
 
-    protected function hasTemplateRecipientType($type)
+    protected function hasTemplateRecipientType($type): bool
     {
         $this->loadTypes();
 
         return \array_key_exists($type, $this->templateRecipientTypes);
     }
 
-    protected function hasMessageRecipientType($type)
+    protected function hasMessageRecipientType($type): bool
     {
         $this->loadTypes();
 

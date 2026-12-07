@@ -37,7 +37,7 @@ class BuildMessageMailEvent extends Event
      *
      * @return BuildMessageMailEvent
      */
-    public function setBuilder($builder)
+    public function setBuilder($builder): static
     {
         $this->builder = $builder;
 
@@ -54,7 +54,7 @@ class BuildMessageMailEvent extends Event
      *
      * @return BuildMessageMailEvent
      */
-    public function setMessage($message)
+    public function setMessage($message): static
     {
         $this->message = $message;
 
@@ -74,7 +74,7 @@ class BuildMessageMailEvent extends Event
      *
      * @return BuildMessageMailEvent
      */
-    public function setBody($body)
+    public function setBody($body): static
     {
         $this->body = $body;
 
@@ -94,7 +94,7 @@ class BuildMessageMailEvent extends Event
      *
      * @return BuildMessageMailEvent
      */
-    public function setParams($params)
+    public function setParams($params): static
     {
         $this->params = $params;
 
@@ -111,7 +111,7 @@ class BuildMessageMailEvent extends Event
      *
      * @return BuildMessageMailEvent
      */
-    public function setRecipientType($recipientType)
+    public function setRecipientType($recipientType): static
     {
         $this->recipientType = $recipientType;
 
@@ -128,7 +128,7 @@ class BuildMessageMailEvent extends Event
      *
      * @return BuildMessageMailEvent
      */
-    public function setLocale($locale)
+    public function setLocale($locale): static
     {
         $this->locale = $locale;
 

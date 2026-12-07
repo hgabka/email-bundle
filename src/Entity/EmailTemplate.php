@@ -129,7 +129,7 @@ class EmailTemplate implements TranslatableInterface
     /**
      * @return mixed
      */
-    public function getToData()
+    public function getToData(): ?array
     {
         return $this->toData;
     }
@@ -139,7 +139,7 @@ class EmailTemplate implements TranslatableInterface
      *
      * @return EmailTemplate
      */
-    public function setToData($toData)
+    public function setToData($toData): static
     {
         $this->toData = $toData;
 
@@ -149,7 +149,7 @@ class EmailTemplate implements TranslatableInterface
     /**
      * @return mixed
      */
-    public function getCcData()
+    public function getCcData(): ?array
     {
         return $this->ccData;
     }
@@ -159,7 +159,7 @@ class EmailTemplate implements TranslatableInterface
      *
      * @return EmailTemplate
      */
-    public function setCcData($ccData)
+    public function setCcData($ccData): static
     {
         $this->ccData = $ccData;
 
@@ -169,7 +169,7 @@ class EmailTemplate implements TranslatableInterface
     /**
      * @return mixed
      */
-    public function getBccData()
+    public function getBccData(): ?array
     {
         return $this->bccData;
     }
@@ -179,7 +179,7 @@ class EmailTemplate implements TranslatableInterface
      *
      * @return EmailTemplate
      */
-    public function setBccData($bccData)
+    public function setBccData($bccData): static
     {
         $this->bccData = $bccData;
 

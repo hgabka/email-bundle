@@ -23,22 +23,22 @@ class MailboxReader
         $this->parser = $parser;
     }
 
-    public function getStats()
+    public function getStats(): array
     {
         return (array) imap_mailboxmsginfo($this->handle);
     }
 
-    public function getBody($message)
+    public function getBody($message): string|false
     {
         return imap_body($this->handle, $message);
     }
 
-    public function getPart($message, $part)
+    public function getPart($message, $part): string|false
     {
         return imap_fetchbody($this->handle, $message, $part);
     }
 
-    public function getStructure($message)
+    public function getStructure($message): \stdClass|false
     {
         return imap_fetchstructure($this->handle, $message);
     }
@@ -60,37 +60,37 @@ class MailboxReader
         return $result;
     }
 
-    public function fetchHeader($message)
+    public function fetchHeader($message): string|false
     {
         return imap_fetchheader($this->handle, $message, FT_PREFETCHTEXT);
     }
 
-    public function deleteMessage($message)
+    public function deleteMessage($message): bool
     {
         return imap_delete($this->handle, $message);
     }
 
-    public function getMessages($criteria = 'ALL')
+    public function getMessages($criteria = 'ALL'): array|false
     {
         return imap_search($this->handle, $criteria);
     }
 
-    public function setFlags($message, $flags)
+    public function setFlags($message, $flags): void
     {
         imap_setflag_full($this->handle, $message, $flags);
     }
 
-    public function markMessageAsRead($message)
+    public function markMessageAsRead($message): void
     {
         $this->setFlags($message, '\\Seen \\Flagged');
     }
 
-    public function expunge()
+    public function expunge(): void
     {
         imap_expunge($this->handle);
     }
 
-    public function getHeaderInfo($message)
+    public function getHeaderInfo($message): \stdClass
     {
         $header = \is_string($message) || !is_numeric($message) ? $message : imap_fetchheader($this->handle, $message);
 
@@ -148,7 +148,7 @@ class MailboxReader
         return $this->getMessages('UNSEEN');
     }
 
-    public function isBouncing($message)
+    public function isBouncing($message): bool
     {
         $headers = $this->parseHeaders($this->fetchHeader($message));
 
@@ -256,7 +256,7 @@ class MailboxReader
         return isset($headers->Subject) ? imap_utf8($headers->Subject) : '';
     }
 
-    public function getAttachmentsData($message)
+    public function getAttachmentsData($message): array
     {
         $structure = imap_fetchstructure($this->handle, $message);
 
@@ -305,7 +305,7 @@ class MailboxReader
         return $attachments;
     }
 
-    public function saveAttachments($message, $dir, $chmod = 0664)
+    public function saveAttachments($message, $dir, $chmod = 0664): void
     {
         if (!is_dir($dir) || !is_writable($dir)) {
             return;
@@ -331,7 +331,7 @@ class MailboxReader
         }
     }
 
-    public function parsePart($message, $part)
+    public function parsePart($message, $part): \stdClass|false
     {
         return imap_bodystruct($this->handle, $message, $part);
     }

@@ -89,7 +89,7 @@ class ParamSubstituter
      *
      * @return mixed
      */
-    public function setAbsoluteImageUrls($html)
+    public function setAbsoluteImageUrls($html): ?string
     {
         $pattern = '/(<img[^>]+src=["\'])([^"\':]+)(["\'])/i';
 
@@ -110,7 +110,7 @@ class ParamSubstituter
      * @param mixed $html
      * @param mixed $email
      */
-    public function embedImages($html, $email)
+    public function embedImages($html, $email): string|array|null
     {
         $pattern = '/(<img[^>]+src=["\'])([^"\']+)/i';
 

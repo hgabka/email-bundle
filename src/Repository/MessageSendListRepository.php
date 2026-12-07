@@ -8,7 +8,7 @@ use Hgabka\EmailBundle\Entity\MessageList;
 
 class MessageSendListRepository extends EntityRepository
 {
-    public function deleteMessageFromAllLists(Message $message)
+    public function deleteMessageFromAllLists(Message $message): void
     {
         $this
             ->createQueryBuilder('s')
@@ -20,7 +20,7 @@ class MessageSendListRepository extends EntityRepository
         ;
     }
 
-    public function findForMessageAndList(Message $message, MessageList $list)
+    public function findForMessageAndList(Message $message, MessageList $list): mixed
     {
         return $this
             ->createQueryBuilder('l')

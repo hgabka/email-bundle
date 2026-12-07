@@ -10,7 +10,7 @@ use Hgabka\EmailBundle\Entity\MessageTranslation;
 
 class EntityLoadListener
 {
-    public function postLoad(PostLoadEventArgs $eventArgs)
+    public function postLoad(PostLoadEventArgs $eventArgs): void
     {
         $obj = $eventArgs->getObject();
         $em = $eventArgs->getObjectManager();

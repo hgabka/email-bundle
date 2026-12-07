@@ -28,7 +28,7 @@ class LayoutManager
         $this->pendingLayoutVars = $layoutVars;
     }
 
-    public function addLayoutVar(LayoutVarInterface $layoutVar, ?int $priority = null)
+    public function addLayoutVar(LayoutVarInterface $layoutVar, ?int $priority = null): void
     {
         $this->loadLayoutVars();
         $alias = $layoutVar::class;

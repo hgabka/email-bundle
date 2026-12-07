@@ -35,7 +35,7 @@ class BounceChecker
     /**
      * @return BounceChecker
      */
-    public function setConfig(array $config)
+    public function setConfig(array $config): static
     {
         $this->config = $config;
 

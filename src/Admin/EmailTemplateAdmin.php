@@ -42,22 +42,22 @@ class EmailTemplateAdmin extends AbstractAdmin
     /** @var HgabkaUtils */
     private $utils;
 
-    public function setBuilder(MailBuilder $builder)
+    public function setBuilder(MailBuilder $builder): void
     {
         $this->builder = $builder;
     }
 
-    public function setUtils(HgabkaUtils $utils)
+    public function setUtils(HgabkaUtils $utils): void
     {
         $this->utils = $utils;
     }
 
-    public function setTemplateTypeManager(TemplateTypeManager $templateTypeManager)
+    public function setTemplateTypeManager(TemplateTypeManager $templateTypeManager): void
     {
         $this->templateTypeManager = $templateTypeManager;
     }
 
-    public function setAuthChecker(AuthorizationCheckerInterface $authChecker)
+    public function setAuthChecker(AuthorizationCheckerInterface $authChecker): void
     {
         $this->authChecker = $authChecker;
     }

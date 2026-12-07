@@ -26,17 +26,17 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
     ) {
     }
 
-    public function getName()
+    public function getName(): string
     {
         return 'hg_email.recipient_type.subscribers.name';
     }
 
-    public function getTitle()
+    public function getTitle(): string
     {
         return $this->translator->trans('hg_email.recipient_type.subscribers.title', ['%count%' => $this->getRecipientCount()]);
     }
 
-    public function addFormFields(FormBuilderInterface $formBuilder)
+    public function addFormFields(FormBuilderInterface $formBuilder): void
     {
         if ($this->subscriptionManager->isEditableLists()) {
             $formBuilder
@@ -68,7 +68,7 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         }
     }
 
-    public function isPublic()
+    public function isPublic(): bool
     {
         return $this->subscriptionEnabled;
     }
@@ -82,12 +82,15 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         return $this->params;
     }
 
-    public function getMessageVariables()
+    public function getMessageVariables(): array
     {
         return [];
     }
 
-    public function getParamDefaults()
+    /**
+     * @return mixed[]
+     */
+    public function getParamDefaults(): array
     {
         $defaults = [
             'addUnsubscribe' => true,
@@ -112,12 +115,12 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         return $html . '<br /><a href="' . $params['unsubscribeUrl'] . '">' . $text . '</a>';
     }
 
-    public function getFormTemplate()
+    public function getFormTemplate(): string
     {
         return '@HgabkaEmail/Admin/Message/subscriber_recipient_form.html.twig';
     }
 
-    protected function computeRecipients()
+    protected function computeRecipients(): array
     {
         $lists = $this->getParams()['list'] ?? null;
         $subscribers = $this->subscriptionManager->getSubscribers($lists);

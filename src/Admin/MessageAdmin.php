@@ -40,17 +40,17 @@ class MessageAdmin extends AbstractAdmin
     /** @var AuthorizationCheckerInterface */
     private $authChecker;
 
-    public function setUtils(HgabkaUtils $utils)
+    public function setUtils(HgabkaUtils $utils): void
     {
         $this->utils = $utils;
     }
 
-    public function setBuilder(MailBuilder $builder)
+    public function setBuilder(MailBuilder $builder): void
     {
         $this->builder = $builder;
     }
 
-    public function setAuthChecker(AuthorizationCheckerInterface $authChecker)
+    public function setAuthChecker(AuthorizationCheckerInterface $authChecker): void
     {
         $this->authChecker = $authChecker;
     }

@@ -30,7 +30,7 @@ class MessageLogger
      *
      * @return MessageLogger
      */
-    public function setLogger($logger)
+    public function setLogger($logger): static
     {
         $this->logger = $logger;
 

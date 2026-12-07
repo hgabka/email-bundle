@@ -69,7 +69,7 @@ class EmailCampaignMessage
         return $this->sendAfter;
     }
 
-    public function setSendAfter(?int $sendAfter)
+    public function setSendAfter(?int $sendAfter): static
     {
         $this->sendAfter = $sendAfter;
 
