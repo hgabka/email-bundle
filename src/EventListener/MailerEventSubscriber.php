@@ -3,10 +3,10 @@
 namespace Hgabka\EmailBundle\EventListener;
 
 use Hgabka\EmailBundle\Event\MailerEvent;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mime\Email;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class MailerEventSubscriber implements EventSubscriberInterface
 {

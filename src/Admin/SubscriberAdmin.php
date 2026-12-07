@@ -130,7 +130,7 @@ class SubscriberAdmin extends AbstractAdmin
                             return $er->createQueryBuilder('l')
                                       ->leftJoin('l.translations', 'lt', 'WITH', 'lt.locale = :locale')
                                       ->setParameter('locale', $this->utils->getCurrentLocale())
-                                      ->orderBy('l.isDefault', 'DESC')
+                                      ->orderBy('l.isDefault', \SortDirection::Descending)
                                       ->addOrderBy('lt.name')
                                 ;
                         },

@@ -76,7 +76,7 @@ class MessageQueueRepository extends EntityRepository
             ->createQueryBuilder('q')
             ->where('q.status = :status')
             ->setParameter('status', QueueStatusEnum::STATUS_HIBA)
-            ->orderBy('q.createdAt', 'DESC')
+            ->orderBy('q.createdAt', \SortDirection::Descending)
         ;
 
         if (!empty($limit)) {
@@ -94,7 +94,7 @@ class MessageQueueRepository extends EntityRepository
         $q = $this->createQueryBuilder('q')
                   ->where('q.status = :status')
                   ->setParameter('status', QueueStatusEnum::STATUS_INIT)
-                  ->orderBy('q.createdAt', 'DESC')
+                  ->orderBy('q.createdAt', \SortDirection::Descending)
         ;
 
         if (!empty($limit)) {

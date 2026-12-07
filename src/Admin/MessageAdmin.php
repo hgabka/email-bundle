@@ -352,7 +352,7 @@ class MessageAdmin extends AbstractAdmin
                 (NOT EXISTS(SELECT t.id FROM ' . $entityClass . 'Translation t WHERE t.translatable = tr.translatable AND t.locale = :lang)
                 AND tr.locale = :lang_default)'
             )
-            ->addOrderBy('tr.name', $parameters['_sort_order'])
+            ->addOrderBy('tr.name', 'DESC' === strtoupper((string) $parameters['_sort_order']) ? \SortDirection::Descending : \SortDirection::Ascending)
             ->setParameter(':lang', $locale)
             ->setParameter(':lang_default', $utils->getDefaultLocale());
 
