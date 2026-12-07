@@ -135,8 +135,6 @@ class EmailTemplate implements TranslatableInterface
     }
 
     /**
-     * @param mixed $toData
-     *
      * @return EmailTemplate
      */
     public function setToData($toData): static
@@ -155,8 +153,6 @@ class EmailTemplate implements TranslatableInterface
     }
 
     /**
-     * @param mixed $ccData
-     *
      * @return EmailTemplate
      */
     public function setCcData($ccData): static
@@ -175,8 +171,6 @@ class EmailTemplate implements TranslatableInterface
     }
 
     /**
-     * @param mixed $bccData
-     *
      * @return EmailTemplate
      */
     public function setBccData($bccData): static

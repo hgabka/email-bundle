@@ -17,7 +17,6 @@ class MailerEvent extends Event
     /** @var array */
     private $parameters;
 
-    /** @var mixed */
     private $returnValue;
 
     public function getMessage(): ?Email
@@ -25,9 +24,6 @@ class MailerEvent extends Event
         return $this->message;
     }
 
-    /**
-     * @return MailerEvent
-     */
     public function setMessage(Email $message): self
     {
         $this->message = $message;
@@ -48,8 +44,6 @@ class MailerEvent extends Event
     }
 
     /**
-     * @param array $parameters
-     *
      * @return MailerEvent
      */
     public function setParameters(?array $parameters): static
@@ -59,17 +53,12 @@ class MailerEvent extends Event
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
     public function getReturnValue()
     {
         return $this->returnValue;
     }
 
     /**
-     * @param mixed $returnValue
-     *
      * @return MailerEvent
      */
     public function setReturnValue($returnValue): static

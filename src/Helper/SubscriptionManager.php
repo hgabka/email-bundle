@@ -168,8 +168,6 @@ class SubscriptionManager
     }
 
     /**
-     * @param bool $editableLists
-     *
      * @return SubscriptionManager
      */
     public function setEditableLists(?bool $editableLists): static

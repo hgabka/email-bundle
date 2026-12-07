@@ -15,10 +15,6 @@ class AddHeadersMailerSubscriber implements EventSubscriberInterface
     /** @var MailHelper */
     protected $mailHelper;
 
-    /**
-     * @param MailHelper $mailHelper
-     * @param array      $headersConfig
-     */
     public function __construct(MailHelper $mailHelper, array $headersConfig)
     {
         $this->mailHelper = $mailHelper;

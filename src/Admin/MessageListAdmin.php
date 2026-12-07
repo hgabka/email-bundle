@@ -46,8 +46,6 @@ class MessageListAdmin extends AbstractAdmin
 
     /**
      * Get the list of actions that can be accessed directly from the dashboard.
-     *
-     * @return array
      */
     protected function configureDashboardActions(array $actions): array
     {

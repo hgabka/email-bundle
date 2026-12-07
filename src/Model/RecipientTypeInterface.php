@@ -27,16 +27,9 @@ interface RecipientTypeInterface
      */
     public function getStaticParams(): array;
 
-    /**
-     * @param mixed $name
-     *
-     * @return mixed
-     */
     public function getStaticParam($name): mixed;
 
     /**
-     * @param mixed $staticParams
-     *
      * @return mixed
      */
     public function setStaticParams($staticParams): static;

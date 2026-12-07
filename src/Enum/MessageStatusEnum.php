@@ -17,11 +17,6 @@ abstract class MessageStatusEnum
         self::STATUS_ELKULDVE => 'hg_email.statuses.elkuldve',
     ];
 
-    /**
-     * @param string $statusShortName
-     *
-     * @return string
-     */
     public static function getStatusName(string $statusShortName): string
     {
         if (empty($statusShortName)) {

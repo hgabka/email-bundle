@@ -143,9 +143,6 @@ class MailBuilder
         });
     }
 
-    /**
-     * @return array|null
-     */
     public function getConfig(): ?array
     {
         return $this->config;
@@ -170,9 +167,6 @@ class MailBuilder
         return $default->getAddress();
     }
 
-    /**
-     * @return Address
-     */
     public function getDefaultFrom(): \Symfony\Component\Mime\Address
     {
         $senderData = $this->config['default_sender'];
@@ -207,8 +201,6 @@ class MailBuilder
      * email cím formázás.
      *
      * @param array $address
-     *
-     * @return Address
      */
     public function translateEmailAddress($address): Address
     {
@@ -217,10 +209,7 @@ class MailBuilder
 
     /**
      * @param EmailTemplateTypeInterface|string $class
-     * @param array                             $parameters
      * @param null                              $locale
-     * @param mixed                             $sendParams
-     * @param mixed                             $embedImages
      *
      * @return array|false
      */
@@ -449,16 +438,8 @@ class MailBuilder
     }
 
     /**
-     * @param Message    $message
-     * @param            $to
      * @param null       $locale
-     * @param bool       $addCcs
-     * @param array      $parameters
      * @param null|mixed $recType
-     * @param mixed      $embedImages
-     * @param mixed      $webversion
-     *
-     * @return array
      */
     public function createMessageMail(Message $message, $to, $locale = null, bool $addCcs = true, array $parameters = [], $recType = null, $embedImages = true, $webversion = false, ?MessageQueue $queue = null): array
     {
@@ -600,8 +581,6 @@ class MailBuilder
     }
 
     /**
-     * @param $media
-     *
      * @return bool|string
      */
     public function getMediaContent($media)

@@ -28,13 +28,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class MessageAdminController extends CRUDController
 {
-    /** @var ManagerRegistry */
     protected ManagerRegistry $doctrine;
 
-    /** @var FormFactoryInterface */
     protected FormFactoryInterface $formFactory;
 
-    /** @var TranslatorInterface */
     protected TranslatorInterface $translator;
 
     #[Required]
@@ -339,10 +336,6 @@ class MessageAdminController extends CRUDController
 
     /**
      * Redirect the user depend on this choice.
-     *
-     * @param object $object
-     *
-     * @return RedirectResponse
      */
     protected function redirectTo(Request $request, object $object): RedirectResponse
     {

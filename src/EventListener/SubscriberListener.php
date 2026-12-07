@@ -17,13 +17,10 @@ use Hgabka\EmailBundle\Helper\SubscriptionManager;
 #[AsDoctrineListener(event: Events::preRemove)]
 class SubscriberListener
 {
-    /** @var SubscriptionManager */
     protected SubscriptionManager $manager;
 
     /**
      * SubscriberSubscriber constructor.
-     *
-     * @param QueueManager $queueManager
      */
     public function __construct(SubscriptionManager $manager)
     {

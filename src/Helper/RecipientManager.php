@@ -51,8 +51,6 @@ class RecipientManager
 
     /**
      * RecipientManager constructor.
-     *
-     * @param mixed $excludedRecipientClasses
      */
     public function __construct(Registry $doctrine, TranslatorInterface $translator, FormFactoryInterface $formFactory, TemplateTypeManager $templateTypeManager, MailHelper $mailHelper, $excludedRecipientClasses, iterable $templateRecipientTypes = [], iterable $messageRecipientTypes = [])
     {
@@ -132,11 +130,7 @@ class RecipientManager
     }
 
     /**
-     * @param bool       $removable
-     * @param mixed      $name
      * @param null|mixed $label
-     *
-     * @return null|\Symfony\Component\Form\FormBuilderInterface
      */
     public function createTemplateRecipientTypeFormBuilder($name, string $type, bool $removable = true, $label = null): ?\Symfony\Component\Form\FormBuilderInterface
     {
@@ -180,9 +174,6 @@ class RecipientManager
         return null;
     }
 
-    /**
-     * @return array
-     */
     public function getTemplateRecipientTypeChoices(): array
     {
         $this->loadTypes();
@@ -200,9 +191,6 @@ class RecipientManager
         return $choices;
     }
 
-    /**
-     * @return array
-     */
     public function getMessageRecipientTypeChoices(): array
     {
         $this->loadTypes();
@@ -221,8 +209,6 @@ class RecipientManager
     }
 
     /**
-     * @param EmailTemplateTypeInterface $templateType
-     *
      * @return array|mixed
      */
     public function getToDataByTemplate(EmailTemplate $template): ?array
@@ -280,8 +266,6 @@ class RecipientManager
     }
 
     /**
-     * @param EmailTemplateTypeInterface $templateType
-     *
      * @return mixed[]
      */
     public function getCcDataByTemplate(EmailTemplate $template): array
@@ -306,8 +290,6 @@ class RecipientManager
     }
 
     /**
-     * @param EmailTemplateTypeInterface $templateType
-     *
      * @return mixed[]
      */
     public function getBccDataByTemplate(EmailTemplate $template): array
@@ -332,11 +314,6 @@ class RecipientManager
     }
 
     /**
-     * @param                            $sendParams
-     * @param EmailTemplateTypeInterface $templateType
-     * @param                            $defaultTo
-     * @param mixed                      $locale
-     *
      * @return null|array|bool|mixed
      */
     public function getTemplateParamTos($sendParams, EmailTemplate $template, $locale, $defaultTo)
@@ -356,13 +333,6 @@ class RecipientManager
         return $this->getTosByData($toData, $locale, $defaultTo);
     }
 
-    /**
-     * @param $ccData
-     * @param $locale
-     * @param mixed $defaultTo
-     *
-     * @return array
-     */
     public function composeCc($ccData, $locale, $defaultTo): array
     {
         $paramCc = [];
@@ -383,10 +353,6 @@ class RecipientManager
 
     /**
      * email cím formázás.
-     *
-     * @param array $address
-     *
-     * @return Address
      */
     public function translateEmailAddress(array $address): Address
     {
@@ -394,9 +360,6 @@ class RecipientManager
     }
 
     /**
-     * @param $toData
-     * @param $locale
-     *
      * @return null|array|bool|mixed
      */
     public function getToArray($toData, $locale)
@@ -463,10 +426,6 @@ class RecipientManager
     }
 
     /**
-     * @param $toData
-     * @param $locale
-     * @param $defaultTo
-     *
      * @return null|array|bool|mixed
      */
     protected function getTosByData($toData, $locale, $defaultTo)

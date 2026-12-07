@@ -47,8 +47,6 @@ abstract class AbstractMessageVar implements MessageVarInterface
 
     /**
      * @param mixed $priority
-     *
-     * @return static
      */
     public function setPriority(?int $priority): static
     {

@@ -15,40 +15,30 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 {
-    /** @var EmailTemplate */
     protected ?EmailTemplate $entity = null;
 
-    /** @var string */
     protected string $comment = '';
 
-    /** @var array */
     protected array $variables = [];
 
-    /** @var string */
     protected string $defaultSubject = '';
 
-    /** @var string */
     protected string $defaultTextContent = '';
 
-    /** @var string */
     protected string $defaultHtmlContent = '';
 
     protected ?string $defaultFromName = null;
 
     protected ?string $defaultFromEmail = null;
 
-    /** @var TranslatorInterface */
     protected ?TranslatorInterface $translator = null;
 
-    /** @var ParameterBagInterface */
     protected ?ParameterBagInterface $parameterBag = null;
 
-    /** @var MessageSender */
     protected ?MessageSender $messageSender = null;
 
     protected ?array $variableCache = null;
 
-    /** @var string */
     protected ?string $locale = null;
 
     protected ?int $priority = null;
@@ -77,19 +67,11 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this;
     }
 
-    /**
-     * @return EmailTemplate
-     */
     public function getEntity(): ?EmailTemplate
     {
         return $this->entity;
     }
 
-    /**
-     * @param EmailTemplate $entity
-     *
-     * @return AbstractEmailTemplateType
-     */
     public function setEntity(?EmailTemplate $entity): self
     {
         $this->entity = $entity;
@@ -102,11 +84,6 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this->comment;
     }
 
-    /**
-     * @param string $comment
-     *
-     * @return AbstractEmailTemplateType
-     */
     public function setComment(?string $comment): self
     {
         $this->comment = $comment;
@@ -114,11 +91,6 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this;
     }
 
-    /**
-     * @param string $htmlContent
-     *
-     * @return AbstractEmailTemplateType
-     */
     public function setHtmlContent(?string $htmlContent): self
     {
         $this->htmlContent = $htmlContent;
@@ -126,9 +98,6 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this;
     }
 
-    /**
-     * @return array
-     */
     public function getVariables(): ?array
     {
         if (empty($this->variableCache)) {
@@ -179,11 +148,6 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this->variableCache;
     }
 
-    /**
-     * @param mixed $onlyNames
-     *
-     * @return array
-     */
     public function getVariableValues(): ?array
     {
         $vars = [];
@@ -225,8 +189,6 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 
     /**
      * @param mixed $fromName
-     *
-     * @return AbstractEmailTemplateType
      */
     public function setDefaultFromName(?string $fromName): self
     {
@@ -245,8 +207,6 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 
     /**
      * @param mixed $fromEmail
-     *
-     * @return AbstractEmailTemplateType
      */
     public function setDefaultFromEmail(?string $fromEmail): self
     {
@@ -305,19 +265,11 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return null;
     }
 
-    /**
-     * @return string
-     */
     public function getLocale(): ?string
     {
         return $this->locale;
     }
 
-    /**
-     * @param string $locale
-     *
-     * @return AbstractEmailTemplateType
-     */
     public function setLocale(?string $locale): self
     {
         $this->locale = $locale;
@@ -335,8 +287,6 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 
     /**
      * @param mixed $priority
-     *
-     * @return AbstractEmailTemplateType
      */
     public function setPriority(?int $priority): self
     {
@@ -412,13 +362,6 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return Container::underscore(str_replace(['Email', 'Template', 'Type'], '', $class));
     }
 
-    /**
-     * @param        $id
-     * @param array  $params
-     * @param string $domain
-     *
-     * @return string
-     */
     protected function trans($id, array $params = [], string $domain = 'messages'): string
     {
         return $this->translator->trans($id, $params, $domain, $this->locale);

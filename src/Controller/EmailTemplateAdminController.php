@@ -12,7 +12,6 @@ use Symfony\Contracts\Service\Attribute\Required;
 
 class EmailTemplateAdminController extends CRUDController
 {
-    /** @var FormFactoryInterface */
     protected FormFactoryInterface $formFactory;
 
     #[Required]

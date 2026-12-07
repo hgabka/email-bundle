@@ -26,8 +26,6 @@ class MessageLogger
     }
 
     /**
-     * @param LoggerInterface $logger
-     *
      * @return MessageLogger
      */
     public function setLogger(?LoggerInterface $logger): static

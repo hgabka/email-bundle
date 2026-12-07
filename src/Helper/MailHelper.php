@@ -54,8 +54,6 @@ class MailHelper
      * email cím formázás.
      *
      * @param Address|array|string $address
-     *
-     * @return Address
      */
     public function translateEmailAddress($address): Address
     {

@@ -129,8 +129,6 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
 
     /**
      * @param array $staticParams
-     *
-     * @return static
      */
     public function setStaticParams($staticParams): static
     {

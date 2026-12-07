@@ -63,8 +63,6 @@ class EmailLayout implements TranslatableInterface
 
     /**
      * @param mixed $id
-     *
-     * @return EmailLayout
      */
     public function setId(?int $id): self
     {
@@ -75,8 +73,6 @@ class EmailLayout implements TranslatableInterface
 
     /**
      * @param null|mixed $locale
-     *
-     * @return string
      */
     public function getName(?string $locale = null): ?string
     {
@@ -84,10 +80,7 @@ class EmailLayout implements TranslatableInterface
     }
 
     /**
-     * @param string     $name
      * @param null|mixed $locale
-     *
-     * @return EmailLayout
      */
     public function setName(?string $name, ?string $locale = null): self
     {
@@ -96,19 +89,11 @@ class EmailLayout implements TranslatableInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getStyles(): ?string
     {
         return $this->styles;
     }
 
-    /**
-     * @param string $styles
-     *
-     * @return EmailLayout
-     */
     public function setStyles(?string $styles): self
     {
         $this->styles = $styles;
@@ -126,8 +111,6 @@ class EmailLayout implements TranslatableInterface
 
     /**
      * @param EmailTemplate[] $templates
-     *
-     * @return EmailLayout
      */
     public function setTemplates(Collection $templates): self
     {
@@ -138,8 +121,6 @@ class EmailLayout implements TranslatableInterface
 
     /**
      * Add template.
-     *
-     * @return EmailLayout
      */
     public function addTemplate(EmailTemplate $template): self
     {
@@ -172,8 +153,6 @@ class EmailLayout implements TranslatableInterface
 
     /**
      * @param Message[] $messages
-     *
-     * @return EmailLayout
      */
     public function setMessages(Collection $messages): self
     {
@@ -184,8 +163,6 @@ class EmailLayout implements TranslatableInterface
 
     /**
      * Add message.
-     *
-     * @return EmailLayout
      */
     public function addMessage(Message $message): self
     {
@@ -208,9 +185,6 @@ class EmailLayout implements TranslatableInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public static function getTranslationEntityClass(): string
     {
         return EmailLayoutTranslation::class;

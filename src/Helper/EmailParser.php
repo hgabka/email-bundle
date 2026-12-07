@@ -66,9 +66,6 @@ class EmailParser
         return $ret;
     }
 
-    /**
-     * @return array
-     */
     public function getCc(): array
     {
         if (!isset($this->rawFields['cc'])) {
@@ -80,8 +77,6 @@ class EmailParser
 
     /**
      * @throws Exception if a to header is not found or if there are no recipient
-     *
-     * @return array
      */
     public function getTo(): array
     {
@@ -111,8 +106,6 @@ class EmailParser
      *
      * --0016e65b5ec22721580487cb20fd
      * Content-Type: text/html; charset=ISO-8859-1
-     *
-     * @param mixed $returnType
      */
     public function getBody($returnType = self::PLAINTEXT)
     {
@@ -235,11 +228,6 @@ class EmailParser
         return '';
     }
 
-    /**
-     * @param string $line
-     *
-     * @return bool
-     */
     public static function isNewLine(string $line): bool
     {
         $line = str_replace("\r", '', $line);
@@ -279,8 +267,6 @@ class EmailParser
     }
 
     /**
-     * @param string $line
-     *
      * @return bool
      */
     private function isLineStartingWithPrintableChar(string $line): int|false

@@ -76,8 +76,6 @@ class MessageList implements TranslatableInterface
 
     /**
      * @param mixed $id
-     *
-     * @return MessageList
      */
     public function setId(?int $id): self
     {
@@ -99,8 +97,6 @@ class MessageList implements TranslatableInterface
     /**
      * @param mixed      $name
      * @param null|mixed $locale
-     *
-     * @return MessageList
      */
     public function setName(?string $name, ?string $locale = null): self
     {
@@ -119,8 +115,6 @@ class MessageList implements TranslatableInterface
 
     /**
      * @param mixed $isDefault
-     *
-     * @return MessageList
      */
     public function setIsDefault(?bool $isDefault): self
     {
@@ -139,8 +133,6 @@ class MessageList implements TranslatableInterface
 
     /**
      * @param mixed $isPublic
-     *
-     * @return MessageList
      */
     public function setIsPublic(?bool $isPublic): self
     {
@@ -159,8 +151,6 @@ class MessageList implements TranslatableInterface
 
     /**
      * @param MessageSendList[] $sendLists
-     *
-     * @return MessageList
      */
     public function setSendLists(Collection|array|null $sendLists): self
     {
@@ -171,8 +161,6 @@ class MessageList implements TranslatableInterface
 
     /**
      * Add send list.
-     *
-     * @return MessageList
      */
     public function addSendList(MessageSendList $sendList): self
     {
@@ -205,8 +193,6 @@ class MessageList implements TranslatableInterface
 
     /**
      * @param MessageListSubscription[] $listSubscriptions
-     *
-     * @return MessageList
      */
     public function setListSubscriptions(Collection|array|null $listSubscriptions): self
     {
@@ -217,8 +203,6 @@ class MessageList implements TranslatableInterface
 
     /**
      * Add send list.
-     *
-     * @return MessageList
      */
     public function addListSubscription(MessageListSubscription $listSubscription): self
     {

@@ -21,17 +21,12 @@ class MailSenderEvent extends Event
         $this->builder = $builder;
     }
 
-    /**
-     * @return mixed
-     */
     public function getSenderData()
     {
         return $this->senderData;
     }
 
     /**
-     * @param mixed $senderData
-     *
      * @return MailSenderEvent
      */
     public function setSenderData($senderData): static

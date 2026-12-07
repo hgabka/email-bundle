@@ -20,11 +20,6 @@ class TemplateVar
         return $this->label;
     }
 
-    /**
-     * @param string $label
-     *
-     * @return TemplateVar
-     */
     public function setLabel(?string $label): self
     {
         $this->label = $label;
@@ -32,19 +27,11 @@ class TemplateVar
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getPlaceholder(): ?string
     {
         return $this->placeholder;
     }
 
-    /**
-     * @param string $placeholder
-     *
-     * @return TemplateVar
-     */
     public function setPlaceholder(?string $placeholder): self
     {
         $this->placeholder = $placeholder;

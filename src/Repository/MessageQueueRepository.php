@@ -12,9 +12,6 @@ use Hgabka\EmailBundle\Enum\QueueStatusEnum;
  */
 class MessageQueueRepository extends EntityRepository
 {
-    /**
-     * @return mixed
-     */
     public function deleteMessageFromQueue(Message $message): mixed
     {
         return $this
@@ -27,11 +24,6 @@ class MessageQueueRepository extends EntityRepository
         ;
     }
 
-    /**
-     * @param $email
-     *
-     * @return mixed
-     */
     public function deleteEmailFromQueue($email): mixed
     {
         return $this
@@ -44,11 +36,6 @@ class MessageQueueRepository extends EntityRepository
         ;
     }
 
-    /**
-     * @param $days
-     *
-     * @return mixed
-     */
     public function clearQueue($days): mixed
     {
         $q = $this
@@ -68,9 +55,6 @@ class MessageQueueRepository extends EntityRepository
         return $q->getQuery()->execute();
     }
 
-    /**
-     * @return array
-     */
     public function getSendDataForMessage(Message $message): array
     {
         return $this->createQueryBuilder('q')
@@ -84,8 +68,6 @@ class MessageQueueRepository extends EntityRepository
     }
 
     /**
-     * @param $limit
-     *
      * @return array
      */
     public function getErrorQueuesForSend($limit): mixed
@@ -105,8 +87,6 @@ class MessageQueueRepository extends EntityRepository
     }
 
     /**
-     * @param $limit
-     *
      * @return array
      */
     public function getNotSentQueuesForSend($limit): mixed

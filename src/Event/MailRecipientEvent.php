@@ -21,17 +21,12 @@ class MailRecipientEvent extends Event
         $this->builder = $builder;
     }
 
-    /**
-     * @return array|null
-     */
     public function getRecipientData(): ?array
     {
         return $this->recipientData;
     }
 
     /**
-     * @param array $recipientData
-     *
      * @return MailRecipientEvent
      */
     public function setRecipientData(?array $recipientData): static

@@ -23,8 +23,6 @@ class MessageController extends AbstractController
      *
      * @param mixed $id
      * @param mixed $hash
-     *
-     * @return Response
      */
     #[Route('/{id}/webversion/{hash}', name: 'hgabka_email_message_webversion', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function webversionAction(Request $request, RouterInterface $router, MailBuilder $mailBuilder, RecipientManager $recipientManager, ManagerRegistry $doctrine, int $id, string $hash): Response
@@ -61,8 +59,6 @@ class MessageController extends AbstractController
      * The unsubscribe action.
      *
      * @param mixed $token
-     *
-     * @return Response
      */
     #[Route('/unsubscribe/{token}', name: 'hgabka_email_message_unsubscribe')]
     public function unsubscribeAction(Request $request, ManagerRegistry $doctrine, string $token): Response

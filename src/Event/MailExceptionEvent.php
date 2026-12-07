@@ -30,19 +30,11 @@ class MailExceptionEvent extends Event
         return $this;
     }
 
-    /**
-     * @return null|string
-     */
     public function getClass(): ?string
     {
         return $this->class;
     }
 
-    /**
-     * @param null|string $class
-     *
-     * @return MailExceptionEvent
-     */
     public function setClass(?string $class): self
     {
         $this->class = $class;
@@ -50,9 +42,6 @@ class MailExceptionEvent extends Event
         return $this;
     }
 
-    /**
-     * @return null|array
-     */
     public function getParams(): ?array
     {
         return $this->params;

@@ -19,11 +19,6 @@ abstract class QueueStatusEnum
         self::STATUS_VISSZAPATTANT => 'Sikertelen',
     ];
 
-    /**
-     * @param string $statusShortName
-     *
-     * @return string
-     */
     public static function getStatusName(string $statusShortName): string
     {
         if (!isset(static::$statusName[$statusShortName])) {

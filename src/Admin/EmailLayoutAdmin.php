@@ -19,19 +19,11 @@ class EmailLayoutAdmin extends AbstractAdmin
     /** @var MailBuilder */
     protected $mailBuilder;
 
-    /**
-     * @return MailBuilder|null
-     */
     public function getMailBuilder(): ?MailBuilder
     {
         return $this->mailBuilder;
     }
 
-    /**
-     * @param MailBuilder $mailBuilder
-     *
-     * @return EmailLayoutAdmin
-     */
     public function setMailBuilder(?MailBuilder $mailBuilder): EmailLayoutAdmin
     {
         $this->mailBuilder = $mailBuilder;
@@ -61,8 +53,6 @@ class EmailLayoutAdmin extends AbstractAdmin
 
     /**
      * Get the list of actions that can be accessed directly from the dashboard.
-     *
-     * @return array
      */
     protected function configureDashboardActions(array $actions): array
     {

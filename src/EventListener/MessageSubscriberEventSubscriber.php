@@ -9,7 +9,6 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class MessageSubscriberEventSubscriber implements EventSubscriberInterface
 {
-    /** @var RecipientManager */
     protected RecipientManager $recipientManager;
 
     /**

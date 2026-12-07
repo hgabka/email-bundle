@@ -40,11 +40,7 @@ class ParamSubstituter
     /**
      * Szöveg paraméterek behelyettesítése.
      *
-     * @param string       $text
      * @param array|string $params
-     * @param bool         $normalized
-     *
-     * @return string
      */
     public function substituteParams(?string $text, $params, bool $normalized = false): ?string
     {
@@ -85,8 +81,6 @@ class ParamSubstituter
     /**
      * A HTML content-ben lévő relatív image url-ekből abszolútot csinál.
      *
-     * @param string $html
-     *
      * @return mixed
      */
     public function setAbsoluteImageUrls(?string $html): ?string
@@ -106,9 +100,6 @@ class ParamSubstituter
 
     /**
      *  Beágyazza a képeket és az src-t a cid-re cseréli.
-     *
-     * @param mixed $html
-     * @param mixed $email
      */
     public function embedImages($html, $email): string|array|null
     {
@@ -228,11 +219,6 @@ class ParamSubstituter
      *
      * A Content-ID a fájl tartalmának hash-e, ezért ugyanaz a kép egy levélben csak egyszer kerül be,
      * a csatolt rész neve pedig az eredeti fájlnév (nem a Content-ID), így a levelező értelmes nevet lát.
-     *
-     * @param string $url
-     * @param Email  $email
-     *
-     * @return string
      */
     protected function embedImage(string $url, Email $email): string
     {
@@ -300,10 +286,6 @@ class ParamSubstituter
 
     /**
      * Abszolút url-t generál a relatívból.
-     *
-     * @param string $url
-     *
-     * @return string
      */
     protected function addHost(string $url): string
     {
@@ -333,10 +315,6 @@ class ParamSubstituter
 
     /**
      * Abszolút url-t generál a relatívból.
-     *
-     * @param string $url
-     *
-     * @return string
      */
     protected function addHostToUrl(string $url): string
     {

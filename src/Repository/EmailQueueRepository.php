@@ -13,9 +13,6 @@ use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 class EmailQueueRepository extends EntityRepository
 {
     /**
-     * @param string   $status
-     * @param null|int $limit
-     *
      * @return array
      */
     public function getQueuesByStatus(string $status, ?int $limit = null): mixed
@@ -38,29 +35,16 @@ class EmailQueueRepository extends EntityRepository
         return $q->getQuery()->getResult();
     }
 
-    /**
-     * @param null|int $limit
-     *
-     * @return array
-     */
     public function getErrorQueuesForSend(?int $limit = null): array
     {
         return $this->getQueuesByStatus(QueueStatusEnum::STATUS_HIBA);
     }
 
-    /**
-     * @param null|int $limit
-     *
-     * @return array
-     */
     public function getNotSentQueuesForSend(?int $limit = null): array
     {
         return $this->getQueuesByStatus(QueueStatusEnum::STATUS_INIT);
     }
 
-    /**
-     * @return mixed
-     */
     public function getQueues(?EmailCampaign $campaign = null): mixed
     {
         $qb = $this

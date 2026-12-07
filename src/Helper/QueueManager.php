@@ -98,12 +98,6 @@ class QueueManager
         return $this;
     }
 
-    /**
-     * @param $message
-     * @param mixed $force
-     *
-     * @return bool
-     */
     public function log($message, $force = false): bool
     {
         if (!$this->forceLog && !$this->loggingEnabled && !$force) {
@@ -118,9 +112,6 @@ class QueueManager
         return $this->forceLog;
     }
 
-    /**
-     * @param bool $forceLog
-     */
     public function setForceLog(?bool $forceLog): MailBuilder
     {
         $this->forceLog = $forceLog;
@@ -437,19 +428,11 @@ class QueueManager
         return $message;
     }
 
-    /**
-     * @return mixed
-     */
     public function getLastError()
     {
         return $this->lastError;
     }
 
-    /**
-     * @param null|int $limit
-     *
-     * @return array
-     */
     public function sendEmails(?int $limit = null): array
     {
         if (empty($limit)) {
@@ -514,9 +497,6 @@ class QueueManager
         return ['total' => $count, 'sent' => $sent, 'fail' => $fail];
     }
 
-    /**
-     * @param null|int $limit
-     */
     public function sendMessages(?int $limit = null): array
     {
         if (empty($limit)) {

@@ -28,8 +28,6 @@ class AbstractQueue
 
     /**
      * @param mixed $id
-     *
-     * @return AbstractQueue
      */
     public function setId(?int $id): self
     {
@@ -38,19 +36,11 @@ class AbstractQueue
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getRetries(): ?int
     {
         return $this->retries;
     }
 
-    /**
-     * @param int $retries
-     *
-     * @return AbstractQueue
-     */
     public function setRetries(?int $retries): self
     {
         $this->retries = $retries;
@@ -58,19 +48,11 @@ class AbstractQueue
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getStatus(): ?string
     {
         return $this->status;
     }
 
-    /**
-     * @param string $status
-     *
-     * @return AbstractQueue
-     */
     public function setStatus(?string $status): self
     {
         $this->status = $status;

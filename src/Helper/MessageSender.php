@@ -85,8 +85,6 @@ class MessageSender
     }
 
     /**
-     * @param bool $forceLog
-     *
      * @return MessageSender
      */
     public function setForceLog(?bool $forceLog): static
@@ -106,9 +104,6 @@ class MessageSender
         $this->config = $config;
     }
 
-    /**
-     * @param $message
-     */
     public function deleteMessageFromQueue($message): void
     {
         if (!$message) {
@@ -378,21 +373,11 @@ class MessageSender
         }
     }
 
-    /**
-     * @param null|int $limit
-     *
-     * @return array
-     */
     public function sendEmailQueue(?int $limit = null): array
     {
         return $this->queueManager->sendEmails($limit);
     }
 
-    /**
-     * @param null|int $limit
-     *
-     * @return array
-     */
     public function sendMessageQueue(?int $limit = null): array
     {
         $this->prepareMessages();
@@ -514,11 +499,7 @@ class MessageSender
 
     /**
      * @param EmailTemplateTypeInterface|string $class
-     * @param array                             $params
-     * @param null|string                       $locale
      * @param null                              $sendAt
-     * @param bool                              $campaign
-     * @param mixed                             $sendParams
      *
      * @throws Exception
      *
@@ -543,9 +524,6 @@ class MessageSender
 
     /**
      * @param EmailTemplateTypeInterface|string $class
-     * @param array                             $params
-     * @param null|string                       $locale
-     * @param mixed                             $sendParams
      *
      * @return bool|int|mixed
      */

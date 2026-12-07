@@ -8,7 +8,6 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class MailerSubscriber implements EventSubscriberInterface
 {
-    /** @var EmailLogger */
     protected ?EmailLogger $logger = null;
 
     protected ?string $strategy = null;

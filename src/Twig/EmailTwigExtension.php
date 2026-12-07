@@ -41,9 +41,6 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
         ];
     }
 
-    /**
-     * @return array
-     */
     public function getFunctions(): array
     {
         return [
