@@ -68,8 +68,8 @@
     ],
     "require": {
         "php": "^8.4",
-        "hgabka/utils-bundle": "^8.2",
-        "hgabka/media-bundle": "^8.2",
+        "hgabka/utils-bundle": "^8.5",
+        "hgabka/media-bundle": "^8.5",
         "a2lix/translation-form-bundle": "^3.2|^4.0",
         "symfony/framework-bundle": "^7.0|^8.0",
         "twig/cssinliner-extra": "^3.3"
