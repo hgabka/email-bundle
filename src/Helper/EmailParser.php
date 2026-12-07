@@ -224,7 +224,7 @@ class EmailParser
      *
      * @return string - the value of the header
      */
-    public function getHeader($headerName): string
+    public function getHeader(string $headerName): string
     {
         $headerName = strtolower($headerName);
 
@@ -240,7 +240,7 @@ class EmailParser
      *
      * @return bool
      */
-    public static function isNewLine($line): bool
+    public static function isNewLine(string $line): bool
     {
         $line = str_replace("\r", '', $line);
         $line = str_replace("\n", '', $line);
@@ -283,7 +283,7 @@ class EmailParser
      *
      * @return bool
      */
-    private function isLineStartingWithPrintableChar($line): int|false
+    private function isLineStartingWithPrintableChar(string $line): int|false
     {
         return preg_match('/^[A-Za-z]/', $line);
     }

@@ -419,7 +419,7 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
      *
      * @return string
      */
-    protected function trans($id, $params = [], $domain = 'messages'): string
+    protected function trans($id, array $params = [], string $domain = 'messages'): string
     {
         return $this->translator->trans($id, $params, $domain, $this->locale);
     }

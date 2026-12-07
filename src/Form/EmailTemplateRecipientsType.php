@@ -161,7 +161,7 @@ class EmailTemplateRecipientsType extends AbstractType
         return 'template_recipients';
     }
 
-    protected function addRecipientType($name, FormInterface $form, $type, $params = null, $removable = true, $label = null): void
+    protected function addRecipientType($name, FormInterface $form, $type, $params = null, bool $removable = true, $label = null): void
     {
         /** @var EmailTemplateRecipientTypeInterface $recType */
         $recType = $this->manager->getTemplateRecipientType($type);

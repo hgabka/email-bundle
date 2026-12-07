@@ -22,7 +22,7 @@ abstract class MessageStatusEnum
      *
      * @return string
      */
-    public static function getStatusName($statusShortName): string
+    public static function getStatusName(string $statusShortName): string
     {
         if (empty($statusShortName)) {
             return '';

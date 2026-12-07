@@ -89,7 +89,7 @@ class ParamSubstituter
      *
      * @return mixed
      */
-    public function setAbsoluteImageUrls($html): ?string
+    public function setAbsoluteImageUrls(?string $html): ?string
     {
         $pattern = '/(<img[^>]+src=["\'])([^"\':]+)(["\'])/i';
 
@@ -143,7 +143,7 @@ class ParamSubstituter
         return $html;
     }
 
-    public function prepareHtml($mail, $html, $params, $normalized = false, $embedImages = true)
+    public function prepareHtml($mail, $html, $params, bool $normalized = false, bool $embedImages = true)
     {
         $html = $this->substituteParams($html, $params, $normalized);
         if ($embedImages) {
@@ -234,7 +234,7 @@ class ParamSubstituter
      *
      * @return string
      */
-    protected function embedImage($url, $email): string
+    protected function embedImage(string $url, Email $email): string
     {
         if (!str_starts_with($url, 'http://') && !str_starts_with($url, 'https://')) {
             $file = $this->projectDir . '/web/' . $url;
@@ -305,7 +305,7 @@ class ParamSubstituter
      *
      * @return string
      */
-    protected function addHost($url): string
+    protected function addHost(string $url): string
     {
         if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://') || str_starts_with($url, '//')) {
             return $url;

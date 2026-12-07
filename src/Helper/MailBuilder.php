@@ -210,7 +210,7 @@ class MailBuilder
      *
      * @return Address
      */
-    public function translateEmailAddress($address): Address
+    public function translateEmailAddress(array $address): Address
     {
         return $this->recipientManager->translateEmailAddress($address);
     }
@@ -224,7 +224,7 @@ class MailBuilder
      *
      * @return array|false
      */
-    public function createTemplateMessage($class, $parameters = [], $sendParams = [], $locale = null, $embedImages = true)
+    public function createTemplateMessage($class, array $parameters = [], $sendParams = [], $locale = null, $embedImages = true)
     {
         if ($class instanceof EmailTemplateTypeInterface) {
             $templateType = $class;
@@ -460,7 +460,7 @@ class MailBuilder
      *
      * @return array
      */
-    public function createMessageMail(Message $message, $to, $locale = null, $addCcs = true, $parameters = [], $recType = null, $embedImages = true, $webversion = false, ?MessageQueue $queue = null): array
+    public function createMessageMail(Message $message, $to, $locale = null, bool $addCcs = true, array $parameters = [], $recType = null, $embedImages = true, $webversion = false, ?MessageQueue $queue = null): array
     {
         $locale = $this->hgabkaUtils->getCurrentLocale($locale);
         $params = [];

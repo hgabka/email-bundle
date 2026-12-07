@@ -18,7 +18,7 @@ class EmailQueueRepository extends EntityRepository
      *
      * @return array
      */
-    public function getQueuesByStatus($status, $limit = null): mixed
+    public function getQueuesByStatus(string $status, ?int $limit = null): mixed
     {
         $q = $this
             ->createQueryBuilder('q')
@@ -43,7 +43,7 @@ class EmailQueueRepository extends EntityRepository
      *
      * @return array
      */
-    public function getErrorQueuesForSend($limit = null): array
+    public function getErrorQueuesForSend(?int $limit = null): array
     {
         return $this->getQueuesByStatus(QueueStatusEnum::STATUS_HIBA);
     }
@@ -53,7 +53,7 @@ class EmailQueueRepository extends EntityRepository
      *
      * @return array
      */
-    public function getNotSentQueuesForSend($limit = null): array
+    public function getNotSentQueuesForSend(?int $limit = null): array
     {
         return $this->getQueuesByStatus(QueueStatusEnum::STATUS_INIT);
     }

@@ -52,7 +52,7 @@ class MailerEvent extends Event
      *
      * @return MailerEvent
      */
-    public function setParameters($parameters): static
+    public function setParameters(?array $parameters): static
     {
         $this->parameters = $parameters;
 

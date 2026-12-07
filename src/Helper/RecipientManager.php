@@ -138,7 +138,7 @@ class RecipientManager
      *
      * @return null|\Symfony\Component\Form\FormBuilderInterface
      */
-    public function createTemplateRecipientTypeFormBuilder($name, string $type, $removable = true, $label = null): ?\Symfony\Component\Form\FormBuilderInterface
+    public function createTemplateRecipientTypeFormBuilder($name, string $type, bool $removable = true, $label = null): ?\Symfony\Component\Form\FormBuilderInterface
     {
         $type = clone $this->getTemplateRecipientType($type);
 
@@ -388,7 +388,7 @@ class RecipientManager
      *
      * @return Address
      */
-    public function translateEmailAddress($address): Address
+    public function translateEmailAddress(array $address): Address
     {
         return $this->mailHelper->translateEmailAddress($address);
     }

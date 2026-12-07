@@ -35,7 +35,7 @@ class SubscriptionManager
         $this->useNames = $useNames;
     }
 
-    public function addSubscriberToLists(MessageSubscriber $subscriber, $lists = null, $withFlush = true): void
+    public function addSubscriberToLists(MessageSubscriber $subscriber, $lists = null, bool $withFlush = true): void
     {
         $em = $this->doctrine->getManager();
         $subscrRepo = $em->getRepository(MessageListSubscription::class);
@@ -57,7 +57,7 @@ class SubscriptionManager
         }
     }
 
-    public function updateListSubscriptions(MessageSubscriber $subscriber, $withFlush = true): void
+    public function updateListSubscriptions(MessageSubscriber $subscriber, bool $withFlush = true): void
     {
         $lists = $subscriber->getLists();
 
@@ -172,7 +172,7 @@ class SubscriptionManager
      *
      * @return SubscriptionManager
      */
-    public function setEditableLists($editableLists): static
+    public function setEditableLists(?bool $editableLists): static
     {
         $this->editableLists = $editableLists;
 

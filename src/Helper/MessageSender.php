@@ -89,7 +89,7 @@ class MessageSender
      *
      * @return MessageSender
      */
-    public function setForceLog($forceLog): static
+    public function setForceLog(?bool $forceLog): static
     {
         $this->forceLog = $forceLog;
 
@@ -269,7 +269,7 @@ class MessageSender
         return $recs;
     }
 
-    public function sendMessage(Message $message, $forceSend = false)
+    public function sendMessage(Message $message, bool $forceSend = false)
     {
         $sendAt = $message->getSendAt();
         $sentAt = $message->getSentAt();
@@ -393,7 +393,7 @@ class MessageSender
      *
      * @return array
      */
-    public function sendMessageQueue($limit = null): array
+    public function sendMessageQueue(?int $limit = null): array
     {
         $this->prepareMessages();
 
@@ -524,7 +524,7 @@ class MessageSender
      *
      * @return bool|mixed
      */
-    public function enqueueTemplateMessage($class, $params = [], $sendParams = [], $locale = null, $sendAt = null, $campaign = false)
+    public function enqueueTemplateMessage($class, array $params = [], $sendParams = [], ?string $locale = null, $sendAt = null, bool $campaign = false)
     {
         $messages = $this->mailBuilder->createTemplateMessage($class, $params, $sendParams, $locale, false);
 
@@ -549,7 +549,7 @@ class MessageSender
      *
      * @return bool|int|mixed
      */
-    public function sendTemplateMail($class, $params = [], $sendParams = [], $locale = null): int|false
+    public function sendTemplateMail($class, array $params = [], $sendParams = [], ?string $locale = null): int|false
     {
         if ($this->config['force_queueing']) {
             return $this->enqueueTemplateMessage($class, $params, $sendParams, $locale, null);

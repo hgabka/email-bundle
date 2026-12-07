@@ -44,7 +44,7 @@ class BuildTemplateMailEvent extends Event
      *
      * @return BuildTemplateMailEvent
      */
-    public function setBuilder($builder): static
+    public function setBuilder(?MailBuilder $builder): static
     {
         $this->builder = $builder;
 
@@ -64,7 +64,7 @@ class BuildTemplateMailEvent extends Event
      *
      * @return BuildTemplateMailEvent
      */
-    public function setMessage($message): static
+    public function setMessage(?Message $message): static
     {
         $this->message = $message;
 
@@ -84,7 +84,7 @@ class BuildTemplateMailEvent extends Event
      *
      * @return BuildTemplateMailEvent
      */
-    public function setTemplateType($templateType): static
+    public function setTemplateType(?EmailTemplateTypeInterface $templateType): static
     {
         $this->templateType = $templateType;
 
@@ -104,7 +104,7 @@ class BuildTemplateMailEvent extends Event
      *
      * @return BuildTemplateMailEvent
      */
-    public function setBody($body): static
+    public function setBody(?string $body): static
     {
         $this->body = $body;
 
@@ -124,7 +124,7 @@ class BuildTemplateMailEvent extends Event
      *
      * @return BuildTemplateMailEvent
      */
-    public function setLocale($locale): static
+    public function setLocale(?string $locale): static
     {
         $this->locale = $locale;
 
@@ -141,7 +141,7 @@ class BuildTemplateMailEvent extends Event
      *
      * @return BuildTemplateMailEvent
      */
-    public function setParams($params): static
+    public function setParams(?array $params): static
     {
         $this->params = $params;
 
@@ -158,7 +158,7 @@ class BuildTemplateMailEvent extends Event
      *
      * @return BuildTemplateMailEvent
      */
-    public function setParamSubstituter($paramSubstituter): static
+    public function setParamSubstituter(?ParamSubstituter $paramSubstituter): static
     {
         $this->paramSubstituter = $paramSubstituter;
 

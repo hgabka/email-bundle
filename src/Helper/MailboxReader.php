@@ -43,7 +43,7 @@ class MailboxReader
         return imap_fetchstructure($this->handle, $message);
     }
 
-    public function getMessageInfo($message = '')
+    public function getMessageInfo(string $message = '')
     {
         if ($message) {
             $range = $message;
@@ -70,7 +70,7 @@ class MailboxReader
         return imap_delete($this->handle, $message);
     }
 
-    public function getMessages($criteria = 'ALL'): array|false
+    public function getMessages(string $criteria = 'ALL'): array|false
     {
         return imap_search($this->handle, $criteria);
     }
@@ -305,7 +305,7 @@ class MailboxReader
         return $attachments;
     }
 
-    public function saveAttachments($message, $dir, $chmod = 0664): void
+    public function saveAttachments($message, $dir, int $chmod = 0664): void
     {
         if (!is_dir($dir) || !is_writable($dir)) {
             return;
@@ -336,7 +336,7 @@ class MailboxReader
         return imap_bodystruct($this->handle, $message, $part);
     }
 
-    protected function parseHeaders($headers, $deleteWhitespace = true)
+    protected function parseHeaders($headers, bool $deleteWhitespace = true)
     {
         if ($deleteWhitespace) {
             $headers = preg_replace('/\r\n\s+/m', '', $headers);

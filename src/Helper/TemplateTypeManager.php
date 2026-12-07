@@ -53,7 +53,7 @@ class TemplateTypeManager
     /**
      * @return mixed[]
      */
-    public function getTemplateTypeEntities($onlyPublic = false): array
+    public function getTemplateTypeEntities(bool $onlyPublic = false): array
     {
         $this->load();
         $res = [];

@@ -121,7 +121,7 @@ class QueueManager
     /**
      * @param bool $forceLog
      */
-    public function setForceLog($forceLog): MailBuilder
+    public function setForceLog(?bool $forceLog): MailBuilder
     {
         $this->forceLog = $forceLog;
 
@@ -376,7 +376,7 @@ class QueueManager
         }
     }
 
-    public function addEmailMessageToQueue($message, $attachments, $headers = [], $sendAt = null, $campaign = false): ?Email
+    public function addEmailMessageToQueue($message, $attachments, array $headers = [], $sendAt = null, bool $campaign = false): ?Email
     {
         if (!$message) {
             return null;
@@ -517,7 +517,7 @@ class QueueManager
     /**
      * @param null|int $limit
      */
-    public function sendMessages($limit = null): array
+    public function sendMessages(?int $limit = null): array
     {
         if (empty($limit)) {
             $limit = $this->sendLimit;
@@ -586,7 +586,7 @@ class QueueManager
         $this->doctrine->getRepository(MessageQueue::class)->deleteEmailFromQueue($email);
     }
 
-    public function deleteEmailFromEmailQueue($email, ?EmailCampaign $campaign = null, $withFlush = true): void
+    public function deleteEmailFromEmailQueue($email, ?EmailCampaign $campaign = null, bool $withFlush = true): void
     {
         $em = $this->doctrine->getManager();
 

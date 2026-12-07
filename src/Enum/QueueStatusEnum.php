@@ -24,7 +24,7 @@ abstract class QueueStatusEnum
      *
      * @return string
      */
-    public static function getStatusName($statusShortName): string
+    public static function getStatusName(string $statusShortName): string
     {
         if (!isset(static::$statusName[$statusShortName])) {
             return "Unknown type ($statusShortName)";
