@@ -9,23 +9,13 @@ use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 
 class BounceChecker
 {
-    /** @var Registry */
-    protected $doctrine;
-
-    /** @var MailboxReader */
-    protected $mailReader;
-
     /** @var array */
     protected $config;
 
     /**
      * BounceChecker constructor.
      */
-    public function __construct(Registry $doctrine, MailboxReader $mailReader)
-    {
-        $this->doctrine = $doctrine;
-        $this->mailReader = $mailReader;
-    }
+    public function __construct(protected Registry $doctrine, protected MailboxReader $mailReader) {}
 
     public function getConfig(): ?array
     {

@@ -9,16 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class MessageListAdminController extends CRUDController
 {
-    /** @var SubscriptionManager */
-    protected $subscriptionManager;
-
     /**
      * MessageListAdminController constructor.
      */
-    public function __construct(SubscriptionManager $subscriptionManager)
-    {
-        $this->subscriptionManager = $subscriptionManager;
-    }
+    public function __construct(protected SubscriptionManager $subscriptionManager) {}
 
     protected function preList(Request $request): ?Response
     {

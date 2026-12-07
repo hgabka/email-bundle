@@ -6,11 +6,16 @@ class MailboxReader
 {
     protected $handle;
 
-    /** @var EmailParser */
-    protected $parser;
-
-    public function __construct(EmailParser $parser, $host, $port, $user, $pass, $folder = 'INBOX', $type = 'imap', $ssl = false)
-    {
+    public function __construct(
+        protected EmailParser $parser,
+        $host,
+        $port,
+        $user,
+        $pass,
+        $folder = 'INBOX',
+        $type = 'imap',
+        $ssl = false,
+    ) {
         $ssl = false === $ssl ? '/novalidate-cert' : '/ssl';
 
         $connStr = '{' . "$host:$port/$type$ssl" . "}$folder";
@@ -19,8 +24,6 @@ class MailboxReader
         if (false === $this->handle) {
             throw new sfException('Failed to connect ' . $type . ' server at ' . $connStr);
         }
-
-        $this->parser = $parser;
     }
 
     public function getStats(): array

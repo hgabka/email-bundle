@@ -12,16 +12,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class AttachmentType extends AbstractType
 {
-    /** @var MediaAdmin */
-    protected $mediaAdmin;
-
     /**
      * AttachmentType constructor.
      */
-    public function __construct(MediaAdmin $mediaAdmin)
-    {
-        $this->mediaAdmin = $mediaAdmin;
-    }
+    public function __construct(protected MediaAdmin $mediaAdmin) {}
 
     /**
      * Builds the form.

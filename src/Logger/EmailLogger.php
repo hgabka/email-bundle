@@ -9,26 +9,16 @@ use Hgabka\EmailBundle\Helper\MailHelper;
 
 class EmailLogger
 {
-    /** @var Registry */
-    protected $doctrine;
-
-    /** @var MailHelper */
-    protected $mailHelper;
-
-    /** @var bool */
-    protected $useEmailLogging;
-
     /**
      * EmailLogger constructor.
      *
      * @param mixed $useEmailLogging
      */
-    public function __construct(Registry $doctrine, MailHelper $mailHelper, bool $useEmailLogging)
-    {
-        $this->doctrine = $doctrine;
-        $this->mailHelper = $mailHelper;
-        $this->useEmailLogging = $useEmailLogging;
-    }
+    public function __construct(
+        protected Registry $doctrine,
+        protected MailHelper $mailHelper,
+        protected bool $useEmailLogging,
+    ) {}
 
     /**
      * Log message to DB.

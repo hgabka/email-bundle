@@ -19,21 +19,16 @@ class EmailVoter extends Voter
     /** @var string */
     protected $editorRole;
 
-    /** @var AccessDecisionManagerInterface */
-    protected $decisionManager;
-
-    /** @var TemplateTypeManager */
-    protected $templateTypeManager;
-
     /**
      * BannerVoter constructor.
      *
      * @param string $editorRole
      */
-    public function __construct(AccessDecisionManagerInterface $decisionManager, TemplateTypeManager $templateTypeManager, $editorRole)
-    {
-        $this->decisionManager = $decisionManager;
-        $this->templateTypeManager = $templateTypeManager;
+    public function __construct(
+        protected AccessDecisionManagerInterface $decisionManager,
+        protected TemplateTypeManager $templateTypeManager,
+        $editorRole,
+    ) {
         $this->editorRole = $editorRole;
     }
 

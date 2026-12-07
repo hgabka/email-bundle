@@ -10,20 +10,10 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 abstract class AbstractUnsubscribeMessageVar extends AbstractMessageVar
 {
-    /** @var UrlGeneratorInterface */
-    protected $router;
-
-    /** @var RecipientManager */
-    protected $recipientManager;
-
     /**
      * @param UrlGenerator $router
      */
-    public function __construct(UrlGeneratorInterface $router, RecipientManager $recipientManager)
-    {
-        $this->router = $router;
-        $this->recipientManager = $recipientManager;
-    }
+    public function __construct(protected UrlGeneratorInterface $router, protected RecipientManager $recipientManager) {}
 
     public function isEnabled(?Message $message): bool
     {

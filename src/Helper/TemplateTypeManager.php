@@ -10,15 +10,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class TemplateTypeManager
 {
-    /** @var Registry */
-    protected $doctrine;
-
-    /** @var TranslatorInterface */
-    protected $translator;
-
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
     /** @var array|EmailTemplateTypeInterface[] */
     protected $templateTypes = [];
 
@@ -28,11 +19,12 @@ class TemplateTypeManager
     /**
      * @param iterable<EmailTemplateTypeInterface> $templateTypes tagged (hg_email.email_template_type) services, ordered by tag priority
      */
-    public function __construct(Registry $doctrine, TranslatorInterface $translator, HgabkaUtils $hgabkaUtils, iterable $templateTypes = [])
-    {
-        $this->doctrine = $doctrine;
-        $this->translator = $translator;
-        $this->hgabkaUtils = $hgabkaUtils;
+    public function __construct(
+        protected Registry $doctrine,
+        protected TranslatorInterface $translator,
+        protected HgabkaUtils $hgabkaUtils,
+        iterable $templateTypes = [],
+    ) {
         $this->pendingTypes = $templateTypes;
     }
 

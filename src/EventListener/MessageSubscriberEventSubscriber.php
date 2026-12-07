@@ -9,15 +9,10 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class MessageSubscriberEventSubscriber implements EventSubscriberInterface
 {
-    protected RecipientManager $recipientManager;
-
     /**
      * MessageSubscriberEventSubscriber constructor.
      */
-    public function __construct(RecipientManager $recipientManager)
-    {
-        $this->recipientManager = $recipientManager;
-    }
+    public function __construct(protected RecipientManager $recipientManager) {}
 
     public static function getSubscribedEvents(): array
     {

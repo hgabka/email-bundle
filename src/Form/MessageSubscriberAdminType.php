@@ -17,30 +17,17 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 
 class MessageSubscriberAdminType extends AbstractType
 {
-    /** @var EntityManager */
-    private $manager;
-
-    /** @var AuthorizationChecker */
-    private $authChecker;
-
-    /** @var SubscriptionManager */
-    private $subscriptionManager;
-
-    /** @var HgabkaUtils */
-    private $hgabkaUtils;
-
     /**
      * MessageSubscriberAdminType constructor.
      *
      * @param null|EntityManager $manager
      */
-    public function __construct(EntityManager $manager, HgabkaUtils $hgabkaUtils, SubscriptionManager $subscriptionManager, ?AuthorizationChecker $authChecker = null)
-    {
-        $this->manager = $manager;
-        $this->authChecker = $authChecker;
-        $this->subscriptionManager = $subscriptionManager;
-        $this->hgabkaUtils = $hgabkaUtils;
-    }
+    public function __construct(
+        private EntityManager $manager,
+        private HgabkaUtils $hgabkaUtils,
+        private SubscriptionManager $subscriptionManager,
+        private ?AuthorizationChecker $authChecker = null,
+    ) {}
 
     /**
      * Builds the form.

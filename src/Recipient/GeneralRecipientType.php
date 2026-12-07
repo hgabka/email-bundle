@@ -13,16 +13,10 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 abstract class GeneralRecipientType extends AbstractRecipientType
 {
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
     /**
      * GeneralEmailTemplateRecipientType constructor.
      */
-    public function __construct(HgabkaUtils $hgabkaUtils)
-    {
-        $this->hgabkaUtils = $hgabkaUtils;
-    }
+    public function __construct(protected HgabkaUtils $hgabkaUtils) {}
 
     public function getName(): string
     {

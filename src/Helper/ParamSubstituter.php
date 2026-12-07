@@ -10,31 +10,17 @@ use Symfony\Component\Routing\RouterInterface;
 
 class ParamSubstituter
 {
-    /** @var RequestStack */
-    protected $requestStack;
-
-    /** @var MailHelper */
-    protected $mailHelper;
-
-    /** @var RouterInterface */
-    protected $router;
-
     protected $varChars;
 
-    /** @var string */
-    protected $cacheDir;
-
-    /** @var string */
-    protected $projectDir;
-
-    public function __construct(RequestStack $requestStack, RouterInterface $router, MailHelper $mailHelper, string $cacheDir, string $projectDir, $varChars)
-    {
-        $this->requestStack = $requestStack;
-        $this->cacheDir = $cacheDir;
-        $this->projectDir = $projectDir;
+    public function __construct(
+        protected RequestStack $requestStack,
+        protected RouterInterface $router,
+        protected MailHelper $mailHelper,
+        protected string $cacheDir,
+        protected string $projectDir,
+        $varChars,
+    ) {
         $this->varChars = $varChars;
-        $this->router = $router;
-        $this->mailHelper = $mailHelper;
     }
 
     /**

@@ -24,43 +24,13 @@ use Symfony\Component\Routing\RouterInterface;
 
 class QueueManager
 {
-    /** @var Registry */
-    protected $doctrine;
-
     protected $lastError;
-
-    /** @var MailerInterface */
-    protected $mailer;
-
-    /** @var MessageLogger */
-    protected $logger;
 
     /** @var bool */
     protected $forceLog = false;
 
-    /** @var bool */
-    protected $loggingEnabled = false;
-
-    /** @var array */
-    protected $bounceConfig;
-
-    /** @var int */
-    protected $maxRetries;
-
-    /** @var int */
-    protected $sendLimit;
-
-    /** @var int */
-    protected $deleteSentMessagesAfter;
-
     /** @var MailBuilder */
     protected $mailBuilder;
-
-    /** @var RecipientManager */
-    protected $recipientManager;
-
-    /** @var RouterInterface */
-    protected $router;
 
     /** @var string */
     protected $messageReturnPath;
@@ -68,24 +38,23 @@ class QueueManager
     /** @var string */
     protected $emailReturnPath;
 
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
-    public function __construct(Registry $doctrine, MailerInterface $mailer, MessageLogger $logger, RecipientManager $recipientManager, RouterInterface $router, HgabkaUtils $hgabkaUtils, array $bounceConfig, int $maxRetries, int $sendLimit, bool $loggingEnabled, int $deleteSentMessagesAfter, $messageReturnPath, $emailReturnPath)
-    {
-        $this->doctrine = $doctrine;
-        $this->mailer = $mailer;
-        $this->bounceConfig = $bounceConfig;
-        $this->maxRetries = $maxRetries;
-        $this->sendLimit = $sendLimit;
-        $this->logger = $logger;
-        $this->loggingEnabled = $loggingEnabled;
-        $this->deleteSentMessagesAfter = $deleteSentMessagesAfter;
-        $this->recipientManager = $recipientManager;
-        $this->router = $router;
+    public function __construct(
+        protected Registry $doctrine,
+        protected MailerInterface $mailer,
+        protected MessageLogger $logger,
+        protected RecipientManager $recipientManager,
+        protected RouterInterface $router,
+        protected HgabkaUtils $hgabkaUtils,
+        protected array $bounceConfig,
+        protected int $maxRetries,
+        protected int $sendLimit,
+        protected bool $loggingEnabled,
+        protected int $deleteSentMessagesAfter,
+        $messageReturnPath,
+        $emailReturnPath,
+    ) {
         $this->messageReturnPath = $messageReturnPath;
         $this->emailReturnPath = $emailReturnPath;
-        $this->hgabkaUtils = $hgabkaUtils;
     }
 
     /**

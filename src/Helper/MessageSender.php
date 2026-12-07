@@ -29,32 +29,11 @@ use function is_callable;
 
 class MessageSender
 {
-    /** @var Registry */
-    protected $doctrine;
-
     /** @var array */
     protected $config;
 
-    /** @var MailerInterface */
-    protected $mailer;
-
-    /** @var TranslatorInterface */
-    protected $translator;
-
-    /** @var QueueManager */
-    protected $queueManager;
-
     /** @var bool */
     protected $forceLog = false;
-
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
-    /** @var MailBuilder */
-    protected $mailBuilder;
-
-    /** @var EventDispatcherInterface */
-    protected $eventDispatcher;
 
     /**
      * MailBuilder constructor.
@@ -62,22 +41,14 @@ class MessageSender
      * @param HgabkaUtils $hgabkaUtils ,
      */
     public function __construct(
-        Registry $doctrine,
-        MailerInterface $mailer,
-        QueueManager $queueManager,
-        TranslatorInterface $translator,
-        HgabkaUtils $hgabkaUtils,
-        MailBuilder $mailBuilder,
-        EventDispatcherInterface $eventDispatcher,
-    ) {
-        $this->doctrine = $doctrine;
-        $this->mailer = $mailer;
-        $this->translator = $translator;
-        $this->queueManager = $queueManager;
-        $this->hgabkaUtils = $hgabkaUtils;
-        $this->mailBuilder = $mailBuilder;
-        $this->eventDispatcher = $eventDispatcher;
-    }
+        protected Registry $doctrine,
+        protected MailerInterface $mailer,
+        protected QueueManager $queueManager,
+        protected TranslatorInterface $translator,
+        protected HgabkaUtils $hgabkaUtils,
+        protected MailBuilder $mailBuilder,
+        protected EventDispatcherInterface $eventDispatcher,
+    ) {}
 
     public function isForceLog(): bool
     {

@@ -11,16 +11,10 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class WebversionMessageVar extends AbstractMessageVar
 {
-    /** @var UrlGeneratorInterface */
-    protected $router;
-
     /**
      * @param UrlGenerator $router
      */
-    public function __construct(UrlGeneratorInterface $router)
-    {
-        $this->router = $router;
-    }
+    public function __construct(protected UrlGeneratorInterface $router) {}
 
     public function getLabel(): string
     {

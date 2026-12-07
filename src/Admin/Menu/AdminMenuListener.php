@@ -10,24 +10,14 @@ use Sonata\AdminBundle\Event\ConfigureMenuEvent;
 
 class AdminMenuListener
 {
-    /** @var Pool */
-    protected $adminPool;
-
-    /** @var SubscriptionManager */
-    protected $subscriptionManager;
-
-    /** @var MailBuilder */
-    protected $mailBuilder;
-
     /**
      * AdminMenuListener constructor.
      */
-    public function __construct(Pool $adminPool, SubscriptionManager $subscriptionManager, MailBuilder $mailBuilder)
-    {
-        $this->adminPool = $adminPool;
-        $this->subscriptionManager = $subscriptionManager;
-        $this->mailBuilder = $mailBuilder;
-    }
+    public function __construct(
+        protected Pool $adminPool,
+        protected SubscriptionManager $subscriptionManager,
+        protected MailBuilder $mailBuilder,
+    ) {}
 
     public function addMenuItems(ConfigureMenuEvent $event): void
     {

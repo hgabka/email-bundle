@@ -21,15 +21,6 @@ class RecipientManager
     public const RECIPIENT_TYPE_CC = 'cc';
     public const RECIPIENT_TYPE_BCC = 'bcc';
 
-    /** @var Registry */
-    protected $doctrine;
-
-    /** @var TranslatorInterface */
-    protected $translator;
-
-    /** @var FormFactoryInterface */
-    protected $formFactory;
-
     /** @var array|EmailTemplateRecipientTypeInterface[] */
     protected $templateRecipientTypes = [];
 
@@ -40,28 +31,26 @@ class RecipientManager
 
     private ?iterable $pendingMessageRecipientTypes;
 
-    /** @var TemplateTypeManager */
-    protected $templateTypeManager;
-
     /** @var array */
     protected $excludedRecipientClasses;
-
-    /** @var MailHelper */
-    protected $mailHelper;
 
     /**
      * RecipientManager constructor.
      */
-    public function __construct(Registry $doctrine, TranslatorInterface $translator, FormFactoryInterface $formFactory, TemplateTypeManager $templateTypeManager, MailHelper $mailHelper, $excludedRecipientClasses, iterable $templateRecipientTypes = [], iterable $messageRecipientTypes = [])
-    {
+    public function __construct(
+        protected Registry $doctrine,
+        protected TranslatorInterface $translator,
+        protected FormFactoryInterface $formFactory,
+        protected TemplateTypeManager $templateTypeManager,
+        protected MailHelper $mailHelper,
+        $excludedRecipientClasses,
+        iterable $templateRecipientTypes = [],
+        iterable $messageRecipientTypes = [],
+    ) {
         $this->pendingTemplateRecipientTypes = $templateRecipientTypes;
         $this->pendingMessageRecipientTypes = $messageRecipientTypes;
-        $this->doctrine = $doctrine;
-        $this->translator = $translator;
-        $this->formFactory = $formFactory;
-        $this->templateTypeManager = $templateTypeManager;
+
         $this->excludedRecipientClasses = $excludedRecipientClasses;
-        $this->mailHelper = $mailHelper;
     }
 
     public function addTemplateRecipientType(EmailTemplateRecipientTypeInterface $type, $priority = null): void

@@ -12,27 +12,19 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 
 class SubscriptionManager
 {
-    /** @var Registry */
-    protected $doctrine;
-
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
     /** @var bool */
     protected $editableLists;
-
-    /** @var bool */
-    protected $useNames;
 
     /**
      * SubscriptionManager constructor.
      */
-    public function __construct(Registry $doctrine, HgabkaUtils $hgabkaUtils, bool $editableLists, bool $useNames)
-    {
-        $this->doctrine = $doctrine;
-        $this->hgabkaUtils = $hgabkaUtils;
+    public function __construct(
+        protected Registry $doctrine,
+        protected HgabkaUtils $hgabkaUtils,
+        bool $editableLists,
+        protected bool $useNames,
+    ) {
         $this->editableLists = $editableLists;
-        $this->useNames = $useNames;
     }
 
     public function addSubscriberToLists(MessageSubscriber $subscriber, $lists = null, bool $withFlush = true): void

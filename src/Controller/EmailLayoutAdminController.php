@@ -9,16 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EmailLayoutAdminController extends CRUDController
 {
-    /** @var MailBuilder */
-    protected $mailBuilder;
-
     /**
      * EmailLayoutAdminController constructor.
      */
-    public function __construct(MailBuilder $mailBuilder)
-    {
-        $this->mailBuilder = $mailBuilder;
-    }
+    public function __construct(protected MailBuilder $mailBuilder) {}
 
     protected function preList(Request $request): ?Response
     {

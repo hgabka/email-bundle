@@ -7,19 +7,13 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class MailRecipientEvent extends Event
 {
-    /** @var MailBuilder */
-    protected $builder;
-
     /** @var array */
     protected $recipientData;
 
     /**
      * MailRecipientEvent constructor.
      */
-    public function __construct(MailBuilder $builder)
-    {
-        $this->builder = $builder;
-    }
+    public function __construct(protected MailBuilder $builder) {}
 
     public function getRecipientData(): ?array
     {

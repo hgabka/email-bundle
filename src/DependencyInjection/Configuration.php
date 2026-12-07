@@ -8,13 +8,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 class Configuration implements ConfigurationInterface
 {
-    /** @var ContainerBuilder */
-    private $container;
-
-    public function __construct(ContainerBuilder $container)
-    {
-        $this->container = $container;
-    }
+    public function __construct(private ContainerBuilder $container) {}
 
     /**
      * {@inheritdoc}

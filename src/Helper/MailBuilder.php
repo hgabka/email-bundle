@@ -31,44 +31,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class MailBuilder
 {
-    /** @var Registry */
-    protected $doctrine;
-
     /** @var array */
     protected $config;
-
-    /** @var RequestStack */
-    protected $requestStack;
-
-    /** @var ParamSubstituter */
-    protected $paramSubstituter;
-
-    /** @var TranslatorInterface */
-    protected $translator;
-
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
-    /** @var RouterInterface */
-    protected $router;
-
-    /** @var MediaManager */
-    protected $mediaManager;
-
-    /** @var RecipientManager */
-    protected $recipientManager;
-
-    /** @var EventDispatcherInterface */
-    protected $eventDispatcher;
-
-    /** @var TemplateTypeManager */
-    protected $templateTypeManager;
-
-    /** @var LayoutManager */
-    protected $layoutManager;
-
-    /** @var MailHelper */
-    protected $mailHelper;
 
     protected $messageVars = [];
 
@@ -79,33 +43,21 @@ class MailBuilder
      * MailBuilder constructor.
      */
     public function __construct(
-        Registry $doctrine,
-        RequestStack $requestStack,
-        ParamSubstituter $paramSubstituter,
-        TranslatorInterface $translator,
-        HgabkaUtils $hgabkaUtils,
-        RouterInterface $router,
-        MediaManager $mediaManager,
-        RecipientManager $recipientManager,
-        EventDispatcherInterface $eventDispatcher,
-        TemplateTypeManager $templateTypeManager,
-        LayoutManager $layoutManager,
-        MailHelper $mailHelper,
-        iterable $messageVars = []
+        protected Registry $doctrine,
+        protected RequestStack $requestStack,
+        protected ParamSubstituter $paramSubstituter,
+        protected TranslatorInterface $translator,
+        protected HgabkaUtils $hgabkaUtils,
+        protected RouterInterface $router,
+        protected MediaManager $mediaManager,
+        protected RecipientManager $recipientManager,
+        protected EventDispatcherInterface $eventDispatcher,
+        protected TemplateTypeManager $templateTypeManager,
+        protected LayoutManager $layoutManager,
+        protected MailHelper $mailHelper,
+        iterable $messageVars = [],
     ) {
         $this->pendingMessageVars = $messageVars;
-        $this->doctrine = $doctrine;
-        $this->requestStack = $requestStack;
-        $this->paramSubstituter = $paramSubstituter;
-        $this->translator = $translator;
-        $this->hgabkaUtils = $hgabkaUtils;
-        $this->router = $router;
-        $this->mediaManager = $mediaManager;
-        $this->recipientManager = $recipientManager;
-        $this->eventDispatcher = $eventDispatcher;
-        $this->templateTypeManager = $templateTypeManager;
-        $this->layoutManager = $layoutManager;
-        $this->mailHelper = $mailHelper;
     }
 
     private function loadMessageVars(): void
@@ -380,7 +332,7 @@ class MailBuilder
                             $mail->attachFromPath(
                                 $this->mediaManager->getMediaPath($media),
                                 $attachment['filename'] ?? $media->getOriginalFilename(),
-                                $attachment['mime'] ?? $media->getContentType()
+                                $attachment['mime'] ?? $media->getContentType(),
                             );
                         } else {
                             $filename = $attachment['path'] ?? '';
@@ -758,7 +710,7 @@ class MailBuilder
                          $toName,
                          $fromEmail,
                          $fromName,
-                     ]
+                     ],
         ) as $fromToParamKey => $fromToParamValue) {
             $params[$fromToParamKey] = $fromToParamValue;
         }

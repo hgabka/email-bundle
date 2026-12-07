@@ -17,15 +17,10 @@ use Hgabka\EmailBundle\Helper\SubscriptionManager;
 #[AsDoctrineListener(event: Events::preRemove)]
 class SubscriberListener
 {
-    protected SubscriptionManager $manager;
-
     /**
      * SubscriberSubscriber constructor.
      */
-    public function __construct(SubscriptionManager $manager)
-    {
-        $this->manager = $manager;
-    }
+    public function __construct(protected SubscriptionManager $manager) {}
 
     public function postPersist(PostPersistEventArgs $args): void
     {

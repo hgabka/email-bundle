@@ -12,16 +12,10 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class MessageMailType extends AbstractType
 {
-    /** @var HgabkaUtils */
-    protected $hgabkaUtils;
-
     /**
      * MessageMailType constructor.
      */
-    public function __construct(HgabkaUtils $hgabkaUtils)
-    {
-        $this->hgabkaUtils = $hgabkaUtils;
-    }
+    public function __construct(protected HgabkaUtils $hgabkaUtils) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {

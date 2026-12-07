@@ -10,16 +10,10 @@ use Symfony\Component\Mime\Email;
 
 class MailerEventSubscriber implements EventSubscriberInterface
 {
-    /** @var EventDispatcherInterface */
-    protected $dispatcher;
-
     /**
      * @param EventDispatcher $dispatcher
      */
-    public function __construct(EventDispatcherInterface $dispatcher)
-    {
-        $this->dispatcher = $dispatcher;
-    }
+    public function __construct(protected EventDispatcherInterface $dispatcher) {}
 
     public static function getSubscribedEvents(): array
     {
