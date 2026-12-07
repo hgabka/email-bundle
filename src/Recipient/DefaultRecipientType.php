@@ -9,7 +9,7 @@ use Symfony\Component\Mime\Address;
 
 abstract class DefaultRecipientType extends AbstractRecipientType
 {
-    public function getName()
+    public function getName(): string
     {
         return 'hg_email.recipient_type.default.name';
     }
@@ -42,7 +42,7 @@ abstract class DefaultRecipientType extends AbstractRecipientType
             ]);
     }
 
-    public function isPublic()
+    public function isPublic(): bool
     {
         return true;
     }

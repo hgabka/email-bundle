@@ -680,7 +680,7 @@ class MailBuilder
         return $this->config['message_with_bcc'] ?? false;
     }
 
-    public function getFromFromMessage(Message $message, $locale = null)
+    public function getFromFromMessage(Message $message, $locale = null): Address
     {
         $default = $this->getDefaultFrom();
         $defaultName = $this->getDefaultFromName();
@@ -743,7 +743,7 @@ class MailBuilder
         $mail->{$method}($this->translateEmailAddress($paramCc));
     }
 
-    protected function getFromFromTemplate(?EmailTemplate $template = null, $locale = null)
+    protected function getFromFromTemplate(?EmailTemplate $template = null, $locale = null): Address
     {
         $defaultName = $this->getDefaultFromName();
         $defaultEmail = $this->getDefaultFromEmail();

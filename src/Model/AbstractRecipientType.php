@@ -96,7 +96,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return $this->recipients;
     }
 
-    public function getRecipientCount()
+    public function getRecipientCount(): int
     {
         $recipients = $this->getRecipients();
 
@@ -123,7 +123,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         $this->priority = $priority;
     }
 
-    public function getStaticParams()
+    public function getStaticParams(): array
     {
         return [];
     }

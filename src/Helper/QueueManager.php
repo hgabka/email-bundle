@@ -315,7 +315,7 @@ class QueueManager
         }
     }
 
-    public function addMessageToQueue(Message $message)
+    public function addMessageToQueue(Message $message): bool
     {
         $this->deleteMessageFromQueue($message);
 

@@ -24,7 +24,7 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         $this->hgabkaUtils = $hgabkaUtils;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return 'hg_email.recipient_type.general.name';
     }
@@ -67,7 +67,7 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         return $this->getRecipientText($this->getRecipientEmail(), $this->getRecipientName());
     }
 
-    public function isPublic()
+    public function isPublic(): bool
     {
         return true;
     }

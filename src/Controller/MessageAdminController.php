@@ -61,7 +61,7 @@ class MessageAdminController extends CRUDController
         return $this;
     }
 
-    public function addRecipientAction(Request $request, RecipientManager $recipientManager)
+    public function addRecipientAction(Request $request, RecipientManager $recipientManager): JsonResponse
     {
         if (!$request->isXmlHttpRequest()) {
             throw $this->createNotFoundException();
