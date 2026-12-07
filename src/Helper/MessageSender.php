@@ -31,8 +31,7 @@ class MessageSender
 {
     protected ?array $config = null;
 
-    /** @var bool */
-    protected $forceLog = false;
+protected ?bool $forceLog = false;
 
     /**
      * MailBuilder constructor.

@@ -26,8 +26,7 @@ class QueueManager
 {
     protected $lastError;
 
-    /** @var bool */
-    protected $forceLog = false;
+protected ?bool $forceLog = false;
 
     protected ?MailBuilder $mailBuilder = null;
 
