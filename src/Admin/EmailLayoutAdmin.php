@@ -20,9 +20,9 @@ class EmailLayoutAdmin extends AbstractAdmin
     protected $mailBuilder;
 
     /**
-     * @return MailBuilder
+     * @return MailBuilder|null
      */
-    public function getMailBuilder(): MailBuilder
+    public function getMailBuilder(): ?MailBuilder
     {
         return $this->mailBuilder;
     }

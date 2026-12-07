@@ -27,7 +27,7 @@ class BounceChecker
         $this->mailReader = $mailReader;
     }
 
-    public function getConfig(): array
+    public function getConfig(): ?array
     {
         return $this->config;
     }

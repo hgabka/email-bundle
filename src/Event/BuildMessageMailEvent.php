@@ -27,7 +27,7 @@ class BuildMessageMailEvent extends Event
     /** @var string */
     protected $locale;
 
-    public function getBuilder(): MailBuilder
+    public function getBuilder(): ?MailBuilder
     {
         return $this->builder;
     }
@@ -44,7 +44,7 @@ class BuildMessageMailEvent extends Event
         return $this;
     }
 
-    public function getMessage(): Message
+    public function getMessage(): ?Message
     {
         return $this->message;
     }
@@ -101,7 +101,7 @@ class BuildMessageMailEvent extends Event
         return $this;
     }
 
-    public function getRecipientType(): MessageRecipientTypeInterface
+    public function getRecipientType(): ?MessageRecipientTypeInterface
     {
         return $this->recipientType;
     }
@@ -118,7 +118,7 @@ class BuildMessageMailEvent extends Event
         return $this;
     }
 
-    public function getLocale(): string
+    public function getLocale(): ?string
     {
         return $this->locale;
     }

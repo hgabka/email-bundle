@@ -32,9 +32,9 @@ class BuildTemplateMailEvent extends Event
     protected $params;
 
     /**
-     * @return MailBuilder
+     * @return MailBuilder|null
      */
-    public function getBuilder(): MailBuilder
+    public function getBuilder(): ?MailBuilder
     {
         return $this->builder;
     }
@@ -52,9 +52,9 @@ class BuildTemplateMailEvent extends Event
     }
 
     /**
-     * @return Message
+     * @return Message|null
      */
-    public function getMessage(): Message
+    public function getMessage(): ?Message
     {
         return $this->message;
     }
@@ -72,9 +72,9 @@ class BuildTemplateMailEvent extends Event
     }
 
     /**
-     * @return EmailTemplateTypeInterface
+     * @return EmailTemplateTypeInterface|null
      */
-    public function getTemplateType(): EmailTemplateTypeInterface
+    public function getTemplateType(): ?EmailTemplateTypeInterface
     {
         return $this->templateType;
     }
@@ -92,9 +92,9 @@ class BuildTemplateMailEvent extends Event
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getBody(): string
+    public function getBody(): ?string
     {
         return $this->body;
     }
@@ -112,9 +112,9 @@ class BuildTemplateMailEvent extends Event
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getLocale(): string
+    public function getLocale(): ?string
     {
         return $this->locale;
     }
@@ -131,7 +131,7 @@ class BuildTemplateMailEvent extends Event
         return $this;
     }
 
-    public function getParams(): array
+    public function getParams(): ?array
     {
         return $this->params;
     }
@@ -148,7 +148,7 @@ class BuildTemplateMailEvent extends Event
         return $this;
     }
 
-    public function getParamSubstituter(): ParamSubstituter
+    public function getParamSubstituter(): ?ParamSubstituter
     {
         return $this->paramSubstituter;
     }

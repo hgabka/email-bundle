@@ -144,9 +144,9 @@ class MailBuilder
     }
 
     /**
-     * @return array
+     * @return array|null
      */
-    public function getConfig(): array
+    public function getConfig(): ?array
     {
         return $this->config;
     }

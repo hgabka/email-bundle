@@ -20,7 +20,7 @@ class MailerEvent extends Event
     /** @var mixed */
     private $returnValue;
 
-    public function getMessage(): Email
+    public function getMessage(): ?Email
     {
         return $this->message;
     }
@@ -35,7 +35,7 @@ class MailerEvent extends Event
         return $this;
     }
 
-    public function getParameters(): array
+    public function getParameters(): ?array
     {
         return $this->parameters;
     }

@@ -96,7 +96,7 @@ class MessageSender
         return $this;
     }
 
-    public function getConfig(): array
+    public function getConfig(): ?array
     {
         return $this->config;
     }

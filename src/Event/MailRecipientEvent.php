@@ -22,9 +22,9 @@ class MailRecipientEvent extends Event
     }
 
     /**
-     * @return array
+     * @return array|null
      */
-    public function getRecipientData(): array
+    public function getRecipientData(): ?array
     {
         return $this->recipientData;
     }

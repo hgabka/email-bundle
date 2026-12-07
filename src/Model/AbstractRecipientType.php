@@ -46,7 +46,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         $this->recipients = null;
     }
 
-    public function getBuilder(): MailBuilder
+    public function getBuilder(): ?MailBuilder
     {
         return $this->builder;
     }
