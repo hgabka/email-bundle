@@ -143,7 +143,7 @@ class MailboxReader
         return $res;
     }
 
-    public function getUnreadMessages()
+    public function getUnreadMessages(): array|false
     {
         return $this->getMessages('UNSEEN');
     }

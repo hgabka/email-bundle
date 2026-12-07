@@ -34,7 +34,7 @@ class BuildTemplateMailEvent extends Event
     /**
      * @return MailBuilder
      */
-    public function getBuilder()
+    public function getBuilder(): MailBuilder
     {
         return $this->builder;
     }
@@ -54,7 +54,7 @@ class BuildTemplateMailEvent extends Event
     /**
      * @return Message
      */
-    public function getMessage()
+    public function getMessage(): Message
     {
         return $this->message;
     }
@@ -74,7 +74,7 @@ class BuildTemplateMailEvent extends Event
     /**
      * @return EmailTemplateTypeInterface
      */
-    public function getTemplateType()
+    public function getTemplateType(): EmailTemplateTypeInterface
     {
         return $this->templateType;
     }
@@ -94,7 +94,7 @@ class BuildTemplateMailEvent extends Event
     /**
      * @return string
      */
-    public function getBody()
+    public function getBody(): string
     {
         return $this->body;
     }
@@ -114,7 +114,7 @@ class BuildTemplateMailEvent extends Event
     /**
      * @return string
      */
-    public function getLocale()
+    public function getLocale(): string
     {
         return $this->locale;
     }

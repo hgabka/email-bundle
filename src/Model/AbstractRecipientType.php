@@ -30,7 +30,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
     protected $priority;
 
     #[Required]
-    public function setTranslator(TranslatorInterface $translator)
+    public function setTranslator(TranslatorInterface $translator): void
     {
         $this->translator = $translator;
     }
@@ -40,7 +40,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return $this->params;
     }
 
-    public function setParams(array $params)
+    public function setParams(array $params): void
     {
         $this->params = $params;
         $this->recipients = null;
@@ -52,7 +52,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
     }
 
     #[Required]
-    public function setBuilder(MailBuilder $builder)
+    public function setBuilder(MailBuilder $builder): static
     {
         $this->builder = $builder;
 
@@ -60,7 +60,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
     }
 
     #[Required]
-    public function setManager(RecipientManager $manager)
+    public function setManager(RecipientManager $manager): void
     {
         $this->manager = $manager;
     }
@@ -118,7 +118,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return $this->priority;
     }
 
-    public function setPriority($priority)
+    public function setPriority($priority): void
     {
         $this->priority = $priority;
     }
@@ -133,7 +133,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
      *
      * @return AbstractEmailTemplateRecipientType
      */
-    public function setStaticParams($staticParams)
+    public function setStaticParams($staticParams): AbstractEmailTemplateRecipientType
     {
         $this->staticParams = $staticParams;
         $this->recipients = null;

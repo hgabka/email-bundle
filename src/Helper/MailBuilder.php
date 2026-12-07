@@ -146,7 +146,7 @@ class MailBuilder
     /**
      * @return array
      */
-    public function getConfig()
+    public function getConfig(): array
     {
         return $this->config;
     }
@@ -187,7 +187,7 @@ class MailBuilder
     /**
      * @return array|string
      */
-    public function getDefaultTo()
+    public function getDefaultTo(): array
     {
         $recipientData = [];
         $recipientData['to'] = $this->translateEmailAddress($this->config['default_recipient']);
@@ -609,7 +609,10 @@ class MailBuilder
         return $this->mediaManager->getMediaContent($media);
     }
 
-    public function getMessageVars(?Message $message = null)
+    /**
+     * @return mixed[]
+     */
+    public function getMessageVars(?Message $message = null): array
     {
         $vars = $this->getFromToParams();
 
@@ -713,7 +716,7 @@ class MailBuilder
         $this->mailHelper->addHeadersFromArray($message, $headers);
     }
 
-    protected function addCcToMail($mail, $paramCc, $type)
+    protected function addCcToMail($mail, $paramCc, $type): void
     {
         $method = RecipientManager::RECIPIENT_TYPE_BCC === $type ? 'bcc' : 'cc';
         if (is_string($paramCc)) {

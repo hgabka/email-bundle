@@ -19,7 +19,7 @@ abstract class DefaultRecipientType extends AbstractRecipientType
         return $this->translator->trans('hg_email.recipient_type.default.title', ['%count%' => $this->getRecipientCount()]);
     }
 
-    public function addFormFields(FormBuilderInterface $formBuilder)
+    public function addFormFields(FormBuilderInterface $formBuilder): void
     {
         $html = $this->getRecipientCount() > 0 ? '<ul>' : '';
         if ($this->getRecipientCount() > 0) {

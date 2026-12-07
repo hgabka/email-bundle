@@ -21,7 +21,7 @@ abstract class AbstractMessageVar implements MessageVarInterface
     protected $type;
 
     #[Required]
-    public function setTranslator(TranslatorInterface $translator)
+    public function setTranslator(TranslatorInterface $translator): void
     {
         $this->translator = $translator;
     }
@@ -50,7 +50,7 @@ abstract class AbstractMessageVar implements MessageVarInterface
      *
      * @return AbstractLayoutVar
      */
-    public function setPriority(?int $priority)
+    public function setPriority(?int $priority): AbstractLayoutVar
     {
         $this->priority = $priority;
 

@@ -138,7 +138,7 @@ class RecipientManager
      *
      * @return null|\Symfony\Component\Form\FormBuilderInterface
      */
-    public function createTemplateRecipientTypeFormBuilder($name, string $type, $removable = true, $label = null)
+    public function createTemplateRecipientTypeFormBuilder($name, string $type, $removable = true, $label = null): ?\Symfony\Component\Form\FormBuilderInterface
     {
         $type = clone $this->getTemplateRecipientType($type);
 
@@ -225,7 +225,7 @@ class RecipientManager
      *
      * @return array|mixed
      */
-    public function getToDataByTemplate(EmailTemplate $template)
+    public function getToDataByTemplate(EmailTemplate $template): ?array
     {
         $templateType = $this->templateTypeManager->getTemplateType($template->getType());
         $defRec = $templateType->getDefaultRecipients();

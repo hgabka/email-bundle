@@ -18,7 +18,7 @@ abstract class AbstractLayoutVar implements LayoutVarInterface
     protected ?int $priority = null;
 
     #[Required]
-    public function setTranslator(TranslatorInterface $translator)
+    public function setTranslator(TranslatorInterface $translator): void
     {
         $this->translator = $translator;
     }

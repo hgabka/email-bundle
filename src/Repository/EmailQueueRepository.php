@@ -43,7 +43,7 @@ class EmailQueueRepository extends EntityRepository
      *
      * @return array
      */
-    public function getErrorQueuesForSend($limit = null)
+    public function getErrorQueuesForSend($limit = null): array
     {
         return $this->getQueuesByStatus(QueueStatusEnum::STATUS_HIBA);
     }
@@ -53,7 +53,7 @@ class EmailQueueRepository extends EntityRepository
      *
      * @return array
      */
-    public function getNotSentQueuesForSend($limit = null)
+    public function getNotSentQueuesForSend($limit = null): array
     {
         return $this->getQueuesByStatus(QueueStatusEnum::STATUS_INIT);
     }

@@ -22,7 +22,7 @@ class MessageListAdmin extends AbstractAdmin
         return $this->manager;
     }
 
-    public function setManager(SubscriptionManager $subscriptionManager)
+    public function setManager(SubscriptionManager $subscriptionManager): static
     {
         $this->manager = $subscriptionManager;
 

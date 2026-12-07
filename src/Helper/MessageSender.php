@@ -393,7 +393,7 @@ class MessageSender
      *
      * @return array
      */
-    public function sendMessageQueue($limit = null)
+    public function sendMessageQueue($limit = null): array
     {
         $this->prepareMessages();
 

@@ -34,7 +34,7 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         return $this->translator->trans('hg_email.recipient_type.general.title', ['%recipient%' => $this->getRecipientDisplay($this->getRecipient())]);
     }
 
-    public function addFormFields(FormBuilderInterface $formBuilder)
+    public function addFormFields(FormBuilderInterface $formBuilder): void
     {
         $formBuilder
             ->add('name', TextType::class, [

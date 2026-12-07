@@ -234,7 +234,7 @@ class ParamSubstituter
      *
      * @return string
      */
-    protected function embedImage($url, $email)
+    protected function embedImage($url, $email): string
     {
         if (!str_starts_with($url, 'http://') && !str_starts_with($url, 'https://')) {
             $file = $this->projectDir . '/web/' . $url;
@@ -305,7 +305,7 @@ class ParamSubstituter
      *
      * @return string
      */
-    protected function addHost($url)
+    protected function addHost($url): string
     {
         if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://') || str_starts_with($url, '//')) {
             return $url;

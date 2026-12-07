@@ -22,7 +22,7 @@ class EmailLayoutAdmin extends AbstractAdmin
     /**
      * @return MailBuilder
      */
-    public function getMailBuilder()
+    public function getMailBuilder(): MailBuilder
     {
         return $this->mailBuilder;
     }
@@ -32,7 +32,7 @@ class EmailLayoutAdmin extends AbstractAdmin
      *
      * @return EmailLayoutAdmin
      */
-    public function setMailBuilder($mailBuilder)
+    public function setMailBuilder($mailBuilder): EmailLayoutAdmin
     {
         $this->mailBuilder = $mailBuilder;
 

@@ -204,7 +204,7 @@ class EmailParser
     /**
      * @return string - UTF8 encoded
      */
-    public function getPlainBody()
+    public function getPlainBody(): string
     {
         return $this->getBody(self::PLAINTEXT);
     }
@@ -224,7 +224,7 @@ class EmailParser
      *
      * @return string - the value of the header
      */
-    public function getHeader($headerName)
+    public function getHeader($headerName): string
     {
         $headerName = strtolower($headerName);
 

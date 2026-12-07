@@ -22,7 +22,7 @@ abstract class MessageStatusEnum
      *
      * @return string
      */
-    public static function getStatusName($statusShortName)
+    public static function getStatusName($statusShortName): string
     {
         if (empty($statusShortName)) {
             return '';
@@ -38,7 +38,7 @@ abstract class MessageStatusEnum
     /**
      * @return array<string>
      */
-    public static function getAvailableStatuses()
+    public static function getAvailableStatuses(): array
     {
         return [
             self::STATUS_INIT,

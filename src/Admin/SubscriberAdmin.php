@@ -32,7 +32,7 @@ class SubscriberAdmin extends AbstractAdmin
         return $this->manager;
     }
 
-    public function setManager(SubscriptionManager $subscriptionManager)
+    public function setManager(SubscriptionManager $subscriptionManager): static
     {
         $this->manager = $subscriptionManager;
 
@@ -44,7 +44,7 @@ class SubscriberAdmin extends AbstractAdmin
         return 'subscriber';
     }
 
-    public function setUtils(HgabkaUtils $hgabkaUtils)
+    public function setUtils(HgabkaUtils $hgabkaUtils): static
     {
         $this->utils = $hgabkaUtils;
 
