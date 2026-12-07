@@ -67,7 +67,7 @@
         }
     ],
     "require": {
-        "php": "^8.2",
+        "php": "^8.4",
         "hgabka/utils-bundle": "^8.2",
         "hgabka/media-bundle": "^8.2",
         "a2lix/translation-form-bundle": "^3.2|^4.0",
