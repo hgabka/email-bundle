@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\EmailCampaign;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
+use SortDirection;
 
 /**
  * @extends EntityRepository<\Hgabka\EmailBundle\Entity\EmailQueue>
@@ -23,7 +24,7 @@ class EmailQueueRepository extends EntityRepository
             ->where('q.status = :status')
             ->andWhere('c.id IS NULL OR c.isActive = 1')
             ->andWhere('q.sendAt IS NULL OR q.sendAt <= :now')
-            ->orderBy('q.createdAt', \SortDirection::Descending)
+            ->orderBy('q.createdAt', SortDirection::Descending)
             ->setParameter('now', new DateTimeImmutable())
             ->setParameter('status', $status)
         ;

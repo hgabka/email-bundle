@@ -6,12 +6,18 @@ use Doctrine\ORM\Mapping\Driver\AttributeReader;
 use Hgabka\EmailBundle\Annotation\TemplateVar;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Helper\MessageSender;
+use ReflectionMethod;
+use ReflectionObject;
+use ReflectionProperty;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function call_user_func;
+use function is_callable;
 
 class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 {
@@ -102,7 +108,7 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
     {
         if (empty($this->variableCache)) {
             $variables = [];
-            $refl = new \ReflectionObject($this);
+            $refl = new ReflectionObject($this);
 
             foreach ($refl->getProperties() as $property) {
                 $annotation = $this->getPropertyAnnotation($property, TemplateVar::class);
@@ -157,7 +163,7 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
             $vars[$key] = $varData;
             if (isset($vars[$key]['value'])) {
                 $v = $vars[$key]['value'];
-                $vars[$key]['value'] = (string) (\is_callable($v) ? \call_user_func($v) : $accessor->getValue($this, $v));
+                $vars[$key]['value'] = (string) (is_callable($v) ? call_user_func($v) : $accessor->getValue($this, $v));
             }
         }
 
@@ -322,7 +328,7 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
     {
     }
 
-    protected function getPropertyAnnotation(\ReflectionProperty $property, string $name): ?object
+    protected function getPropertyAnnotation(ReflectionProperty $property, string $name): ?object
     {
         $attributes = $property->getAttributes($name);
         if (!empty($attributes)) {
@@ -336,7 +342,7 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return null;
     }
 
-    protected function getMethodAnnotation(\ReflectionMethod $method, string $name): ?object
+    protected function getMethodAnnotation(ReflectionMethod $method, string $name): ?object
     {
         $reader = new AttributeReader();
         $annotations = $reader->getMethodAttributes($method);

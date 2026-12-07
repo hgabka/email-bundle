@@ -21,6 +21,8 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 
+use function is_array;
+
 class MessageAdminType extends AbstractType
 {
     private ?MailBuilder $mailBulder = null;
@@ -91,15 +93,15 @@ class MessageAdminType extends AbstractType
                     ],
                 ],
             ])
-            ->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($mailBuilder) {
+            ->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event) use ($mailBuilder) {
                 $message = $event->getData();
 
                 if (empty($message->getId())) {
                     $from = $mailBuilder->getDefaultFrom();
 
                     $message
-                        ->setFromName(\is_array($from) ? reset($from) : null)
-                        ->setFromEmail(\is_array($from) ? key($from) : $from);
+                        ->setFromName(is_array($from) ? reset($from) : null)
+                        ->setFromEmail(is_array($from) ? key($from) : $from);
                 }
             })
             ->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) {

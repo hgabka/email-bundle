@@ -26,7 +26,7 @@ class EmailLog
     protected ?string $from = null;
 
     #[ORM\Column(name: 'mail_to', type: 'string', length: 255, nullable: true)]
-    protected ?string  $to = null;
+    protected ?string $to = null;
 
     #[ORM\Column(name: 'mail_cc', type: 'string', length: 255, nullable: true)]
     protected ?string $cc = null;

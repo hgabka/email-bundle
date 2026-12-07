@@ -27,7 +27,8 @@ class MessageSubscriberAdminType extends AbstractType
         private HgabkaUtils $hgabkaUtils,
         private SubscriptionManager $subscriptionManager,
         private ?AuthorizationChecker $authChecker = null,
-    ) {}
+    ) {
+    }
 
     /**
      * Builds the form.
@@ -49,7 +50,7 @@ class MessageSubscriberAdminType extends AbstractType
             ->add('name', TextType::class, ['label' => 'hg_email.labels.name', 'required' => true])
             ->add('email', EmailType::class, ['label' => 'hg_email.labels.email', 'required' => true])
             ->add('locale', LocaleType::class, ['label' => 'hg_email.labels.locale', 'placeholder' => ''])
-            ->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($hgabkaUtils) {
+            ->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event) use ($hgabkaUtils) {
                 $subscriber = $event->getData();
 
                 if (empty($subscriber->getId())) {
@@ -57,7 +58,7 @@ class MessageSubscriberAdminType extends AbstractType
                         ->setLocale($hgabkaUtils->getDefaultLocale());
                 }
             })
-            ->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($subscriptionManager) {
+            ->addEventListener(FormEvents::POST_SUBMIT, static function (FormEvent $event) use ($subscriptionManager) {
                 /** @var MessageSubscriber $subscriber */
                 $subscriber = $event->getData();
 

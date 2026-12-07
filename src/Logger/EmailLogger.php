@@ -18,7 +18,8 @@ class EmailLogger
         protected Registry $doctrine,
         protected MailHelper $mailHelper,
         protected bool $useEmailLogging,
-    ) {}
+    ) {
+    }
 
     /**
      * Log message to DB.

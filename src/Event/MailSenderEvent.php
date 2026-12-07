@@ -12,7 +12,9 @@ class MailSenderEvent extends Event
     /**
      * MailSenderEvent constructor.
      */
-    public function __construct(protected MailBuilder $builder) {}
+    public function __construct(protected MailBuilder $builder)
+    {
+    }
 
     public function getSenderData()
     {
@@ -20,6 +22,8 @@ class MailSenderEvent extends Event
     }
 
     /**
+     * @param mixed $senderData
+     *
      * @return MailSenderEvent
      */
     public function setSenderData($senderData): static

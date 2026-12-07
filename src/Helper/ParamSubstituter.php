@@ -8,6 +8,12 @@ use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\Part\File;
 use Symfony\Component\Routing\RouterInterface;
 
+use function is_array;
+use function is_object;
+use function is_string;
+
+use const PHP_URL_PATH;
+
 class ParamSubstituter
 {
     protected $varChars;
@@ -40,15 +46,15 @@ class ParamSubstituter
         $pattern = '/(<p*>)([\s\S]*?)(<\/p>)/i';
 
         foreach ($params as $key => $param) {
-            if (\is_string($param)) {
+            if (is_string($param)) {
                 $text = strtr($text, [$key => $param]);
             } else {
-                if (!\is_array($param) || !isset($param['value']) || !\is_string($param['value'])) {
+                if (!is_array($param) || !isset($param['value']) || !is_string($param['value'])) {
                     continue;
                 }
 
                 if (isset($param['type']) && 'block' === $param['type']) {
-                    $text = preg_replace_callback($pattern, function ($matches) use ($key, $param) {
+                    $text = preg_replace_callback($pattern, static function ($matches) use ($key, $param) {
                         if (false === mb_strpos($matches[2], $key)) {
                             return $matches[0];
                         }
@@ -86,6 +92,9 @@ class ParamSubstituter
 
     /**
      *  Beágyazza a képeket és az src-t a cid-re cseréli.
+     *
+     * @param mixed $html
+     * @param mixed $email
      */
     public function embedImages($html, $email): string|array|null
     {
@@ -136,7 +145,7 @@ class ParamSubstituter
         if (empty($varChars)) {
             return ['prefix' => '%%', 'postfix' => '%%'];
         }
-        if (\is_string($varChars)) {
+        if (is_string($varChars)) {
             return ['prefix' => $varChars, 'postfix' => $varChars];
         }
 
@@ -148,7 +157,7 @@ class ParamSubstituter
         $normalized = [];
 
         foreach ($this->removeVarChars($params) as $key => $value) {
-            if (\is_object($value)) {
+            if (is_object($value)) {
                 foreach (get_object_vars($value) as $field => $val) {
                     if (!isset($normalized[$key . '.' . strtolower($field)])) {
                         $normalized[$key . '.' . strtolower($field)] = (string) $val;
@@ -168,7 +177,7 @@ class ParamSubstituter
 
     public function removeVarChars($data)
     {
-        if (!\is_array($data)) {
+        if (!is_array($data)) {
             return $this->removeVarCharsFromString($data);
         }
         if (empty($data)) {
@@ -185,7 +194,7 @@ class ParamSubstituter
 
     public function addVarChars($data)
     {
-        if (!\is_array($data)) {
+        if (!is_array($data)) {
             return $this->addVarCharsToString($data);
         }
         if (empty($data)) {
@@ -244,7 +253,7 @@ class ParamSubstituter
      */
     protected function downloadRemoteImage(string $url): ?string
     {
-        $name = basename((string) parse_url($url, \PHP_URL_PATH));
+        $name = basename((string) parse_url($url, PHP_URL_PATH));
         if ('' === $name || '.' === $name) {
             $name = 'image';
         }
@@ -261,7 +270,7 @@ class ParamSubstituter
             return is_file($file) ? $file : null;
         }
 
-        if (!is_dir($dir) && !@mkdir($dir, 0777, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !@mkdir($dir, 0o777, true) && !is_dir($dir)) {
             return null;
         }
 
@@ -304,7 +313,7 @@ class ParamSubstituter
      */
     protected function addHostToUrl(string $url): string
     {
-        if (0 === strpos($url, 'http://') || 0 === strpos($url, 'https://')) {
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
             return $url;
         }
 
@@ -313,7 +322,7 @@ class ParamSubstituter
 
     protected function removeVarCharsFromString($string)
     {
-        if (!\is_string($string)) {
+        if (!is_string($string)) {
             return $string;
         }
         $varChars = $this->getVarChars();
@@ -326,7 +335,7 @@ class ParamSubstituter
         }
         if (!empty($varChars['postfix'])) {
             $len = mb_strlen($varChars['postfix'], 'utf-8');
-            $last = mb_substr($string, -($len), $len, 'utf-8');
+            $last = mb_substr($string, -$len, $len, 'utf-8');
             if ($last === $varChars['postfix']) {
                 $string = mb_substr($string, 0, mb_strlen($string, 'utf-8') - $len, 'utf-8');
             }
@@ -337,7 +346,7 @@ class ParamSubstituter
 
     protected function addVarCharsToString($string)
     {
-        if (!\is_string($string)) {
+        if (!is_string($string)) {
             return $string;
         }
         $string = $this->removeVarCharsFromString($string);
@@ -347,7 +356,7 @@ class ParamSubstituter
             $string = $varChars['prefix'] . $string;
         }
         if (!empty($varChars['postfix'])) {
-            $string = $string . $varChars['postfix'];
+            $string .= $varChars['postfix'];
         }
 
         return $string;

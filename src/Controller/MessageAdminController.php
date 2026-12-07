@@ -213,7 +213,7 @@ class MessageAdminController extends CRUDController
                     'vars' => [
                         'unsubscribe_url' => '#',
                         'unsubscribe_link' => '<a href="#">' . $text . '</a>',
-                     //   'webversion' => '',
+                        //   'webversion' => '',
                     ],
                 ];
 

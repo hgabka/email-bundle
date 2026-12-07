@@ -15,7 +15,9 @@ class AttachmentType extends AbstractType
     /**
      * AttachmentType constructor.
      */
-    public function __construct(protected MediaAdmin $mediaAdmin) {}
+    public function __construct(protected MediaAdmin $mediaAdmin)
+    {
+    }
 
     /**
      * Builds the form.
@@ -41,7 +43,7 @@ class AttachmentType extends AbstractType
                     'label' => false,
                     'foldername' => 'attachment',
                     'parentfolder' => 'fileroot',
-                    ]);
+                ]);
         }
     }
 

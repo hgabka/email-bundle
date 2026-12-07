@@ -12,7 +12,9 @@ class EmailLayoutAdminController extends CRUDController
     /**
      * EmailLayoutAdminController constructor.
      */
-    public function __construct(protected MailBuilder $mailBuilder) {}
+    public function __construct(protected MailBuilder $mailBuilder)
+    {
+    }
 
     protected function preList(Request $request): ?Response
     {

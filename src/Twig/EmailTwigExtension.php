@@ -29,7 +29,7 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
         private readonly RecipientManager $recipientManager,
         private readonly TemplateTypeManager $templateTypeManager,
         private readonly SubscriptionManager $subscriptionManager,
-        private readonly LayoutManager $layoutManager
+        private readonly LayoutManager $layoutManager,
     ) {
     }
 

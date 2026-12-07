@@ -4,6 +4,7 @@ namespace Hgabka\EmailBundle\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\Persistence\ObjectRepository;
+use Exception;
 use Hgabka\EmailBundle\Entity\Attachment;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Entity\Message;
@@ -27,6 +28,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
 use function is_string;
 
 class MailBuilder
@@ -35,7 +37,7 @@ class MailBuilder
 
     protected array $messageVars = [];
 
-    /** @var iterable<MessageVarInterface>|null tagged (hg_email.message_var) services, ordered by tag priority */
+    /** @var null|iterable<MessageVarInterface> tagged (hg_email.message_var) services, ordered by tag priority */
     private ?iterable $pendingMessageVars;
 
     /**
@@ -59,34 +61,17 @@ class MailBuilder
         $this->pendingMessageVars = $messageVars;
     }
 
-    private function loadMessageVars(): void
-    {
-        if (null === $this->pendingMessageVars) {
-            return;
-        }
-
-        $pending = $this->pendingMessageVars;
-        $this->pendingMessageVars = null;
-
-        // the iterator already yields the services in tag priority order
-        $loaded = [];
-        foreach ($pending as $messageVar) {
-            $loaded[\get_class($messageVar)] = $messageVar;
-        }
-        $this->messageVars = $loaded + $this->messageVars;
-    }
-
     public function addMessageVar(MessageVarInterface $messageVar, $priority = null): void
     {
         $this->loadMessageVars();
-        $alias = \get_class($messageVar);
+        $alias = $messageVar::class;
 
         if (null !== $priority) {
             $messageVar->setPriority($priority);
         }
 
         $this->messageVars[$alias] = $messageVar;
-        uasort($this->messageVars, function ($type1, $type2) {
+        uasort($this->messageVars, static function ($type1, $type2) {
             $p1 = (null === $type1->getPriority() ? 0 : $type1->getPriority());
             $p2 = (null === $type2->getPriority() ? 0 : $type2->getPriority());
 
@@ -118,7 +103,7 @@ class MailBuilder
         return $default->getAddress();
     }
 
-    public function getDefaultFrom(): \Symfony\Component\Mime\Address
+    public function getDefaultFrom(): Address
     {
         $senderData = $this->config['default_sender'];
         $event = new MailSenderEvent($this);
@@ -143,7 +128,7 @@ class MailBuilder
         $this->eventDispatcher->dispatch($event, MailBuilderEvents::SET_DEFAULT_RECIPIENT);
 
         $recipientData = $event->getRecipientData();
-        $recipientData['locale'] = $recipientData['locale'] ?? null;
+        $recipientData['locale'] ??= null;
 
         return $recipientData;
     }
@@ -161,6 +146,8 @@ class MailBuilder
     /**
      * @param EmailTemplateTypeInterface|string $class
      * @param null                              $locale
+     * @param mixed                             $sendParams
+     * @param mixed                             $embedImages
      *
      * @return array|false
      */
@@ -182,7 +169,7 @@ class MailBuilder
         } else {
             if (!$templateType->isSenderEditable()) {
                 if (empty($templateType->getDefaultFromEmail())) {
-                    throw new \InvalidArgumentException('The template type ' . \get_class($templateType) . ' has no sender set. Provide sender for the email or return a default email in the getDefaultFromName method of the type.');
+                    throw new \InvalidArgumentException('The template type ' . $templateType::class . ' has no sender set. Provide sender for the email or return a default email in the getDefaultFromName method of the type.');
                 }
 
                 $paramFrom = empty($templateType->getDefaultFromName())
@@ -269,8 +256,8 @@ class MailBuilder
             $layout = $template->getLayout();
 
             $layoutParams = array_merge($params, [
-                    'subject' => $subject,
-                    'send_params' => $sendParams,
+                'subject' => $subject,
+                'send_params' => $sendParams,
             ]);
             $bodyHtml = $this->layoutManager->applyLayout($bodyHtml, $layout, $mail, $locale, $layoutParams, $sendParams['layout_file'] ?? null);
 
@@ -368,7 +355,7 @@ class MailBuilder
                 $templateType->alterEmail($mail);
 
                 $messages[] = ['message' => $mail, 'locale' => $locale];
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 throw $e;
 
                 return false;
@@ -391,6 +378,9 @@ class MailBuilder
     /**
      * @param null       $locale
      * @param null|mixed $recType
+     * @param mixed      $to
+     * @param mixed      $embedImages
+     * @param mixed      $webversion
      */
     public function createMessageMail(Message $message, $to, $locale = null, bool $addCcs = true, array $parameters = [], $recType = null, $embedImages = true, $webversion = false, ?MessageQueue $queue = null): array
     {
@@ -452,7 +442,7 @@ class MailBuilder
 
         $layout = $message->getLayout();
         $layoutParams = array_merge($params ?? [], [
-                'subject' => $subject,
+            'subject' => $subject,
         ]);
 
         $bodyHtml = $this->layoutManager->applyLayout($bodyHtml, $layout, $mail, $locale, $layoutParams, null, $webversion);
@@ -532,6 +522,8 @@ class MailBuilder
     }
 
     /**
+     * @param mixed $media
+     *
      * @return bool|string
      */
     public function getMediaContent($media)
@@ -564,6 +556,8 @@ class MailBuilder
     }
 
     /**
+     * @param mixed $toData
+     *
      * @return mixed[]
      */
     public function getMessageVariablesByToData($toData): array
@@ -705,11 +699,11 @@ class MailBuilder
         foreach (array_combine(
             array_values($this->getFromToParams()),
             [
-                         $toEmail,
-                         $toName,
-                         $fromEmail,
-                         $fromName,
-                     ],
+                $toEmail,
+                $toName,
+                $fromEmail,
+                $fromName,
+            ],
         ) as $fromToParamKey => $fromToParamValue) {
             $params[$fromToParamKey] = $fromToParamValue;
         }
@@ -723,5 +717,22 @@ class MailBuilder
     protected function getSubscriberRepository(): ?ObjectRepository
     {
         return $this->doctrine->getRepository(MessageSubscriber::class);
+    }
+
+    private function loadMessageVars(): void
+    {
+        if (null === $this->pendingMessageVars) {
+            return;
+        }
+
+        $pending = $this->pendingMessageVars;
+        $this->pendingMessageVars = null;
+
+        // the iterator already yields the services in tag priority order
+        $loaded = [];
+        foreach ($pending as $messageVar) {
+            $loaded[$messageVar::class] = $messageVar;
+        }
+        $this->messageVars = $loaded + $this->messageVars;
     }
 }

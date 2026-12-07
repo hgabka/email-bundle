@@ -15,9 +15,8 @@ readonly class RedirectMailerListener
         private HgabkaUtils $hgabkaUtils,
         private MailHelper $mailHelper,
         private array $redirectConfig,
-        private bool $debug
-    )
-    {
+        private bool $debug,
+    ) {
     }
 
     public function __invoke(MessageEvent $event): void
@@ -65,7 +64,7 @@ readonly class RedirectMailerListener
         if ($this->debug) {
             return true;
         }
-        
+
         $redirectConfig = $this->redirectConfig;
         $hosts = isset($redirectConfig['hosts']) ? (!\is_array($redirectConfig['hosts']) ? [$redirectConfig['hosts']] : $redirectConfig['hosts']) : [];
 
@@ -75,7 +74,7 @@ readonly class RedirectMailerListener
 
         $hostEnabled = false;
         foreach ($hosts as $host) {
-            if ((false !== strpos($currentHost, $host))) {
+            if (str_contains($currentHost, $host)) {
                 $hostEnabled = true;
             }
         }

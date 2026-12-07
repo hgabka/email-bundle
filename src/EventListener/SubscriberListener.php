@@ -20,7 +20,9 @@ class SubscriberListener
     /**
      * SubscriberSubscriber constructor.
      */
-    public function __construct(protected SubscriptionManager $manager) {}
+    public function __construct(protected SubscriptionManager $manager)
+    {
+    }
 
     public function postPersist(PostPersistEventArgs $args): void
     {

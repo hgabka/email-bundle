@@ -10,6 +10,7 @@ use Hgabka\UtilsBundle\Traits\TimestampableEntity;
  * MessageSendList.
  *
  * @ORM\Table(name="hg_email_message_send_list")
+ *
  * @ORM\Entity(repositoryClass="Hgabka\EmailBundle\Repository\MessageSendListRepository")
  */
 #[ORM\Table(name: 'hg_email_message_send_list')]

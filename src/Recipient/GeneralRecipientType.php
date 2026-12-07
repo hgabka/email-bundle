@@ -11,12 +11,16 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
+use function count;
+
 abstract class GeneralRecipientType extends AbstractRecipientType
 {
     /**
      * GeneralEmailTemplateRecipientType constructor.
      */
-    public function __construct(protected HgabkaUtils $hgabkaUtils) {}
+    public function __construct(protected HgabkaUtils $hgabkaUtils)
+    {
+    }
 
     public function getName(): string
     {
@@ -46,7 +50,7 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         ;
 
         $locales = $this->hgabkaUtils->getAvailableLocales();
-        if (\count($locales) > 1) {
+        if (count($locales) > 1) {
             $formBuilder
                 ->add('locale', LocaleType::class, [
                     'label' => 'hg_email.recipient_type.general.label.locale',

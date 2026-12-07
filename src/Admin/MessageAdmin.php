@@ -18,6 +18,7 @@ use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Form\Type\CollectionType;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
+use SortDirection;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -263,7 +264,7 @@ class MessageAdmin extends AbstractAdmin
         $form
                 ->with('hg_email.form_block.from_data')
                 ->end()
-            ;
+        ;
 
         $form
                 ->with('hg_email.form_block.to_data')
@@ -273,7 +274,7 @@ class MessageAdmin extends AbstractAdmin
                     'recipients_type' => RecipientManager::RECIPIENT_TYPE_TO,
                 ])
                 ->end()
-            ;
+        ;
 
         if ($this->isCcEditable()) {
             $form
@@ -352,7 +353,7 @@ class MessageAdmin extends AbstractAdmin
                 (NOT EXISTS(SELECT t.id FROM ' . $entityClass . 'Translation t WHERE t.translatable = tr.translatable AND t.locale = :lang)
                 AND tr.locale = :lang_default)'
             )
-            ->addOrderBy('tr.name', 'DESC' === strtoupper((string) $parameters['_sort_order']) ? \SortDirection::Descending : \SortDirection::Ascending)
+            ->addOrderBy('tr.name', 'DESC' === strtoupper((string) $parameters['_sort_order']) ? SortDirection::Descending : SortDirection::Ascending)
             ->setParameter(':lang', $locale)
             ->setParameter(':lang_default', $utils->getDefaultLocale());
 

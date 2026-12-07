@@ -57,6 +57,8 @@ class BuildMessageMailEvent extends Event
     }
 
     /**
+     * @param mixed $body
+     *
      * @return BuildMessageMailEvent
      */
     public function setBody($body): static
@@ -72,6 +74,8 @@ class BuildMessageMailEvent extends Event
     }
 
     /**
+     * @param mixed $params
+     *
      * @return BuildMessageMailEvent
      */
     public function setParams($params): static

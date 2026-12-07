@@ -8,7 +8,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 class Configuration implements ConfigurationInterface
 {
-    public function __construct(private ContainerBuilder $container) {}
+    public function __construct(private ContainerBuilder $container)
+    {
+    }
 
     /**
      * {@inheritdoc}
@@ -69,7 +71,7 @@ class Configuration implements ConfigurationInterface
                       ->addDefaultsIfNotSet()
                       ->beforeNormalization()
                           ->ifString()
-                          ->then(function ($v) { return ['prefix' => $v, 'postfix' => $v]; })
+                          ->then(static function ($v) { return ['prefix' => $v, 'postfix' => $v]; })
                       ->end()
                       ->children()
                           ->scalarNode('prefix')->defaultValue('%%')->cannotBeEmpty()->end()

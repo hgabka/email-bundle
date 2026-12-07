@@ -16,6 +16,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  * MessageList.
  *
  * @ORM\Table(name="hg_email_message_list")
+ *
  * @ORM\Entity(repositoryClass="Hgabka\EmailBundle\Repository\MessageListRepository")
  */
 #[ORM\Table(name: 'hg_email_message_list')]
@@ -23,6 +24,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 class MessageList implements TranslatableInterface
 {
     use TimestampableEntity;
+
     use TranslatableTrait;
 
     #[ORM\Id]

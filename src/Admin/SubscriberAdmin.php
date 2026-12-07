@@ -13,11 +13,14 @@ use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Filter\Model\FilterData;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\DoctrineORMAdminBundle\Filter\CallbackFilter;
+use SortDirection;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
+
+use function count;
 
 class SubscriberAdmin extends AbstractAdmin
 {
@@ -130,9 +133,9 @@ class SubscriberAdmin extends AbstractAdmin
                             return $er->createQueryBuilder('l')
                                       ->leftJoin('l.translations', 'lt', 'WITH', 'lt.locale = :locale')
                                       ->setParameter('locale', $this->utils->getCurrentLocale())
-                                      ->orderBy('l.isDefault', \SortDirection::Descending)
+                                      ->orderBy('l.isDefault', SortDirection::Descending)
                                       ->addOrderBy('lt.name')
-                                ;
+                            ;
                         },
                     ],
                     'callback' => static function ($query, $alias, $field, FilterData $value) {
@@ -174,7 +177,7 @@ class SubscriberAdmin extends AbstractAdmin
                 ],
             ])
         ;
-        if (\count($this->utils->getAvailableLocales()) > 1) {
+        if (count($this->utils->getAvailableLocales()) > 1) {
             $form
                 ->add('locale', LocaleType::class, [
                     'label' => 'hg_email.label.locale',

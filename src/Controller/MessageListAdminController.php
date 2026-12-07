@@ -12,7 +12,9 @@ class MessageListAdminController extends CRUDController
     /**
      * MessageListAdminController constructor.
      */
-    public function __construct(protected SubscriptionManager $subscriptionManager) {}
+    public function __construct(protected SubscriptionManager $subscriptionManager)
+    {
+    }
 
     protected function preList(Request $request): ?Response
     {

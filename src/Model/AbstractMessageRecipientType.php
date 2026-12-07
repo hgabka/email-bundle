@@ -4,6 +4,9 @@ namespace Hgabka\EmailBundle\Model;
 
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
+use function call_user_func;
+use function is_callable;
+
 abstract class AbstractMessageRecipientType extends AbstractRecipientType implements MessageRecipientTypeInterface
 {
     public function getMessageVariables(): array
@@ -29,7 +32,7 @@ abstract class AbstractMessageRecipientType extends AbstractRecipientType implem
                 continue;
             }
 
-            $result[$placeholder] = \is_callable($varData['value']) ? \call_user_func($varData['value'], $params) : $accessor->getValue($params, '[' . $varData['value'] . ']');
+            $result[$placeholder] = is_callable($varData['value']) ? call_user_func($varData['value'], $params) : $accessor->getValue($params, '[' . $varData['value'] . ']');
         }
 
         return $result;

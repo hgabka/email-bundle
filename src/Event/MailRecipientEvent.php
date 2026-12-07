@@ -12,7 +12,9 @@ class MailRecipientEvent extends Event
     /**
      * MailRecipientEvent constructor.
      */
-    public function __construct(protected MailBuilder $builder) {}
+    public function __construct(protected MailBuilder $builder)
+    {
+    }
 
     public function getRecipientData(): ?array
     {

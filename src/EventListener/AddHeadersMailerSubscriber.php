@@ -9,7 +9,9 @@ use Symfony\Component\Mime\Email;
 
 class AddHeadersMailerSubscriber implements EventSubscriberInterface
 {
-    public function __construct(protected MailHelper $mailHelper, protected array $headersConfig) {}
+    public function __construct(protected MailHelper $mailHelper, protected array $headersConfig)
+    {
+    }
 
     public static function getSubscribedEvents(): array
     {

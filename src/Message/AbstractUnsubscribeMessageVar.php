@@ -13,7 +13,9 @@ abstract class AbstractUnsubscribeMessageVar extends AbstractMessageVar
     /**
      * @param UrlGenerator $router
      */
-    public function __construct(protected UrlGeneratorInterface $router, protected RecipientManager $recipientManager) {}
+    public function __construct(protected UrlGeneratorInterface $router, protected RecipientManager $recipientManager)
+    {
+    }
 
     public function isEnabled(?Message $message): bool
     {

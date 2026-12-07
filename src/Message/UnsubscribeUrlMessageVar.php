@@ -7,6 +7,8 @@ use Hgabka\EmailBundle\Entity\MessageQueue;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+use function json_decode;
+
 class UnsubscribeUrlMessageVar extends AbstractUnsubscribeMessageVar
 {
     public function getLabel(): string
@@ -20,7 +22,7 @@ class UnsubscribeUrlMessageVar extends AbstractUnsubscribeMessageVar
             return '';
         }
 
-        $params = \json_decode($queue->getParameters(), true);
+        $params = json_decode($queue->getParameters(), true);
 
         if (!isset($params['params']['token'])) {
             return '';

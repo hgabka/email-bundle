@@ -2,11 +2,14 @@
 
 namespace Hgabka\EmailBundle\Helper;
 
-use function is_array;
-use function is_string;
+use InvalidArgumentException;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Header\Headers;
+
+use function is_array;
+use function is_string;
+use function strlen;
 
 class MailHelper
 {
@@ -35,7 +38,7 @@ class MailHelper
         foreach ($addresses as $address) {
             try {
                 $address = Address::create($address);
-            } catch (\InvalidArgumentException $e) {
+            } catch (InvalidArgumentException $e) {
                 continue;
             }
 
@@ -82,7 +85,7 @@ class MailHelper
             return empty($name) ? new Address($email) : new Address($email, $name);
         }
 
-        if (isset($address['name']) && \strlen($address['name'])) {
+        if (isset($address['name']) && strlen($address['name'])) {
             return new Address($address['email'], $address['name']);
         }
 

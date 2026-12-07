@@ -12,6 +12,8 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function get_class;
+
 class MessageRecipientFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -19,8 +21,8 @@ class MessageRecipientFormType extends AbstractType
         if ($options['recipient_type']) {
             $builder->add('type', HiddenType::class);
             $builder->get('type')
-                    ->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($options) {
-                        $event->setData(\get_class($options['recipient_type']));
+                    ->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event) use ($options) {
+                        $event->setData(get_class($options['recipient_type']));
                     })
             ;
         }

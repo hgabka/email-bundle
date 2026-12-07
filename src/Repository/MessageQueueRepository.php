@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
+use SortDirection;
 
 /**
  * @extends EntityRepository<\Hgabka\EmailBundle\Entity\MessageQueue>
@@ -68,6 +69,8 @@ class MessageQueueRepository extends EntityRepository
     }
 
     /**
+     * @param mixed $limit
+     *
      * @return array
      */
     public function getErrorQueuesForSend($limit): mixed
@@ -76,7 +79,7 @@ class MessageQueueRepository extends EntityRepository
             ->createQueryBuilder('q')
             ->where('q.status = :status')
             ->setParameter('status', QueueStatusEnum::STATUS_HIBA)
-            ->orderBy('q.createdAt', \SortDirection::Descending)
+            ->orderBy('q.createdAt', SortDirection::Descending)
         ;
 
         if (!empty($limit)) {
@@ -87,6 +90,8 @@ class MessageQueueRepository extends EntityRepository
     }
 
     /**
+     * @param mixed $limit
+     *
      * @return array
      */
     public function getNotSentQueuesForSend($limit): mixed
@@ -94,7 +99,7 @@ class MessageQueueRepository extends EntityRepository
         $q = $this->createQueryBuilder('q')
                   ->where('q.status = :status')
                   ->setParameter('status', QueueStatusEnum::STATUS_INIT)
-                  ->orderBy('q.createdAt', \SortDirection::Descending)
+                  ->orderBy('q.createdAt', SortDirection::Descending)
         ;
 
         if (!empty($limit)) {

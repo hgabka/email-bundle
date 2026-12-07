@@ -10,12 +10,16 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
+use function count;
+
 class MessageMailType extends AbstractType
 {
     /**
      * MessageMailType constructor.
      */
-    public function __construct(protected HgabkaUtils $hgabkaUtils) {}
+    public function __construct(protected HgabkaUtils $hgabkaUtils)
+    {
+    }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -28,7 +32,7 @@ class MessageMailType extends AbstractType
             ],
         ])
         ;
-        if (\count($this->hgabkaUtils->getAvailableLocales()) > 1) {
+        if (count($this->hgabkaUtils->getAvailableLocales()) > 1) {
             $builder
                 ->add('locale', LocaleType::class, [
                     'label' => 'hg_email.label.locale',

@@ -7,13 +7,17 @@ use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Form\Type\MessageRecipientFormType;
 use Hgabka\EmailBundle\Form\Type\TemplateRecipientFormType;
 use Hgabka\EmailBundle\Model\EmailTemplateRecipientTypeInterface;
-use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
 use Hgabka\EmailBundle\Model\MessageRecipientTypeInterface;
 use Hgabka\EmailBundle\Model\RecipientTypeInterface;
-use function is_string;
+use InvalidArgumentException;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function array_key_exists;
+use function in_array;
+use function is_array;
+use function is_string;
 
 class RecipientManager
 {
@@ -27,14 +31,16 @@ class RecipientManager
     /** @var array|MessageRecipientTypeInterface[] */
     protected $messageRecipientTypes = [];
 
+    protected ?array $excludedRecipientClasses = null;
+
     private ?iterable $pendingTemplateRecipientTypes;
 
     private ?iterable $pendingMessageRecipientTypes;
 
-    protected ?array $excludedRecipientClasses = null;
-
     /**
      * RecipientManager constructor.
+     *
+     * @param mixed $excludedRecipientClasses
      */
     public function __construct(
         protected Registry $doctrine,
@@ -64,39 +70,6 @@ class RecipientManager
         $this->registerType($this->messageRecipientTypes, $type, $priority);
     }
 
-    private function loadTypes(): void
-    {
-        if (null !== $this->pendingTemplateRecipientTypes) {
-            $pending = $this->pendingTemplateRecipientTypes;
-            $this->pendingTemplateRecipientTypes = null;
-            foreach ($pending as $type) {
-                $this->registerType($this->templateRecipientTypes, $type);
-            }
-        }
-
-        if (null !== $this->pendingMessageRecipientTypes) {
-            $pending = $this->pendingMessageRecipientTypes;
-            $this->pendingMessageRecipientTypes = null;
-            foreach ($pending as $type) {
-                $this->registerType($this->messageRecipientTypes, $type);
-            }
-        }
-    }
-
-    private function registerType(array &$types, $type, $priority = null): void
-    {
-        if (null === $type->getPriority() && null !== $priority) {
-            $type->setPriority($priority);
-        }
-
-        $types[\get_class($type)] = $type;
-
-        // uasort is stable (PHP 8), so equal priorities keep the tag priority order
-        uasort($types, static function ($type1, $type2) {
-            return ($type2->getPriority() ?? 0) <=> ($type1->getPriority() ?? 0);
-        });
-    }
-
     /**
      * @return null|EmailTemplateRecipientTypeInterface|mixed
      */
@@ -119,13 +92,14 @@ class RecipientManager
 
     /**
      * @param null|mixed $label
+     * @param mixed      $name
      */
     public function createTemplateRecipientTypeFormBuilder($name, string $type, bool $removable = true, $label = null): ?\Symfony\Component\Form\FormBuilderInterface
     {
         $type = clone $this->getTemplateRecipientType($type);
 
         $params = array_merge($type->getParamDefaults(), (array) $type->getParams());
-        $params['type'] = \get_class($type);
+        $params['type'] = $type::class;
 
         if ($type) {
             $builder = $this->formFactory->createNamedBuilder($name, TemplateRecipientFormType::class, $params, [
@@ -147,7 +121,7 @@ class RecipientManager
         $type = clone $this->getMessageRecipientType($type);
 
         $params = array_merge($type->getParamDefaults(), (array) $type->getParams());
-        $params['type'] = \get_class($type);
+        $params['type'] = $type::class;
 
         if ($type) {
             $builder = $this->formFactory->createNamedBuilder($name, MessageRecipientFormType::class, $params, [
@@ -169,7 +143,7 @@ class RecipientManager
         $choices = [];
         foreach ($this->templateRecipientTypes as $class => $type) {
             if ($type->isPublic()) {
-                if (\in_array($class, $this->excludedRecipientClasses['email_template'], true)) {
+                if (in_array($class, $this->excludedRecipientClasses['email_template'], true)) {
                     continue;
                 }
                 $choices[$this->translator->trans($type->getName())] = $class;
@@ -186,7 +160,7 @@ class RecipientManager
         $choices = [];
         foreach ($this->messageRecipientTypes as $class => $type) {
             if ($type->isPublic()) {
-                if (\in_array($class, $this->excludedRecipientClasses['message'], true)) {
+                if (in_array($class, $this->excludedRecipientClasses['message'], true)) {
                     continue;
                 }
                 $choices[$this->translator->trans($type->getName())] = $class;
@@ -302,6 +276,10 @@ class RecipientManager
     }
 
     /**
+     * @param mixed $sendParams
+     * @param mixed $locale
+     * @param mixed $defaultTo
+     *
      * @return null|array|bool|mixed
      */
     public function getTemplateParamTos($sendParams, EmailTemplate $template, $locale, $defaultTo)
@@ -312,7 +290,7 @@ class RecipientManager
             $toData = $sendParams['to'];
         } else {
             if (!$templateType->isToEditable()) {
-                throw new \InvalidArgumentException('The template type ' . \get_class($templateType) . ' has no recipient set. Provide recipient for the email.');
+                throw new InvalidArgumentException('The template type ' . $templateType::class . ' has no recipient set. Provide recipient for the email.');
             }
 
             $toData = $this->getToDataByTemplate($template);
@@ -348,6 +326,9 @@ class RecipientManager
     }
 
     /**
+     * @param mixed $toData
+     * @param mixed $locale
+     *
      * @return null|array|bool|mixed
      */
     public function getToArray($toData, $locale)
@@ -366,7 +347,7 @@ class RecipientManager
             return $toData->getRecipients();
         }
 
-        if (!\is_array($toData)) {
+        if (!is_array($toData)) {
             return false;
         }
 
@@ -403,17 +384,21 @@ class RecipientManager
     {
         $this->loadTypes();
 
-        return \array_key_exists($type, $this->templateRecipientTypes);
+        return array_key_exists($type, $this->templateRecipientTypes);
     }
 
     protected function hasMessageRecipientType($type): bool
     {
         $this->loadTypes();
 
-        return \array_key_exists($type, $this->messageRecipientTypes);
+        return array_key_exists($type, $this->messageRecipientTypes);
     }
 
     /**
+     * @param mixed $toData
+     * @param mixed $locale
+     * @param mixed $defaultTo
+     *
      * @return null|array|bool|mixed
      */
     protected function getTosByData($toData, $locale, $defaultTo)
@@ -440,5 +425,38 @@ class RecipientManager
         }
 
         return $result;
+    }
+
+    private function loadTypes(): void
+    {
+        if (null !== $this->pendingTemplateRecipientTypes) {
+            $pending = $this->pendingTemplateRecipientTypes;
+            $this->pendingTemplateRecipientTypes = null;
+            foreach ($pending as $type) {
+                $this->registerType($this->templateRecipientTypes, $type);
+            }
+        }
+
+        if (null !== $this->pendingMessageRecipientTypes) {
+            $pending = $this->pendingMessageRecipientTypes;
+            $this->pendingMessageRecipientTypes = null;
+            foreach ($pending as $type) {
+                $this->registerType($this->messageRecipientTypes, $type);
+            }
+        }
+    }
+
+    private function registerType(array &$types, $type, $priority = null): void
+    {
+        if (null === $type->getPriority() && null !== $priority) {
+            $type->setPriority($priority);
+        }
+
+        $types[$type::class] = $type;
+
+        // uasort is stable (PHP 8), so equal priorities keep the tag priority order
+        uasort($types, static function ($type1, $type2) {
+            return ($type2->getPriority() ?? 0) <=> ($type1->getPriority() ?? 0);
+        });
     }
 }

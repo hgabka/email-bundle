@@ -14,7 +14,9 @@ class WebversionMessageVar extends AbstractMessageVar
     /**
      * @param UrlGenerator $router
      */
-    public function __construct(protected UrlGeneratorInterface $router) {}
+    public function __construct(protected UrlGeneratorInterface $router)
+    {
+    }
 
     public function getLabel(): string
     {

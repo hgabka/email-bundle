@@ -13,7 +13,7 @@ class TemplateTypeManager
     /** @var array|EmailTemplateTypeInterface[] */
     protected $templateTypes = [];
 
-    /** @var iterable<EmailTemplateTypeInterface>|null */
+    /** @var null|iterable<EmailTemplateTypeInterface> */
     private ?iterable $pendingTypes;
 
     /**
@@ -57,6 +57,8 @@ class TemplateTypeManager
     }
 
     /**
+     * @param mixed $onlyPublic
+     *
      * @return array|EmailTemplateTypeInterface[]
      */
     public function getTemplateTypes($onlyPublic = false)
@@ -92,11 +94,11 @@ class TemplateTypeManager
     public function getTemplateEntity(EmailTemplateTypeInterface $templateType)
     {
         if (empty($templateType->getEntity())) {
-            $template = $this->doctrine->getRepository(EmailTemplate::class)->findOneBy(['type' => \get_class($templateType)]);
+            $template = $this->doctrine->getRepository(EmailTemplate::class)->findOneBy(['type' => $templateType::class]);
             if (!$template) {
                 $template = new EmailTemplate();
                 $template
-                    ->setType(\get_class($templateType));
+                    ->setType($templateType::class);
 
                 foreach ($this->hgabkaUtils->getAvailableLocales() as $locale) {
                     $template->translate($locale)
@@ -140,7 +142,7 @@ class TemplateTypeManager
             $templateType->setPriority($priority);
         }
 
-        $this->templateTypes[\get_class($templateType)] = $templateType;
+        $this->templateTypes[$templateType::class] = $templateType;
     }
 
     private function sort(): void

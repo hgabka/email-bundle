@@ -2,13 +2,14 @@
 
 namespace Hgabka\EmailBundle\Annotation;
 
+use Attribute;
 use Doctrine\Common\Annotations\Annotation;
 
 /**
  * @Annotation
  * @Target({"PROPERTY","METHOD"})
  */
-#[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD)]
+#[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_METHOD)]
 class TemplateVar
 {
     public function __construct(public ?string $label = null, public ?string $placeholder = null, public ?string $type = null)

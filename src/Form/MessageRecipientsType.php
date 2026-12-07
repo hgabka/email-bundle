@@ -12,6 +12,8 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function count;
+
 class MessageRecipientsType extends AbstractType
 {
     /**
@@ -34,7 +36,7 @@ class MessageRecipientsType extends AbstractType
                     }
                 }
 
-                if (0 === \count($form)) {
+                if (0 === count($form)) {
                     if (!empty($data)) {
                         foreach ($data as $name => $typeData) {
                             $this->addRecipientType($name, $form, $typeData['type'], $typeData);
@@ -49,7 +51,7 @@ class MessageRecipientsType extends AbstractType
                     $form->remove($name);
                 }
 
-                if (0 === \count($form) && !empty($data)) {
+                if (0 === count($form) && !empty($data)) {
                     foreach ($data as $name => $typeData) {
                         $this->addRecipientType($name, $form, $typeData['type'] ?? null, $typeData);
                     }

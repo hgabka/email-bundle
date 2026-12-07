@@ -10,12 +10,14 @@ use Symfony\Component\Mime\Email;
 use Throwable;
 use Twig\Environment;
 
+use const PATHINFO_EXTENSION;
+
 class LayoutManager
 {
     /** @var LayoutVarInterface[] */
     protected array $layoutVars = [];
 
-    /** @var iterable<LayoutVarInterface>|null tagged (hg_email.layout_var) services, ordered by tag priority */
+    /** @var null|iterable<LayoutVarInterface> tagged (hg_email.layout_var) services, ordered by tag priority */
     private ?iterable $pendingLayoutVars;
 
     public function __construct(
@@ -38,29 +40,12 @@ class LayoutManager
         }
 
         $this->layoutVars[$alias] = $layoutVar;
-        uasort($this->layoutVars, function ($type1, $type2) {
+        uasort($this->layoutVars, static function ($type1, $type2) {
             $p1 = (null === $type1->getPriority() ? 0 : $type1->getPriority());
             $p2 = (null === $type2->getPriority() ? 0 : $type2->getPriority());
 
             return $p2 <=> $p1;
         });
-    }
-
-    private function loadLayoutVars(): void
-    {
-        if (null === $this->pendingLayoutVars) {
-            return;
-        }
-
-        $pending = $this->pendingLayoutVars;
-        $this->pendingLayoutVars = null;
-
-        // the iterator already yields the services in tag priority order
-        $loaded = [];
-        foreach ($pending as $layoutVar) {
-            $loaded[$layoutVar::class] = $layoutVar;
-        }
-        $this->layoutVars = $loaded + $this->layoutVars;
     }
 
     public function getDefaultLayoutPath(): array|string
@@ -86,7 +71,7 @@ class LayoutManager
             $layoutFile = !empty($layoutFile) || (isset($layoutFile) && false === $layoutFile) ? $layoutFile : $this->layoutFile;
             if (!empty($layoutFile)) {
                 $layoutFile = strtr($layoutFile, ['%locale%' => $locale]);
-                $ext = pathinfo($layoutFile, \PATHINFO_EXTENSION);
+                $ext = pathinfo($layoutFile, PATHINFO_EXTENSION);
                 if ('twig' === $ext) {
                     $isTwig = true;
 
@@ -156,5 +141,22 @@ class LayoutManager
         ?bool $webversion,
     ): string {
         return $this->paramSubstituter->substituteParams($layoutHtml, $this->getLayoutParams($layoutHtml, $bodyHtml, $mail, $params, $locale, $webversion));
+    }
+
+    private function loadLayoutVars(): void
+    {
+        if (null === $this->pendingLayoutVars) {
+            return;
+        }
+
+        $pending = $this->pendingLayoutVars;
+        $this->pendingLayoutVars = null;
+
+        // the iterator already yields the services in tag priority order
+        $loaded = [];
+        foreach ($pending as $layoutVar) {
+            $loaded[$layoutVar::class] = $layoutVar;
+        }
+        $this->layoutVars = $loaded + $this->layoutVars;
     }
 }

@@ -13,6 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Attachment.
  *
  * @ORM\Table(name="hg_email_attachment")
+ *
  * @ORM\Entity(repositoryClass="Hgabka\EmailBundle\Repository\AttachmentRepository")
  */
 #[ORM\Table(name: 'hg_email_attachment')]
@@ -33,7 +34,7 @@ class Attachment
     protected ?string $type = null;
 
     #[ORM\Column(type: Types::INTEGER, name: 'owner_id', nullable: true)]
-    protected ?int  $ownerId = null;
+    protected ?int $ownerId = null;
 
     #[ORM\ManyToOne(targetEntity: Media::class, cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'media_id', referencedColumnName: 'id')]

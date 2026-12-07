@@ -2,6 +2,13 @@
 
 namespace Hgabka\EmailBundle\Helper;
 
+use stdClass;
+
+use function count;
+use function is_string;
+
+use const PATHINFO_BASENAME;
+
 class MailboxReader
 {
     protected $handle;
@@ -41,7 +48,7 @@ class MailboxReader
         return imap_fetchbody($this->handle, $message, $part);
     }
 
-    public function getStructure($message): \stdClass|false
+    public function getStructure($message): stdClass|false
     {
         return imap_fetchstructure($this->handle, $message);
     }
@@ -93,9 +100,9 @@ class MailboxReader
         imap_expunge($this->handle);
     }
 
-    public function getHeaderInfo($message): \stdClass
+    public function getHeaderInfo($message): stdClass
     {
-        $header = \is_string($message) || !is_numeric($message) ? $message : imap_fetchheader($this->handle, $message);
+        $header = is_string($message) || !is_numeric($message) ? $message : imap_fetchheader($this->handle, $message);
 
         return imap_rfc822_parse_headers($header);
     }
@@ -113,7 +120,7 @@ class MailboxReader
                 $thisFrom = [$address => imap_utf8($from->personal)];
             }
 
-            if (1 === \count($headerInfo->from)) {
+            if (1 === count($headerInfo->from)) {
                 return $thisFrom;
             }
 
@@ -136,7 +143,7 @@ class MailboxReader
                 $thisTo = [$address => imap_utf8($to->personal)];
             }
 
-            if (1 === \count($headerInfo->to)) {
+            if (1 === count($headerInfo->to)) {
                 return $thisTo;
             }
 
@@ -155,7 +162,7 @@ class MailboxReader
     {
         $headers = $this->parseHeaders($this->fetchHeader($message));
 
-        return isset($headers['X-Failed-Recipients']) || (isset($headers['Content-Type']) && false !== strpos($headers['Content-Type'], 'report'));
+        return isset($headers['X-Failed-Recipients']) || (isset($headers['Content-Type']) && str_contains($headers['Content-Type'], 'report'));
     }
 
     public function getBouncingHeaderInfo($message)
@@ -264,8 +271,8 @@ class MailboxReader
         $structure = imap_fetchstructure($this->handle, $message);
 
         $attachments = [];
-        if (isset($structure->parts) && \count($structure->parts)) {
-            for ($i = 0; $i < \count($structure->parts); ++$i) {
+        if (isset($structure->parts) && count($structure->parts)) {
+            for ($i = 0; $i < count($structure->parts); ++$i) {
                 $attachments[$i] = [
                     'is_attachment' => false,
                     'filename' => '',
@@ -308,7 +315,7 @@ class MailboxReader
         return $attachments;
     }
 
-    public function saveAttachments($message, $dir, int $chmod = 0664): void
+    public function saveAttachments($message, $dir, int $chmod = 0o664): void
     {
         if (!is_dir($dir) || !is_writable($dir)) {
             return;
@@ -324,7 +331,7 @@ class MailboxReader
             $name = $attachment['name'] ?? '';
 
             if (isset($attachment['filename']) && empty($name)) {
-                $name = pathinfo($attachment['filename'], \PATHINFO_BASENAME);
+                $name = pathinfo($attachment['filename'], PATHINFO_BASENAME);
             }
 
             if (!empty($name)) {
@@ -334,7 +341,7 @@ class MailboxReader
         }
     }
 
-    public function parsePart($message, $part): \stdClass|false
+    public function parsePart($message, $part): stdClass|false
     {
         return imap_bodystruct($this->handle, $message, $part);
     }

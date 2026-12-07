@@ -31,7 +31,7 @@ class MessageSender
 {
     protected ?array $config = null;
 
-protected ?bool $forceLog = false;
+    protected ?bool $forceLog = false;
 
     /**
      * MailBuilder constructor.
@@ -46,7 +46,8 @@ protected ?bool $forceLog = false;
         protected HgabkaUtils $hgabkaUtils,
         protected MailBuilder $mailBuilder,
         protected EventDispatcherInterface $eventDispatcher,
-    ) {}
+    ) {
+    }
 
     public function isForceLog(): bool
     {
@@ -94,6 +95,8 @@ protected ?bool $forceLog = false;
     }
 
     /**
+     * @param mixed $lists
+     *
      * @return mixed[]
      */
     public function getDefinedListRecipients($lists): array
@@ -156,6 +159,8 @@ protected ?bool $forceLog = false;
     }
 
     /**
+     * @param mixed $message
+     *
      * @return mixed[]
      */
     public function getRecipientsForMessage($message): array
@@ -186,6 +191,8 @@ protected ?bool $forceLog = false;
     }
 
     /**
+     * @param mixed $message
+     *
      * @return mixed[]
      */
     public function getListsForMessage($message): array
@@ -403,6 +410,8 @@ protected ?bool $forceLog = false;
     }
 
     /**
+     * @param mixed $lists
+     *
      * @return int[]|string[]
      */
     public function getDefinedRecipientLists($lists): array
@@ -469,6 +478,7 @@ protected ?bool $forceLog = false;
     /**
      * @param EmailTemplateTypeInterface|string $class
      * @param null                              $sendAt
+     * @param mixed                             $sendParams
      *
      * @throws Exception
      *
@@ -493,6 +503,7 @@ protected ?bool $forceLog = false;
 
     /**
      * @param EmailTemplateTypeInterface|string $class
+     * @param mixed                             $sendParams
      *
      * @return bool|int|mixed
      */

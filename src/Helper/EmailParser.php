@@ -2,6 +2,11 @@
 
 namespace Hgabka\EmailBundle\Helper;
 
+use function array_slice;
+use function function_exists;
+use function in_array;
+use function is_array;
+
 class EmailParser
 {
     public const PLAINTEXT = 1;
@@ -30,7 +35,7 @@ class EmailParser
 
         $this->extractHeadersAndRawBody();
 
-        if (\function_exists('imap_open')) {
+        if (function_exists('imap_open')) {
             $this->isImapExtensionAvailable = true;
         }
     }
@@ -100,6 +105,8 @@ class EmailParser
      *
      * --0016e65b5ec22721580487cb20fd
      * Content-Type: text/html; charset=ISO-8859-1
+     *
+     * @param mixed $returnType
      */
     public function getBody($returnType = self::PLAINTEXT)
     {
@@ -148,8 +155,8 @@ class EmailParser
                 // collecting the actual content until we find the delimiter
 
                 // if the delimited is AAAAA, the line will be --AAAAA  - that's why we use substr
-                if (\is_array($boundaries)) {
-                    if (\in_array(substr($line, 2), $boundaries, true)) {  // found the delimiter
+                if (is_array($boundaries)) {
+                    if (in_array(substr($line, 2), $boundaries, true)) {  // found the delimiter
                         break;
                     }
                 }
@@ -240,7 +247,7 @@ class EmailParser
         foreach ($lines as $line) {
             if (self::isNewLine($line)) {
                 // end of headers
-                $this->rawBodyLines = \array_slice($lines, $i);
+                $this->rawBodyLines = array_slice($lines, $i);
 
                 break;
             }

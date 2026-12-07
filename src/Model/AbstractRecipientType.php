@@ -8,6 +8,11 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use function array_key_exists;
+use function count;
+use function is_array;
+use function is_int;
+
 abstract class AbstractRecipientType implements RecipientTypeInterface
 {
     protected ?MailBuilder $builder = null;
@@ -64,7 +69,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
     {
         $recipients = $this->computeRecipients();
         if (!empty($recipients)) {
-            if (!\is_array($recipients) || !\is_int(key($recipients))) {
+            if (!is_array($recipients) || !is_int(key($recipients))) {
                 if (isset($recipients['to'])) {
                     return [$recipients];
                 }
@@ -73,7 +78,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
             }
 
             foreach ($recipients as &$recipient) {
-                if (!\array_key_exists('to', $recipient)) {
+                if (!array_key_exists('to', $recipient)) {
                     $recipient = ['to' => $recipient, 'locale' => null];
                 }
             }
@@ -95,7 +100,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
     {
         $recipients = $this->getRecipients();
 
-        return !\is_array($recipients) ? 0 : \count($recipients);
+        return !is_array($recipients) ? 0 : count($recipients);
     }
 
     public function addFormFields(FormBuilderInterface $formBuilder): void
@@ -167,13 +172,13 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
 
     protected function getRecipientDisplay($recipient)
     {
-        if (!\is_array($recipient)) {
+        if (!is_array($recipient)) {
             return $recipient;
         }
 
-        if (\array_key_exists('to', $recipient)) {
+        if (array_key_exists('to', $recipient)) {
             $recipient = $recipient['to'];
-            if (!\is_array($recipient)) {
+            if (!is_array($recipient)) {
                 return $recipient;
             }
         }

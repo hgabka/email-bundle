@@ -10,6 +10,8 @@ use Hgabka\EmailBundle\Entity\MessageSubscriber;
 use Hgabka\UtilsBundle\Doctrine\Hydrator\KeyValueHydrator;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 
+use function is_array;
+
 class SubscriptionManager
 {
     protected ?bool $editableLists = null;
@@ -249,7 +251,7 @@ class SubscriptionManager
             ];
         }
 
-        if (\is_array($lists) && empty($lists)) {
+        if (is_array($lists) && empty($lists)) {
             return [];
         }
 
@@ -258,7 +260,7 @@ class SubscriptionManager
                 $repo->find($lists),
             ];
         }
-        if (!\is_array($lists)) {
+        if (!is_array($lists)) {
             $lists = [$lists];
         }
 

@@ -7,10 +7,13 @@ use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
 use Hgabka\EmailBundle\Helper\TemplateTypeManager;
+use LogicException;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+use function in_array;
 
 class EmailVoter extends Voter
 {
@@ -33,7 +36,7 @@ class EmailVoter extends Voter
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        if (!\in_array($attribute, [self::EDIT], true)) {
+        if (!in_array($attribute, [self::EDIT], true)) {
             return false;
         }
 
@@ -60,7 +63,7 @@ class EmailVoter extends Voter
                 return $this->canEdit($subject, $token);
         }
 
-        throw new \LogicException('This code should not be reached!');
+        throw new LogicException('This code should not be reached!');
     }
 
     private function canEdit(mixed $subject, TokenInterface $token): bool

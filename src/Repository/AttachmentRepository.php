@@ -18,7 +18,7 @@ class AttachmentRepository extends EntityRepository
             ->createQueryBuilder('a')
             ->where('a.type = :type')
             ->andWhere('a.ownerId = :queueId')
-            ->setParameter('type', \get_class($queue))
+            ->setParameter('type', $queue::class)
             ->setParameter('queueId', $queue->getId())
             ->getQuery()
             ->getResult()

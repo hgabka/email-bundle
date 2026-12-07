@@ -12,7 +12,9 @@ class MessageSubscriberEventSubscriber implements EventSubscriberInterface
     /**
      * MessageSubscriberEventSubscriber constructor.
      */
-    public function __construct(protected RecipientManager $recipientManager) {}
+    public function __construct(protected RecipientManager $recipientManager)
+    {
+    }
 
     public static function getSubscribedEvents(): array
     {

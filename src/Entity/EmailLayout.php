@@ -17,6 +17,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 class EmailLayout implements TranslatableInterface
 {
     use TimestampableEntity;
+
     use TranslatableTrait;
 
     #[ORM\Id]

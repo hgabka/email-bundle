@@ -4,7 +4,6 @@ namespace Hgabka\EmailBundle\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Exception;
-use function get_class;
 use Hgabka\EmailBundle\Entity\AbstractQueue;
 use Hgabka\EmailBundle\Entity\Attachment;
 use Hgabka\EmailBundle\Entity\EmailCampaign;
@@ -15,6 +14,7 @@ use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 use Hgabka\EmailBundle\Logger\MessageLogger;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use ReflectionProperty;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
@@ -22,11 +22,15 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
+use function in_array;
+use function is_array;
+use function is_string;
+
 class QueueManager
 {
     protected $lastError;
 
-protected ?bool $forceLog = false;
+    protected ?bool $forceLog = false;
 
     protected ?MailBuilder $mailBuilder = null;
 
@@ -187,7 +191,7 @@ protected ?bool $forceLog = false;
             $this->lastError = 'Hianyzo uzenet';
         }
 
-        if (\in_array($queue->getStatus(), [QueueStatusEnum::STATUS_SIKERTELEN, QueueStatusEnum::STATUS_VISSZAPATTANT], true)) {
+        if (in_array($queue->getStatus(), [QueueStatusEnum::STATUS_SIKERTELEN, QueueStatusEnum::STATUS_VISSZAPATTANT], true)) {
             return false;
         }
 
@@ -225,7 +229,7 @@ protected ?bool $forceLog = false;
                 if (null === $this->messageReturnPath) {
                     $from = $mail->getFrom();
                     $mail->returnPath(...$from);
-                } elseif (\is_string($this->messageReturnPath)) {
+                } elseif (is_string($this->messageReturnPath)) {
                     $mail->returnPath($this->messageReturnPath);
                 }
             }
@@ -287,14 +291,14 @@ protected ?bool $forceLog = false;
                 continue;
             }
             $recTypeRecipients = $recType->getRecipients();
-            if (!\is_array($recTypeRecipients)) {
+            if (!is_array($recTypeRecipients)) {
                 $recTypeRecipients = [['to' => $recTypeRecipients, 'locale' => null]];
             } elseif (isset($recTypeRecipients['to'])) {
                 $recTypeRecipients = [$recTypeRecipients];
             }
 
             foreach ($recTypeRecipients as $recData) {
-                $recipients[] = array_merge(['type' => get_class($recType), 'typeParams' => $toData], $recData);
+                $recipients[] = array_merge(['type' => $recType::class, 'typeParams' => $toData], $recData);
             }
         }
 
@@ -353,7 +357,7 @@ protected ?bool $forceLog = false;
         $returnPath = $message->getReturnPath();
         $queue->setReturnPath(empty($returnPath) ? null : serialize($returnPath));
 
-        $r = new \ReflectionProperty(Email::class, 'attachments');
+        $r = new ReflectionProperty(Email::class, 'attachments');
         $atts = $r->getValue($message);
         $queueAtts = [];
         if (!empty($atts)) {
@@ -375,7 +379,7 @@ protected ?bool $forceLog = false;
 
         foreach ($attachments as $attachment) {
             $newAttachment = new Attachment();
-            $newAttachment->setType(get_class($queue));
+            $newAttachment->setType($queue::class);
             $newAttachment->setOwnerId($queue->getId());
             /** @var Media $media */
             $media = $attachment->getMedia();

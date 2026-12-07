@@ -2,7 +2,6 @@
 
 namespace Hgabka\EmailBundle\Admin\Menu;
 
-use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\EmailBundle\Helper\SubscriptionManager;
 use Sonata\AdminBundle\Admin\Pool;
@@ -17,7 +16,8 @@ class AdminMenuListener
         protected Pool $adminPool,
         protected SubscriptionManager $subscriptionManager,
         protected MailBuilder $mailBuilder,
-    ) {}
+    ) {
+    }
 
     public function addMenuItems(ConfigureMenuEvent $event): void
     {

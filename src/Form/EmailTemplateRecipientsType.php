@@ -14,6 +14,9 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function array_key_exists;
+use function count;
+
 class EmailTemplateRecipientsType extends AbstractType
 {
     /**
@@ -36,14 +39,14 @@ class EmailTemplateRecipientsType extends AbstractType
                     }
                 }
 
-                if (0 === \count($form)) {
+                if (0 === count($form)) {
                     $templateType = $this->templateTypeManager->getTemplateType($options['template_type']);
 
                     if ($templateType) {
                         if (empty($data)) {
                             if (RecipientManager::RECIPIENT_TYPE_TO === $options['recipients_type'] && !empty($templateType->getDefaultRecipients())) {
                                 $recipients = $templateType->getDefaultRecipients();
-                                if (\array_key_exists('type', $recipients)) {
+                                if (array_key_exists('type', $recipients)) {
                                     $recipients = [$recipients];
                                 }
 
@@ -54,7 +57,7 @@ class EmailTemplateRecipientsType extends AbstractType
                                 }
                             } elseif (RecipientManager::RECIPIENT_TYPE_CC === $options['recipients_type'] && !empty($templateType->getDefaultCc())) {
                                 $recipients = $templateType->getDefaultCc();
-                                if (\array_key_exists('type', $recipients)) {
+                                if (array_key_exists('type', $recipients)) {
                                     $recipients = [$recipients];
                                 }
 
@@ -65,7 +68,7 @@ class EmailTemplateRecipientsType extends AbstractType
                                 }
                             } elseif (RecipientManager::RECIPIENT_TYPE_BCC === $options['recipients_type'] && !empty($templateType->getDefaultBcc())) {
                                 $recipients = $templateType->getDefaultBcc();
-                                if (\array_key_exists('type', $recipients)) {
+                                if (array_key_exists('type', $recipients)) {
                                     $recipients = [$recipients];
                                 }
 
@@ -80,9 +83,9 @@ class EmailTemplateRecipientsType extends AbstractType
                                 }
                             }
                         } else {
-                            $removable = (RecipientManager::RECIPIENT_TYPE_TO === $options['recipients_type'] && empty($templateType->getDefaultRecipients())) ||
-                                (RecipientManager::RECIPIENT_TYPE_CC === $options['recipients_type'] && empty($templateType->getDefaultCc())) ||
-                                (RecipientManager::RECIPIENT_TYPE_BCC === $options['recipients_type'] && empty($templateType->getDefaultBcc()));
+                            $removable = (RecipientManager::RECIPIENT_TYPE_TO === $options['recipients_type'] && empty($templateType->getDefaultRecipients()))
+                                || (RecipientManager::RECIPIENT_TYPE_CC === $options['recipients_type'] && empty($templateType->getDefaultCc()))
+                                || (RecipientManager::RECIPIENT_TYPE_BCC === $options['recipients_type'] && empty($templateType->getDefaultBcc()));
 
                             foreach ($data as $name => $typeData) {
                                 $label = null;
@@ -115,11 +118,11 @@ class EmailTemplateRecipientsType extends AbstractType
 
                 $templateType = $this->templateTypeManager->getTemplateType($options['template_type']);
 
-                $removable = (RecipientManager::RECIPIENT_TYPE_TO === $options['recipients_type'] && empty($templateType->getDefaultRecipients())) ||
-                    (RecipientManager::RECIPIENT_TYPE_CC === $options['recipients_type'] && empty($templateType->getDefaultCc())) ||
-                    (RecipientManager::RECIPIENT_TYPE_BCC === $options['recipients_type'] && empty($templateType->getDefaultBcc()));
+                $removable = (RecipientManager::RECIPIENT_TYPE_TO === $options['recipients_type'] && empty($templateType->getDefaultRecipients()))
+                    || (RecipientManager::RECIPIENT_TYPE_CC === $options['recipients_type'] && empty($templateType->getDefaultCc()))
+                    || (RecipientManager::RECIPIENT_TYPE_BCC === $options['recipients_type'] && empty($templateType->getDefaultBcc()));
 
-                if (0 === \count($form) && !empty($data)) {
+                if (0 === count($form) && !empty($data)) {
                     foreach ($data as $name => $typeData) {
                         $this->addRecipientType($name, $form, $typeData['type'] ?? null, $typeData, $removable);
                     }
@@ -149,9 +152,9 @@ class EmailTemplateRecipientsType extends AbstractType
         $view->vars['recipientsType'] = $options['recipients_type'];
         $tplType = $this->templateTypeManager->getTemplateType($options['template_type']);
         $view->vars['add_button'] =
-            (RecipientManager::RECIPIENT_TYPE_TO === $options['recipients_type'] && (!$tplType || empty($tplType->getDefaultRecipients()))) ||
-            (RecipientManager::RECIPIENT_TYPE_CC === $options['recipients_type'] && (!$tplType || empty($tplType->getDefaultCc()))) ||
-            (RecipientManager::RECIPIENT_TYPE_BCC === $options['recipients_type'] && (!$tplType || empty($tplType->getDefaultBcc())))
+            (RecipientManager::RECIPIENT_TYPE_TO === $options['recipients_type'] && (!$tplType || empty($tplType->getDefaultRecipients())))
+            || (RecipientManager::RECIPIENT_TYPE_CC === $options['recipients_type'] && (!$tplType || empty($tplType->getDefaultCc())))
+            || (RecipientManager::RECIPIENT_TYPE_BCC === $options['recipients_type'] && (!$tplType || empty($tplType->getDefaultBcc())))
         ;
         $view->vars['dataType'] = 'template';
     }

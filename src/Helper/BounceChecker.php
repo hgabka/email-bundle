@@ -14,7 +14,9 @@ class BounceChecker
     /**
      * BounceChecker constructor.
      */
-    public function __construct(protected Registry $doctrine, protected MailboxReader $mailReader) {}
+    public function __construct(protected Registry $doctrine, protected MailboxReader $mailReader)
+    {
+    }
 
     public function getConfig(): ?array
     {

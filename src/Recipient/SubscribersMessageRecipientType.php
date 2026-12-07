@@ -13,6 +13,9 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
+use function array_key_exists;
+use function is_array;
+
 class SubscribersMessageRecipientType extends AbstractMessageRecipientType implements SubscriberRecipientTypeInterface
 {
     /**
@@ -57,12 +60,12 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
                     'linkText_' . $locale,
                     TextType::class,
                     [
-                'label' => $this->translator->trans('hg_email.label.unsubscribe_link_text', ['%locale%' => $this->hgabkaUtils->getIntlLocale($locale)]),
-                'required' => false,
-                'attr' => [
-                    'class' => 'unsub-link-text',
-                ],
-                        ]
+                        'label' => $this->translator->trans('hg_email.label.unsubscribe_link_text', ['%locale%' => $this->hgabkaUtils->getIntlLocale($locale)]),
+                        'required' => false,
+                        'attr' => [
+                            'class' => 'unsub-link-text',
+                        ],
+                    ]
                 )
             ;
         }
@@ -75,8 +78,8 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
 
     public function getParams(): ?array
     {
-        if (\is_array($this->params)) {
-            $this->params['addUnsubscribe'] = \array_key_exists('addUnsubscribe', $this->params) ? (bool) $this->params['addUnsubscribe'] : false;
+        if (is_array($this->params)) {
+            $this->params['addUnsubscribe'] = array_key_exists('addUnsubscribe', $this->params) ? (bool) $this->params['addUnsubscribe'] : false;
         }
 
         return $this->params;
