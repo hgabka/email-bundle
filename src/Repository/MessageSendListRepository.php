@@ -6,6 +6,9 @@ use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageList;
 
+/**
+ * @extends EntityRepository<\Hgabka\EmailBundle\Entity\MessageSendList>
+ */
 class MessageSendListRepository extends EntityRepository
 {
     public function deleteMessageFromAllLists(Message $message): void

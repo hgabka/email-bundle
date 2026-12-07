@@ -7,6 +7,9 @@ use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\EmailCampaign;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 
+/**
+ * @extends EntityRepository<\Hgabka\EmailBundle\Entity\EmailQueue>
+ */
 class EmailQueueRepository extends EntityRepository
 {
     /**

@@ -6,6 +6,9 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Enum\MessageStatusEnum;
 
+/**
+ * @extends EntityRepository<\Hgabka\EmailBundle\Entity\Message>
+ */
 class MessageRepository extends EntityRepository
 {
     /**

@@ -6,6 +6,9 @@ use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\MessageList;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
 
+/**
+ * @extends EntityRepository<\Hgabka\EmailBundle\Entity\MessageListSubscription>
+ */
 class MessageListSubscriptionRepository extends EntityRepository
 {
     public function findForSubscriberAndList(MessageSubscriber $subscriber, MessageList $list)

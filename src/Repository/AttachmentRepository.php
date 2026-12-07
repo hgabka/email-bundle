@@ -7,6 +7,9 @@ use Hgabka\EmailBundle\Entity\AbstractQueue;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Entity\Message;
 
+/**
+ * @extends EntityRepository<\Hgabka\EmailBundle\Entity\Attachment>
+ */
 class AttachmentRepository extends EntityRepository
 {
     public function getByQueue(AbstractQueue $queue): mixed
