@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Repository;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
@@ -57,7 +58,7 @@ class MessageQueueRepository extends EntityRepository
         if (!empty($days)) {
             $q
                 ->andWhere('q.updatedAt <= :date')
-                ->setParameter('date', new \DateTimeImmutable('-' . $days . 'days'))
+                ->setParameter('date', new DateTimeImmutable('-' . $days . 'days'))
             ;
         }
 

@@ -2,9 +2,14 @@
 
 namespace Hgabka\EmailBundle\Entity;
 
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\EmailBundle\Repository\EmailQueueRepository;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
+
+use function array_key_exists;
+use function in_array;
+use function is_array;
 
 #[ORM\Table(name: 'hg_email_email_queue')]
 #[ORM\Entity(repositoryClass: EmailQueueRepository::class)]
@@ -43,7 +48,7 @@ class EmailQueue extends AbstractQueue
     protected ?string $contentHtml = null;
 
     #[ORM\Column(name: 'send_at', type: 'datetime_immutable', nullable: true)]
-    protected ?\DateTimeImmutable $sendAt = null;
+    protected ?DateTimeImmutable $sendAt = null;
 
     #[ORM\ManyToOne(targetEntity: EmailCampaign::class, cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'email_campaign_id', nullable: true, referencedColumnName: 'id', onDelete: 'CASCADE')]
@@ -133,12 +138,12 @@ class EmailQueue extends AbstractQueue
         return $this;
     }
 
-    public function getSendAt(): ?\DateTimeImmutable
+    public function getSendAt(): ?DateTimeImmutable
     {
         return $this->sendAt;
     }
 
-    public function setSendAt(?\DateTimeImmutable $sendAt): self
+    public function setSendAt(?DateTimeImmutable $sendAt): self
     {
         $this->sendAt = $sendAt;
 
@@ -165,15 +170,15 @@ class EmailQueue extends AbstractQueue
         }
 
         $to = unserialize($to);
-        if (!\is_array($to)) {
+        if (!is_array($to)) {
             return $to === $email;
         }
 
         foreach ($to as $mail => $name) {
-            if (!\is_array($name) && $mail === $email) {
+            if (!is_array($name) && $mail === $email) {
                 return true;
-            } elseif (\is_array($name)) {
-                if (\in_array($email, $name, true) || \array_key_exists($email, $name)) {
+            } elseif (is_array($name)) {
+                if (in_array($email, $name, true) || array_key_exists($email, $name)) {
                     return true;
                 }
             }

@@ -2,7 +2,9 @@
 
 namespace Hgabka\EmailBundle\Helper;
 
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use Exception;
 use Hgabka\EmailBundle\Entity\Attachment;
 use Hgabka\EmailBundle\Entity\EmailQueue;
 use Hgabka\EmailBundle\Entity\Message;
@@ -19,6 +21,11 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function call_user_func;
+use function in_array;
+use function is_array;
+use function is_callable;
 
 class MessageSender
 {
@@ -94,7 +101,7 @@ class MessageSender
         return $this->config;
     }
 
-    public function setConfig(array $config)
+    public function setConfig(array $config): void
     {
         $this->config = $config;
     }
@@ -102,7 +109,7 @@ class MessageSender
     /**
      * @param $message
      */
-    public function deleteMessageFromQueue($message)
+    public function deleteMessageFromQueue($message): void
     {
         if (!$message) {
             return;
@@ -111,7 +118,7 @@ class MessageSender
         $this->queueManager->deleteMessageFromQueue($message);
     }
 
-    public function addMessageToQueue($message)
+    public function addMessageToQueue($message): void
     {
         if (!$message) {
             return;
@@ -136,13 +143,13 @@ class MessageSender
         foreach ($lists as $list) {
             $config = $recipientsConfig[$list];
 
-            if (!isset($config['data']) || !\is_callable($config['data'])) {
+            if (!isset($config['data']) || !is_callable($config['data'])) {
                 continue;
             }
 
-            $data = \call_user_func($config['data']);
+            $data = call_user_func($config['data']);
 
-            if (!\is_array($data)) {
+            if (!is_array($data)) {
                 continue;
             }
             $realData = [];
@@ -167,7 +174,7 @@ class MessageSender
                 }
 
                 foreach (array_keys($row) as $other) {
-                    if (!\in_array($other, ['to', 'locale', 'email', 'name'], true)) {
+                    if (!in_array($other, ['to', 'locale', 'email', 'name'], true)) {
                         $oneRow[$other] = $row[$other];
                     }
                 }
@@ -236,7 +243,7 @@ class MessageSender
                     continue;
                 }
 
-                if (!\in_array($subscriber->getEmail(), $emails, true)) {
+                if (!in_array($subscriber->getEmail(), $emails, true)) {
                     $ar = $this->hgabkaUtils->entityToArray($subscriber, 0);
                     $recs[] = array_merge($ar, [
                         'to' => [$subscriber->getEmail() => $subscriber->getName()],
@@ -271,20 +278,20 @@ class MessageSender
             $to = $rec['to'];
             $locale = $rec['locale'] ?? $this->hgabkaUtils->getDefaultLocale();
 
-            $email = \is_array($to) ? key($to) : $to;
+            $email = is_array($to) ? key($to) : $to;
 
             try {
                 $mail = $this->mailBuilder->createMessageMail($message, $to, $locale, true, $rec);
                 if ($mailer->send($mail)) {
                     $this->log('Email kuldese sikeres. Email: ' . $email);
 
-                    $message->setSentAt(new \DateTimeImmutable());
+                    $message->setSentAt(new DateTimeImmutable());
                     ++$sent;
                 } else {
                     $this->log('Email kuldes sikertelen. Email: ' . $email);
                     ++$fail;
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $this->log('Email kuldes sikertelen. Email: ' . $email . ' Hiba: ' . $e->getMessage());
 
                 ++$fail;
@@ -297,24 +304,24 @@ class MessageSender
         return ['sent' => $sent, 'fail' => $fail, 'total' => $sent + $fail];
     }
 
-    public function log($message)
+    public function log($message): void
     {
         $this->queueManager->log($message, $this->forceLog);
     }
 
-    public function prepareMessage($message)
+    public function prepareMessage($message): void
     {
         $sendAt = $message->getSendAt();
         $message->setStatus(MessageStatusEnum::STATUS_KULDENDO);
 
-        if (empty($sendAt) || $sendAt < new \DateTimeImmutable()) {
+        if (empty($sendAt) || $sendAt < new DateTimeImmutable()) {
             $this->addMessageToQueue($message);
         } else {
             $this->doctrine->getManager()->flush();
         }
     }
 
-    public function updateMessageSendData($message)
+    public function updateMessageSendData($message): void
     {
         if (!$message || MessageStatusEnum::STATUS_FOLYAMATBAN !== $message->getStatus()) {
             return;
@@ -341,7 +348,7 @@ class MessageSender
         $em->flush();
     }
 
-    public function prepareMessages()
+    public function prepareMessages(): void
     {
         $messages = $this->getMessageRepository()->getMessagesToQueue();
 
@@ -350,7 +357,7 @@ class MessageSender
         }
     }
 
-    public function updateMessages()
+    public function updateMessages(): void
     {
         $messages = $this->getMessageRepository()->getMessagesToUpdate();
 
@@ -385,7 +392,7 @@ class MessageSender
         return $result;
     }
 
-    public function unPrepareMessage($message)
+    public function unPrepareMessage($message): void
     {
         if (!$message) {
             return;
@@ -413,7 +420,7 @@ class MessageSender
         foreach ($toArray as $oneTo) {
             $oneTo = trim($oneTo, "\r\n");
 
-            if (false !== strpos($oneTo, ':')) {
+            if (str_contains($oneTo, ':')) {
                 $parts = explode(':', $oneTo);
                 $email = trim($parts[1]);
                 $to = [$email => trim($parts[0])];
@@ -434,7 +441,7 @@ class MessageSender
         $recipientsConfig = $this->config['pre_defined_message_recipients'];
         $lists = explode("\r\n", $lists);
 
-        if (empty($recipientsConfig) || !\is_array($recipientsConfig) || empty($lists)) {
+        if (empty($recipientsConfig) || !is_array($recipientsConfig) || empty($lists)) {
             return [];
         }
 
@@ -475,7 +482,7 @@ class MessageSender
     {
         $recipientsConfig = $this->config['pre_defined_message_recipients'];
 
-        if (empty($recipientsConfig) || !\is_array($recipientsConfig)) {
+        if (empty($recipientsConfig) || !is_array($recipientsConfig)) {
             return [];
         }
 
@@ -495,7 +502,7 @@ class MessageSender
      * @param bool                              $campaign
      * @param mixed                             $sendParams
      *
-     * @throws \Exception
+     * @throws Exception
      *
      * @return bool|mixed
      */

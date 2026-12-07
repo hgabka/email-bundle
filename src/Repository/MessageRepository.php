@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Repository;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Enum\MessageStatusEnum;
 
@@ -16,10 +17,10 @@ class MessageRepository extends EntityRepository
             ->createQueryBuilder('m')
             ->where('m.sendAt IS NULL OR m.sendAt <= :date')
             ->andWhere('m.sentAt IS NULL')
-            ->setParameter('date', new \DateTimeImmutable())
+            ->setParameter('date', new DateTimeImmutable())
             ->getQuery()
             ->getResult()
-            ;
+        ;
     }
 
     /**
@@ -31,11 +32,11 @@ class MessageRepository extends EntityRepository
             ->createQueryBuilder('n')
             ->where('n.status = :status')
             ->andWhere('n.sendAt IS NULL OR n.sendAt <= :date')
-            ->setParameter('date', new \DateTimeImmutable())
+            ->setParameter('date', new DateTimeImmutable())
             ->setParameter('status', MessageStatusEnum::STATUS_KULDENDO)
             ->getQuery()
             ->getResult()
-            ;
+        ;
     }
 
     /**

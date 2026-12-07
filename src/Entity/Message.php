@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Entity;
 
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -11,13 +12,17 @@ use Hgabka\EmailBundle\Enum\MessageStatusEnum;
 use Hgabka\EmailBundle\Repository\MessageRepository;
 use Hgabka\UtilsBundle\Entity\TranslatableTrait;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
+use InvalidArgumentException;
 use Symfony\Component\Validator\Constraints as Assert;
+
+use function in_array;
 
 #[ORM\Table(name: 'hg_email_message')]
 #[ORM\Entity(repositoryClass: MessageRepository::class)]
 class Message implements TranslatableInterface
 {
     use TimestampableEntity;
+
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -45,10 +50,10 @@ class Message implements TranslatableInterface
     protected ?array $bccData = null;
 
     #[ORM\Column(name: 'send_at', type: 'datetime_immutable', nullable: true)]
-    protected ?\DateTimeImmutable $sendAt = null;
+    protected ?DateTimeImmutable $sendAt = null;
 
     #[ORM\Column(name: 'sent_at', type: 'datetime_immutable', nullable: true)]
-    protected ?\DateTimeImmutable $sentAt = null;
+    protected ?DateTimeImmutable $sentAt = null;
 
     #[ORM\Column(name: 'status', type: 'string', length: 20)]
     protected ?string $status = MessageStatusEnum::STATUS_INIT;
@@ -112,8 +117,8 @@ class Message implements TranslatableInterface
 
     public function setType(?string $status)
     {
-        if (!\in_array($status, MessageStatusEnum::getAvailableStatuses(), true)) {
-            throw new \InvalidArgumentException('Invalid type');
+        if (!in_array($status, MessageStatusEnum::getAvailableStatuses(), true)) {
+            throw new InvalidArgumentException('Invalid type');
         }
 
         $this->status = $status;
@@ -121,12 +126,12 @@ class Message implements TranslatableInterface
         return $this;
     }
 
-    public function getSendAt(): ?\DateTimeImmutable
+    public function getSendAt(): ?DateTimeImmutable
     {
         return $this->sendAt;
     }
 
-    public function setSendAt(?\DateTimeImmutable $sendAt = null): self
+    public function setSendAt(?DateTimeImmutable $sendAt = null): self
     {
         $this->sendAt = $sendAt;
 
@@ -264,12 +269,12 @@ class Message implements TranslatableInterface
         return $this;
     }
 
-    public function getSentAt(): ?\DateTimeImmutable
+    public function getSentAt(): ?DateTimeImmutable
     {
         return $this->sentAt;
     }
 
-    public function setSentAt(?\DateTimeImmutable $sentAt): self
+    public function setSentAt(?DateTimeImmutable $sentAt): self
     {
         $this->sentAt = $sentAt;
 
@@ -283,12 +288,12 @@ class Message implements TranslatableInterface
 
     public function isUnprepareable(): bool
     {
-        return \in_array($this->getStatus(), [MessageStatusEnum::STATUS_KULDENDO, MessageStatusEnum::STATUS_FOLYAMATBAN], true);
+        return in_array($this->getStatus(), [MessageStatusEnum::STATUS_KULDENDO, MessageStatusEnum::STATUS_FOLYAMATBAN], true);
     }
 
     public function isBeingSent(): bool
     {
-        return \in_array($this->getStatus(), [MessageStatusEnum::STATUS_ELKULDVE, MessageStatusEnum::STATUS_FOLYAMATBAN], true);
+        return in_array($this->getStatus(), [MessageStatusEnum::STATUS_ELKULDVE, MessageStatusEnum::STATUS_FOLYAMATBAN], true);
     }
 
     public function isPrepared(): bool
@@ -306,9 +311,9 @@ class Message implements TranslatableInterface
         }
 
         return [
-                'type' => 'later',
-                'time' => $this->sendAt,
-            ];
+            'type' => 'later',
+            'time' => $this->sendAt,
+        ];
     }
 
     public function setSendTime(?array $data): self

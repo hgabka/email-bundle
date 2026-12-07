@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Repository;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\EmailCampaign;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
@@ -23,7 +24,7 @@ class EmailQueueRepository extends EntityRepository
             ->andWhere('c.id IS NULL OR c.isActive = 1')
             ->andWhere('q.sendAt IS NULL OR q.sendAt <= :now')
             ->orderBy('q.createdAt', 'DESC')
-            ->setParameter('now', new \DateTimeImmutable())
+            ->setParameter('now', new DateTimeImmutable())
             ->setParameter('status', $status)
         ;
 
@@ -57,7 +58,7 @@ class EmailQueueRepository extends EntityRepository
     /**
      * @return mixed
      */
-    public function getQueues(EmailCampaign $campaign = null)
+    public function getQueues(?EmailCampaign $campaign = null)
     {
         $qb = $this
             ->createQueryBuilder('q')
