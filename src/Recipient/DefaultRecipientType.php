@@ -14,7 +14,7 @@ abstract class DefaultRecipientType extends AbstractRecipientType
         return 'hg_email.recipient_type.default.name';
     }
 
-    public function getTitle()
+    public function getTitle(): string
     {
         return $this->translator->trans('hg_email.recipient_type.default.title', ['%count%' => $this->getRecipientCount()]);
     }

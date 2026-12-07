@@ -29,7 +29,7 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         return 'hg_email.recipient_type.general.name';
     }
 
-    public function getTitle()
+    public function getTitle(): string
     {
         return $this->translator->trans('hg_email.recipient_type.general.title', ['%recipient%' => $this->getRecipientDisplay($this->getRecipient())]);
     }
