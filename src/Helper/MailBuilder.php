@@ -210,7 +210,7 @@ class MailBuilder
      *
      * @return Address
      */
-    public function translateEmailAddress(array $address): Address
+    public function translateEmailAddress($address): Address
     {
         return $this->recipientManager->translateEmailAddress($address);
     }
