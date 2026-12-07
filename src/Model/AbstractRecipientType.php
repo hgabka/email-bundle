@@ -131,9 +131,9 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
     /**
      * @param array $staticParams
      *
-     * @return AbstractEmailTemplateRecipientType
+     * @return static
      */
-    public function setStaticParams($staticParams): AbstractEmailTemplateRecipientType
+    public function setStaticParams($staticParams): static
     {
         $this->staticParams = $staticParams;
         $this->recipients = null;
