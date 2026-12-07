@@ -197,3 +197,9 @@ A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ez�
 - a `createdAt`/`updatedAt` mezők a `hgabka/utils-bundle` `TimestampableEntity` trait-jéből jönnek (minden entitásnál).
 
 A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
+
+## 8.3.0: visszatérési típusok (a recipient-típus hierarchiában is)
+
+- A korábban típus nélküli metódusok kb. fele natív visszatérési típust kapott (178 → 85 típus nélküli), köztük a `RecipientTypeInterface`, a `MessageRecipientTypeInterface`, az `AbstractRecipientType`, az `AbstractMessageRecipientType` és a bundle saját recipient-típusai (`GeneralRecipientType`, `DefaultRecipientType`, `SubscribersMessageRecipientType`). **Aki saját recipient-típust ír (az interfészeket implementálja vagy az absztrakt osztályokat örökli), annak a felülírt metódusoknak is kompatibilis visszatérési típust kell adnia:** `getName(): string`, `getTitle(): string`, `isPublic(): bool`, `addFormFields(): void`, `getParams(): ?array`, `getParamDefaults(): array`, `getStaticParams(): array`, `getStaticParam(): mixed`, `setStaticParams(): static`, `setParams(): void`, `setManager(): void`, `setPriority(): void`, `getPriority(): ?int`, `getRecipients(): array`, `getRecipientCount(): int`, `getFormTemplate(): ?string`, `computeRecipients(): array|string` (az absztrakt `computeRecipients()`), `getMessageVariables(): array`, `getVariableValues(): array`, `alterHtmlBody(): string`; `MessageVarInterface::setPriority(): static`. A hgabka projektekben (portfolio, bap-sf8, autowallis-sf8, tranzit-sf8) ezek a felülírások már típusosak voltak, tehát nem kellett módosítani őket.
+- `AbstractRecipientType::addFormFields()` már nem ad vissza értéket (korábban `return $formBuilder;`, amit senki sem használt).
+- A típusok a docblockokból és a kódból jönnek, de csak ahol a PHPStan (9-es szint, Doctrine-bővítménnyel), a bundle tesztjei és az öt projekt tesztjei nem találtak ellentmondást.
