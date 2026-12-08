@@ -16,15 +16,15 @@ use Hgabka\EmailBundle\Event\MailBuilderEvents;
 use Hgabka\EmailBundle\Event\MailRecipientEvent;
 use Hgabka\EmailBundle\Event\MailSenderEvent;
 use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
+use Hgabka\EmailBundle\Model\MessageRecipientTypeInterface;
 use Hgabka\EmailBundle\Model\MessageVarInterface;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
-use http\Exception\InvalidArgumentException;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -61,7 +61,7 @@ class MailBuilder
         $this->pendingMessageVars = $messageVars;
     }
 
-    public function addMessageVar(MessageVarInterface $messageVar, $priority = null): void
+    public function addMessageVar(MessageVarInterface $messageVar, ?int $priority = null): void
     {
         $this->loadMessageVars();
         $alias = $messageVar::class;
@@ -146,7 +146,7 @@ class MailBuilder
         if ($class instanceof EmailTemplateTypeInterface) {
             $templateType = $class;
         } elseif (!$templateType = $this->templateTypeManager->getTemplateType($class)) {
-            throw new \InvalidArgumentException('Invalid template type: ' . $class);
+            throw new InvalidArgumentException('Invalid template type: ' . $class);
         }
 
         $template = $this->templateTypeManager->getTemplateEntity($templateType);
@@ -159,7 +159,7 @@ class MailBuilder
         } else {
             if (!$templateType->isSenderEditable()) {
                 if (empty($templateType->getDefaultFromEmail())) {
-                    throw new \InvalidArgumentException('The template type ' . $templateType::class . ' has no sender set. Provide sender for the email or return a default email in the getDefaultFromName method of the type.');
+                    throw new InvalidArgumentException('The template type ' . $templateType::class . ' has no sender set. Provide sender for the email or return a default email in the getDefaultFromName method of the type.');
                 }
 
                 $paramFrom = empty($templateType->getDefaultFromName())
@@ -216,7 +216,7 @@ class MailBuilder
             }
             $params = $this->paramSubstituter->normalizeParams($params);
             $paramTo = $paramToRow['to'];
-            ['name' => $name, 'email' => $email] = $this->addDefaultParams($paramFrom, $paramTo, $params);
+            $this->addDefaultParams($paramFrom, $paramTo, $params);
 
             $subject = $this->paramSubstituter->substituteParams($template->translate($locale)->getSubject(), $params, true);
 
@@ -355,7 +355,7 @@ class MailBuilder
         return $messages;
     }
 
-    public function layoutsEditable()
+    public function layoutsEditable(): bool
     {
         return $this->config['editable_layouts'];
     }
@@ -365,18 +365,13 @@ class MailBuilder
         return $this->paramSubstituter->embedImages($html, $mail);
     }
 
-    /**
-     * @param null       $locale
-     * @param null|mixed $recType
-     * @param mixed      $to
-     */
-    public function createMessageMail(Message $message, $to, $locale = null, bool $addCcs = true, array $parameters = [], $recType = null, bool $embedImages = true, bool $webversion = false, ?MessageQueue $queue = null): array
+    public function createMessageMail(Message $message, Address|array|string $to, ?string $locale = null, bool $addCcs = true, array $parameters = [], ?MessageRecipientTypeInterface $recType = null, bool $embedImages = true, bool $webversion = false, ?MessageQueue $queue = null): array
     {
         $locale = $this->hgabkaUtils->getCurrentLocale($locale);
         $params = [];
         $paramFrom = $this->getFromFromMessage($message, $locale);
 
-        ['name' => $name, 'email' => $email] = $this->addDefaultParams($paramFrom, $to, $params);
+        $this->addDefaultParams($paramFrom, $to, $params);
 
         /*        $subscriber = $this->getSubscriberRepository()->findOneBy(['email' => $params['email']]);
 
@@ -479,7 +474,7 @@ class MailBuilder
         return ['bodyHtml' => $bodyHtml, 'mail' => $mail];
     }
 
-    public function getMediaContent($media): ?string
+    public function getMediaContent(Media $media): ?string
     {
         return $this->mediaManager->getMediaContent($media);
     }
@@ -509,11 +504,9 @@ class MailBuilder
     }
 
     /**
-     * @param mixed $toData
-     *
      * @return mixed[]
      */
-    public function getMessageVariablesByToData($toData): array
+    public function getMessageVariablesByToData(?array $toData): array
     {
         if (empty($toData)) {
             return [];
@@ -547,23 +540,22 @@ class MailBuilder
         ];
     }
 
-    public function isMessageCcEditable()
+    public function isMessageCcEditable(): bool
     {
         return $this->config['message_with_cc'] ?? false;
     }
 
-    public function isMessageBccEditable()
+    public function isMessageBccEditable(): bool
     {
         return $this->config['message_with_bcc'] ?? false;
     }
 
-    public function getFromFromMessage(Message $message, $locale = null): Address
+    public function getFromFromMessage(Message $message, ?string $locale = null): Address
     {
-        $default = $this->getDefaultFrom();
         $defaultName = $this->getDefaultFromName();
         $defaultEmail = $this->getDefaultFromEmail();
-        $name = ($message ? $message->getFromName($locale) : null) ?? ($defaultName ?? null);
-        $email = ($message ? $message->getFromEmail($locale) : null) ?? $defaultEmail;
+        $name = $message->getFromName($locale) ?? $defaultName;
+        $email = $message->getFromEmail($locale) ?? $defaultEmail;
 
         return empty($name) ? new Address($email) : new Address($email, $name);
     }
@@ -573,7 +565,7 @@ class MailBuilder
         return $this->translator->trans($code, [], 'messages', $this->hgabkaUtils->getDefaultLocale());
     }
 
-    public function getTemplatetypeEntity($typeOrClass)
+    public function getTemplatetypeEntity(EmailTemplateTypeInterface|string $typeOrClass): ?EmailTemplate
     {
         if (is_string($typeOrClass)) {
             $type = $this->templateTypeManager->getTemplateType($typeOrClass);
@@ -582,7 +574,7 @@ class MailBuilder
         }
 
         if (!$type instanceof EmailTemplateTypeInterface) {
-            throw new InvalidArgumentException('Invalid template type: ' . $typeOrClass);
+            throw new InvalidArgumentException('Invalid template type: ' . get_debug_type($typeOrClass));
         }
 
         return $this->templateTypeManager->getTemplateEntity($type);
@@ -593,7 +585,7 @@ class MailBuilder
         $this->mailHelper->addHeadersFromArray($message, $headers);
     }
 
-    protected function addCcToMail(Email $mail, $paramCc, string $type): void
+    protected function addCcToMail(Email $mail, Address|array|string $paramCc, string $type): void
     {
         $method = RecipientManager::RECIPIENT_TYPE_BCC === $type ? 'bcc' : 'cc';
         if (is_string($paramCc)) {
@@ -638,7 +630,7 @@ class MailBuilder
         return empty($name) ? new Address($email) : new Address($email, $name);
     }
 
-    protected function addDefaultParams($paramFrom, $paramTo, array &$params): array
+    protected function addDefaultParams(Address|array|string $paramFrom, Address|array|string $paramTo, array &$params): void
     {
         $to = $this->translateEmailAddress($paramTo);
         $from = $this->translateEmailAddress($paramFrom);
@@ -660,11 +652,6 @@ class MailBuilder
         ) as $fromToParamKey => $fromToParamValue) {
             $params[$fromToParamKey] = $fromToParamValue;
         }
-
-        return [
-            'name' => (string) $to->getName(),
-            'email' => $to->getAddress(),
-        ];
     }
 
     protected function getSubscriberRepository(): ?ObjectRepository

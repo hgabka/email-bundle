@@ -91,7 +91,7 @@ class TemplateTypeManager
         return $type ? $type->getTitle() : '';
     }
 
-    public function getTemplateEntity(EmailTemplateTypeInterface $templateType)
+    public function getTemplateEntity(EmailTemplateTypeInterface $templateType): ?EmailTemplate
     {
         if (empty($templateType->getEntity())) {
             $template = $this->doctrine->getRepository(EmailTemplate::class)->findOneBy(['type' => $templateType::class]);
