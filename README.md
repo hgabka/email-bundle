@@ -225,3 +225,10 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 - Minden literális értékű osztálykonstans natív típust kapott (`public const string X = ...`, PHP 8.3+).
 - További visszatérési, paraméter- és property-típusok (PHPStan-nal levezetve, a docblockokból és az alapértékekből).
 - BC: ha egy osztály felülír egy típusos konstanst, a típusnak egyeznie vagy szűkebbnek kell lennie; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.8.
+
+## 8.8.0: további típusok, hibajavítások
+
+- `MailboxReader`: az `imap_*` szignatúrák szerinti típusok; üres találatnál nem `null`-t ad vissza (`: array`), a kapcsolatot a tárolás előtt ellenőrzi.
+- **A `bounce_checking.account.*` beállítások (host, port, user, pass, type) mostantól ténylegesen eljutnak a `MailboxReader`-hez** (az extension eddig az `account` szint nélkül olvasta őket, így a pattogás-ellenőrzés sosem kapott adatot).
+- `RecipientManager`, `SubscriptionManager`: típusok; ismeretlen címzett-típusnál nem `clone null`, hanem kivétel; `sendTemplateMail()` a sorba állításnál az üzenetek számát adja (`int|false`); `webversionAction()` érvénytelen levélnél 404-et ad.
+- BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
