@@ -90,9 +90,6 @@ class ParamSubstituter
 
     /**
      *  Beágyazza a képeket és az src-t a cid-re cseréli.
-     *
-     * @param mixed $html
-     * @param mixed $email
      */
     public function embedImages($html, $email): string|array|null
     {
@@ -127,7 +124,7 @@ class ParamSubstituter
         return $html;
     }
 
-    public function prepareHtml($mail, $html, $params, bool $normalized = false, bool $embedImages = true)
+    public function prepareHtml($mail, $html, $params, bool $normalized = false, bool $embedImages = true): array|string|null
     {
         $html = $this->substituteParams($html, $params, $normalized);
         if ($embedImages) {

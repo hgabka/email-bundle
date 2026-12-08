@@ -4,11 +4,11 @@ namespace Hgabka\EmailBundle\Enum;
 
 abstract class QueueStatusEnum
 {
-    public const STATUS_INIT = 'init';
-    public const STATUS_ELKULDVE = 'elkuldve';
-    public const STATUS_HIBA = 'hiba';
-    public const STATUS_SIKERTELEN = 'sikertelen';
-    public const STATUS_VISSZAPATTANT = 'visszapattant';
+    public const string STATUS_INIT = 'init';
+    public const string STATUS_ELKULDVE = 'elkuldve';
+    public const string STATUS_HIBA = 'hiba';
+    public const string STATUS_SIKERTELEN = 'sikertelen';
+    public const string STATUS_VISSZAPATTANT = 'visszapattant';
 
     /** @var array user friendly named type */
     protected static array $statusName = [

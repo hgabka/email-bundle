@@ -199,7 +199,7 @@ class MailboxReader
         return $res;
     }
 
-    public function parseBouncingHeaders($message)
+    public function parseBouncingHeaders($message): bool|array
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -218,7 +218,7 @@ class MailboxReader
         return $this->parseHeaders($body);
     }
 
-    public function getBouncingBody($message)
+    public function getBouncingBody($message): string|bool|null
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -238,7 +238,7 @@ class MailboxReader
         return $origBody;
     }
 
-    public function getBouncingTo($message)
+    public function getBouncingTo($message): bool|string|array
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -247,7 +247,7 @@ class MailboxReader
         return $this->getMessageTo($this->getBody($message));
     }
 
-    public function getBouncingFrom($message)
+    public function getBouncingFrom($message): bool|string|array
     {
         if (!$this->isBouncing($message)) {
             return false;

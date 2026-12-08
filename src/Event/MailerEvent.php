@@ -7,9 +7,9 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class MailerEvent extends Event
 {
-    public const EVENT_SEND_CALLED = 'email.log.mail_send_called';
-    public const EVENT_MAIL_SENT = 'email.log.mail_sent';
-    public const EVENT_ADD_HEADERS = 'email.add_headers';
+    public const string EVENT_SEND_CALLED = 'email.log.mail_send_called';
+    public const string EVENT_MAIL_SENT = 'email.log.mail_sent';
+    public const string EVENT_ADD_HEADERS = 'email.add_headers';
 
     private ?Email $message = null;
 
@@ -57,8 +57,6 @@ class MailerEvent extends Event
     }
 
     /**
-     * @param mixed $returnValue
-     *
      * @return MailerEvent
      */
     public function setReturnValue($returnValue): static

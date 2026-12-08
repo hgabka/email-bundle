@@ -17,7 +17,7 @@ use function in_array;
 
 class EmailVoter extends Voter
 {
-    public const EDIT = 'edit';
+    public const string EDIT = 'edit';
 
     protected ?string $editorRole = null;
 

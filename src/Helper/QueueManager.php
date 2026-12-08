@@ -397,7 +397,7 @@ class QueueManager
         return $message;
     }
 
-    public function getLastError()
+    public function getLastError(): ?string
     {
         return $this->lastError;
     }

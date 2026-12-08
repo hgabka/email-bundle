@@ -22,9 +22,9 @@ use function is_string;
 
 class RecipientManager
 {
-    public const RECIPIENT_TYPE_TO = 'to';
-    public const RECIPIENT_TYPE_CC = 'cc';
-    public const RECIPIENT_TYPE_BCC = 'bcc';
+    public const string RECIPIENT_TYPE_TO = 'to';
+    public const string RECIPIENT_TYPE_CC = 'cc';
+    public const string RECIPIENT_TYPE_BCC = 'bcc';
 
     /** @var array|EmailTemplateRecipientTypeInterface[] */
     protected array $templateRecipientTypes = [];
@@ -40,8 +40,6 @@ class RecipientManager
 
     /**
      * RecipientManager constructor.
-     *
-     * @param mixed $excludedRecipientClasses
      */
     public function __construct(
         protected Registry $doctrine,
@@ -93,7 +91,6 @@ class RecipientManager
 
     /**
      * @param null|mixed $label
-     * @param mixed      $name
      */
     public function createTemplateRecipientTypeFormBuilder($name, string $type, bool $removable = true, $label = null): ?FormBuilderInterface
     {
@@ -277,10 +274,6 @@ class RecipientManager
     }
 
     /**
-     * @param mixed $sendParams
-     * @param mixed $locale
-     * @param mixed $defaultTo
-     *
      * @return null|array|bool|mixed
      */
     public function getTemplateParamTos($sendParams, EmailTemplate $template, $locale, $defaultTo)
@@ -327,9 +320,6 @@ class RecipientManager
     }
 
     /**
-     * @param mixed $toData
-     * @param mixed $locale
-     *
      * @return null|array|bool|mixed
      */
     public function getToArray($toData, $locale)
@@ -396,10 +386,6 @@ class RecipientManager
     }
 
     /**
-     * @param mixed $toData
-     * @param mixed $locale
-     * @param mixed $defaultTo
-     *
      * @return null|array|bool|mixed
      */
     protected function getTosByData($toData, $locale, $defaultTo)

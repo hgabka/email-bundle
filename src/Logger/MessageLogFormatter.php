@@ -6,5 +6,5 @@ use Monolog\Formatter\LineFormatter;
 
 class MessageLogFormatter extends LineFormatter
 {
-    public const SIMPLE_FORMAT = "[%datetime%] %message%\n";
+    public const string SIMPLE_FORMAT = "[%datetime%] %message%\n";
 }

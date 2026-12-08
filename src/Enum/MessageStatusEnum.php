@@ -4,10 +4,10 @@ namespace Hgabka\EmailBundle\Enum;
 
 abstract class MessageStatusEnum
 {
-    public const STATUS_INIT = 'init';
-    public const STATUS_KULDENDO = 'kuldendo';
-    public const STATUS_FOLYAMATBAN = 'folyamatban';
-    public const STATUS_ELKULDVE = 'elkuldve';
+    public const string STATUS_INIT = 'init';
+    public const string STATUS_KULDENDO = 'kuldendo';
+    public const string STATUS_FOLYAMATBAN = 'folyamatban';
+    public const string STATUS_ELKULDVE = 'elkuldve';
 
     /** @var array user friendly named type */
     protected static array $statusName = [

@@ -98,8 +98,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return mixed[]
      */
     public function getDefinedListRecipients($lists): array
@@ -162,8 +160,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
     public function getRecipientsForMessage($message): array
@@ -194,8 +190,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
     public function getListsForMessage($message): array
@@ -413,8 +407,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return int[]|string[]
      */
     public function getDefinedRecipientLists($lists): array
@@ -485,7 +477,7 @@ class MessageSender
      *
      * @return bool|mixed
      */
-    public function enqueueTemplateMessage(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null, $sendAt = null, bool $campaign = false)
+    public function enqueueTemplateMessage(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null, $sendAt = null, bool $campaign = false): bool|array
     {
         $messages = $this->mailBuilder->createTemplateMessage($class, $params, $sendParams, $locale, false);
 

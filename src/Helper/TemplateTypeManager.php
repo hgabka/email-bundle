@@ -57,11 +57,9 @@ class TemplateTypeManager
     }
 
     /**
-     * @param mixed $onlyPublic
-     *
      * @return array|EmailTemplateTypeInterface[]
      */
-    public function getTemplateTypes($onlyPublic = false)
+    public function getTemplateTypes($onlyPublic = false): array
     {
         $this->load();
 
