@@ -365,7 +365,7 @@ class MailBuilder
         return $this->config['editable_layouts'];
     }
 
-    public function embedImages($html, $mail): string|array|null
+    public function embedImages(string $html, Email $mail): string|array|null
     {
         return $this->paramSubstituter->embedImages($html, $mail);
     }
