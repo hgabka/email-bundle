@@ -16,17 +16,14 @@ use const PHP_URL_PATH;
 
 class ParamSubstituter
 {
-    protected $varChars;
-
     public function __construct(
         protected RequestStack $requestStack,
         protected RouterInterface $router,
         protected MailHelper $mailHelper,
         protected string $cacheDir,
         protected string $projectDir,
-        $varChars,
+        protected array|string|null $varChars,
     ) {
-        $this->varChars = $varChars;
     }
 
     /**
@@ -88,11 +85,8 @@ class ParamSubstituter
 
     /**
      *  Beágyazza a képeket és az src-t a cid-re cseréli.
-     *
-     * @param mixed $html
-     * @param mixed $email
      */
-    public function embedImages($html, $email): string|array|null
+    public function embedImages(?string $html, Email $email): ?string
     {
         $pattern = '/(<img[^>]+src=["\'])([^"\']+)/i';
 
@@ -115,17 +109,16 @@ class ParamSubstituter
         }, $html);
     }
 
-    public function transferRelativeLinks($html): array|string|null
+    public function transferRelativeLinks(?string $html): ?string
     {
         $pattern = '/(<a[^>]+href=["\'])([^"\']+)(["\'])(.*)/i';
-        $html = preg_replace_callback($pattern, function (array $matches) {
+
+        return preg_replace_callback($pattern, function (array $matches) {
             return $matches[1] . $this->addHostToUrl(trim($matches[2], " '\"")) . $matches[3] . $matches[4];
         }, $html);
-
-        return $html;
     }
 
-    public function prepareHtml(Email $mail, $html, array $params, bool $normalized = false, bool $embedImages = true): array|string|null
+    public function prepareHtml(Email $mail, ?string $html, array $params, bool $normalized = false, bool $embedImages = true): ?string
     {
         $html = $this->substituteParams($html, $params, $normalized);
         if ($embedImages) {
@@ -171,7 +164,7 @@ class ParamSubstituter
         return $normalized;
     }
 
-    public function removeVarChars($data)
+    public function removeVarChars(mixed $data): mixed
     {
         if (!is_array($data)) {
             return $this->removeVarCharsFromString($data);
@@ -188,7 +181,7 @@ class ParamSubstituter
         return $res;
     }
 
-    public function addVarChars($data)
+    public function addVarChars(mixed $data): mixed
     {
         if (!is_array($data)) {
             return $this->addVarCharsToString($data);
@@ -231,13 +224,11 @@ class ParamSubstituter
 
         $contentId = md5_file($file) . '@hg_email';
 
-        foreach ($email->getAttachments() as $part) {
-            if ($part->hasContentId() && $part->getContentId() === $contentId) {
-                return 'cid:' . $contentId;
-            }
+        if (array_any($email->getAttachments(), static fn (DataPart $part): bool => $part->hasContentId() && $part->getContentId() === $contentId)) {
+            return 'cid:' . $contentId;
         }
 
-        $part = (new DataPart(new File($file), basename($file)))->asInline();
+        $part = new DataPart(new File($file), basename($file))->asInline();
         $part->setContentId($contentId);
         $email->addPart($part);
 
@@ -316,7 +307,7 @@ class ParamSubstituter
         return $this->getSchemeAndHttpHost() . $url;
     }
 
-    protected function removeVarCharsFromString($string)
+    protected function removeVarCharsFromString(mixed $string): mixed
     {
         if (!is_string($string)) {
             return $string;
@@ -340,7 +331,7 @@ class ParamSubstituter
         return $string;
     }
 
-    protected function addVarCharsToString($string)
+    protected function addVarCharsToString(mixed $string): mixed
     {
         if (!is_string($string)) {
             return $string;
