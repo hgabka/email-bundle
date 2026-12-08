@@ -55,11 +55,11 @@ class HgabkaEmailExtension extends Extension implements PrependExtensionInterfac
 
         $mailReaderDefinition = $container->getDefinition('hg_email.mailbox_reader');
         $bcConfig = $config['bounce_checking'];
-        $mailReaderDefinition->replaceArgument(1, $bcConfig['host'] ?? null);
-        $mailReaderDefinition->replaceArgument(2, $bcConfig['port'] ?? null);
-        $mailReaderDefinition->replaceArgument(3, $bcConfig['user'] ?? null);
-        $mailReaderDefinition->replaceArgument(4, $bcConfig['pass'] ?? null);
-        $mailReaderDefinition->replaceArgument(6, $bcConfig['type'] ?? null);
+        $mailReaderDefinition->replaceArgument(1, $bcConfig['host'] ?? '');
+        $mailReaderDefinition->replaceArgument(2, $bcConfig['port'] ?? '');
+        $mailReaderDefinition->replaceArgument(3, $bcConfig['user'] ?? '');
+        $mailReaderDefinition->replaceArgument(4, $bcConfig['pass'] ?? '');
+        $mailReaderDefinition->replaceArgument(6, $bcConfig['type'] ?? 'imap');
 
         $bounceCheckerDefinition = $container->getDefinition('hg_email.bounce_checker');
         $bounceCheckerDefinition->addMethodCall('setConfig', [$bcConfig]);

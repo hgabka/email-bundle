@@ -13,14 +13,14 @@ use const PATHINFO_BASENAME;
 
 class MailboxReader
 {
-    protected Connection|bool|null $handle = null;
+    protected Connection $handle;
 
     public function __construct(
         protected EmailParser $parser,
-        $host,
-        $port,
-        $user,
-        $pass,
+        string $host,
+        int|string $port,
+        string $user,
+        string $pass,
         string $folder = 'INBOX',
         string $type = 'imap',
         bool $ssl = false,
@@ -28,11 +28,13 @@ class MailboxReader
         $ssl = false === $ssl ? '/novalidate-cert' : '/ssl';
 
         $connStr = '{' . "$host:$port/$type$ssl" . "}$folder";
-        $this->handle = @imap_open($connStr, $user, $pass);
+        $handle = @imap_open($connStr, $user, $pass);
 
-        if (false === $this->handle) {
+        if (false === $handle) {
             throw new RuntimeException('Failed to connect ' . $type . ' server at ' . $connStr);
         }
+
+        $this->handle = $handle;
     }
 
     public function getStats(): array
@@ -40,17 +42,17 @@ class MailboxReader
         return (array) imap_mailboxmsginfo($this->handle);
     }
 
-    public function getBody($message): string|false
+    public function getBody(int $message): string|false
     {
         return imap_body($this->handle, $message);
     }
 
-    public function getPart($message, $part): string|false
+    public function getPart(int $message, string $part): string|false
     {
         return imap_fetchbody($this->handle, $message, $part);
     }
 
-    public function getStructure($message): stdClass|false
+    public function getStructure(int $message): stdClass|false
     {
         return imap_fetchstructure($this->handle, $message);
     }
@@ -65,6 +67,7 @@ class MailboxReader
         }
         $response = imap_fetch_overview($this->handle, $range);
 
+        $result = [];
         foreach ($response as $msg) {
             $result[$msg->msgno] = (array) $msg;
         }
@@ -72,12 +75,12 @@ class MailboxReader
         return $result;
     }
 
-    public function fetchHeader($message): string|false
+    public function fetchHeader(int $message): string|false
     {
         return imap_fetchheader($this->handle, $message, FT_PREFETCHTEXT);
     }
 
-    public function deleteMessage($message): bool
+    public function deleteMessage(int|string $message): bool
     {
         return imap_delete($this->handle, $message);
     }
@@ -87,12 +90,12 @@ class MailboxReader
         return imap_search($this->handle, $criteria);
     }
 
-    public function setFlags($message, $flags): void
+    public function setFlags(int|string $message, string $flags): void
     {
         imap_setflag_full($this->handle, $message, $flags);
     }
 
-    public function markMessageAsRead($message): void
+    public function markMessageAsRead(int|string $message): void
     {
         $this->setFlags($message, '\\Seen \\Flagged');
     }
@@ -102,14 +105,14 @@ class MailboxReader
         imap_expunge($this->handle);
     }
 
-    public function getHeaderInfo($message): stdClass
+    public function getHeaderInfo(int|string|false $message): stdClass
     {
         $header = is_string($message) || !is_numeric($message) ? $message : imap_fetchheader($this->handle, $message);
 
         return imap_rfc822_parse_headers($header);
     }
 
-    public function getMessageFrom($message): string|array
+    public function getMessageFrom(int|string|false $message): string|array
     {
         $headerInfo = $this->getHeaderInfo($message);
 
@@ -132,7 +135,7 @@ class MailboxReader
         return $res;
     }
 
-    public function getMessageTo($message): string|array
+    public function getMessageTo(int|string|false $message): string|array
     {
         $headerInfo = $this->getHeaderInfo($message);
 
@@ -160,14 +163,14 @@ class MailboxReader
         return $this->getMessages('UNSEEN');
     }
 
-    public function isBouncing($message): bool
+    public function isBouncing(int $message): bool
     {
         $headers = $this->parseHeaders($this->fetchHeader($message));
 
         return isset($headers['X-Failed-Recipients']) || (isset($headers['Content-Type']) && str_contains($headers['Content-Type'], 'report'));
     }
 
-    public function getBouncingHeaderInfo($message): bool|stdClass
+    public function getBouncingHeaderInfo(int $message): bool|stdClass
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -176,7 +179,7 @@ class MailboxReader
         return $this->getHeaderInfo($this->getBody($message));
     }
 
-    public function getBouncingFailedTo($message): bool|array
+    public function getBouncingFailedTo(int $message): bool|array
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -200,7 +203,7 @@ class MailboxReader
         return $res;
     }
 
-    public function parseBouncingHeaders($message): bool|array
+    public function parseBouncingHeaders(int $message): bool|array
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -219,7 +222,7 @@ class MailboxReader
         return $this->parseHeaders($body);
     }
 
-    public function getBouncingBody($message): string|bool|null
+    public function getBouncingBody(int $message): string|bool|null
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -239,7 +242,7 @@ class MailboxReader
         return $origBody;
     }
 
-    public function getBouncingTo($message): bool|string|array
+    public function getBouncingTo(int $message): bool|string|array
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -248,7 +251,7 @@ class MailboxReader
         return $this->getMessageTo($this->getBody($message));
     }
 
-    public function getBouncingFrom($message): bool|string|array
+    public function getBouncingFrom(int $message): bool|string|array
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -257,7 +260,7 @@ class MailboxReader
         return $this->getMessageFrom($this->getBody($message));
     }
 
-    public function getBouncingSubject($message): bool|string
+    public function getBouncingSubject(int $message): bool|string
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -268,7 +271,7 @@ class MailboxReader
         return isset($headers->Subject) ? imap_utf8($headers->Subject) : '';
     }
 
-    public function getAttachmentsData($message): array
+    public function getAttachmentsData(int $message): array
     {
         $structure = imap_fetchstructure($this->handle, $message);
 
@@ -317,7 +320,7 @@ class MailboxReader
         return $attachments;
     }
 
-    public function saveAttachments($message, $dir, int $chmod = 0o664): void
+    public function saveAttachments(int $message, string $dir, int $chmod = 0o664): void
     {
         if (!is_dir($dir) || !is_writable($dir)) {
             return;
@@ -343,17 +346,18 @@ class MailboxReader
         }
     }
 
-    public function parsePart($message, $part): stdClass|false
+    public function parsePart(int $message, string $part): stdClass|false
     {
         return imap_bodystruct($this->handle, $message, $part);
     }
 
-    protected function parseHeaders($headers, bool $deleteWhitespace = true): array
+    protected function parseHeaders(string|false $headers, bool $deleteWhitespace = true): array
     {
         if ($deleteWhitespace) {
             $headers = preg_replace('/\r\n\s+/m', '', $headers);
         }
 
+        $result = [];
         preg_match_all('/([^: ]+): (.+?(?:\r\n\s(?:.+?))*)?\r\n/m', $headers, $matches);
         foreach ($matches[1] as $key => $value) {
             $result[$value] = $matches[2][$key];
