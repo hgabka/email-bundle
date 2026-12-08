@@ -34,7 +34,7 @@ interface RecipientTypeInterface
      *
      * @return mixed
      */
-    public function setStaticParams($staticParams): static;
+    public function setStaticParams(array $staticParams): static;
 
     /**
      * @return mixed
