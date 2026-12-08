@@ -21,13 +21,13 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
 
     protected ?array $staticParams = null;
 
-    protected $recipients;
+    protected string|array|null $recipients = null;
 
     protected ?RecipientManager $manager = null;
 
     protected ?TranslatorInterface $translator = null;
 
-    protected $priority;
+    protected ?int $priority = null;
 
     #[Required]
     public function setTranslator(TranslatorInterface $translator): void
@@ -117,7 +117,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return $this->priority;
     }
 
-    public function setPriority($priority): void
+    public function setPriority(?int $priority): void
     {
         $this->priority = $priority;
     }
@@ -135,9 +135,9 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return $this;
     }
 
-    public function getStaticParam($name): mixed
+    public function getStaticParam(string $name): mixed
     {
-        return $this->getStaticParams[$name] ?? null;
+        return $this->getStaticParams()[$name] ?? null;
     }
 
     public function getParamDefaults(): array
@@ -145,12 +145,12 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return [];
     }
 
-    public function alterHtmlBody($html, $params, $locale): string
+    public function alterHtmlBody(string $html, array $params, ?string $locale): string
     {
         return $html;
     }
 
-    public function getVariableValues($params): array
+    public function getVariableValues(array $params): array
     {
         return [];
     }
@@ -167,7 +167,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
 
     abstract protected function computeRecipients(): array|string;
 
-    protected function getRecipientDisplay($recipient)
+    protected function getRecipientDisplay(mixed $recipient): mixed
     {
         if (!is_array($recipient)) {
             return $recipient;
@@ -183,7 +183,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return current($recipient) . ' (' . key($recipient) . ')';
     }
 
-    protected function getRecipientText($email, $name)
+    protected function getRecipientText(?string $email, ?string $name): string
     {
         if (empty($email)) {
             return '';

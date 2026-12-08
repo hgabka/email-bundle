@@ -106,7 +106,7 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         return $defaults;
     }
 
-    public function alterHtmlBody($html, $params, $locale): string
+    public function alterHtmlBody(string $html, array $params, ?string $locale): string
     {
         $unsub = $this->getParams()['addUnsubscribe'] ?? null;
         if (!$unsub) {

@@ -15,7 +15,7 @@ interface RecipientTypeInterface
 
     public function getStaticParams(): array;
 
-    public function getStaticParam($name): mixed;
+    public function getStaticParam(string $name): mixed;
 
     public function setStaticParams(array $staticParams): static;
 
@@ -37,5 +37,5 @@ interface RecipientTypeInterface
 
     public function getFormTemplate(): ?string;
 
-    public function setPriority($priority): void;
+    public function setPriority(?int $priority): void;
 }

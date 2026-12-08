@@ -14,12 +14,12 @@ abstract class AbstractMessageRecipientType extends AbstractRecipientType implem
         return [];
     }
 
-    public function alterHtmlBody($html, $params, $locale): string
+    public function alterHtmlBody(string $html, array $params, ?string $locale): string
     {
         return $html;
     }
 
-    public function getVariableValues($params): array
+    public function getVariableValues(array $params): array
     {
         if (empty($this->getMessageVariables())) {
             return [];
