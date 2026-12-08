@@ -174,17 +174,12 @@ class EmailQueue extends AbstractQueue
             return $to === $email;
         }
 
-        foreach ($to as $mail => $name) {
-            if (!is_array($name) && $mail === $email) {
-                return true;
-            } elseif (is_array($name)) {
-                if (in_array($email, $name, true) || array_key_exists($email, $name)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return array_any(
+            $to,
+            static fn (mixed $name, int|string $mail): bool => is_array($name)
+                ? in_array($email, $name, true) || array_key_exists($email, $name)
+                : $mail === $email
+        );
     }
 
     public function getEmbeds(): ?array
