@@ -26,7 +26,7 @@ class AttachmentRepository extends EntityRepository
         ;
     }
 
-    public function getByTypeAndId($type, $id, $locale = null)
+    public function getByTypeAndId(string $type, ?int $id, $locale = null)
     {
         return
             $this
@@ -51,7 +51,7 @@ class AttachmentRepository extends EntityRepository
         return $this->getByTypeAndId(EmailTemplate::class, $template->getId(), $locale);
     }
 
-    public function getByMessage(Message $message, $locale = null)
+    public function getByMessage(Message $message, ?string $locale = null)
     {
         return $this->getByTypeAndId(Message::class, $message->getId(), $locale);
     }

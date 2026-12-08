@@ -297,7 +297,7 @@ class RecipientManager
         return $this->getTosByData($toData, $locale, $defaultTo);
     }
 
-    public function composeCc($ccData, $locale, $defaultTo): array
+    public function composeCc($ccData, $locale, array $defaultTo): array
     {
         $paramCc = [];
         if (empty($ccData)) {

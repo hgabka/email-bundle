@@ -146,7 +146,7 @@ class MailBuilder
      *
      * @return array|false
      */
-    public function createTemplateMessage(EmailTemplateTypeInterface|string $class, array $parameters = [], array $sendParams = [], $locale = null, bool $embedImages = true): bool|array
+    public function createTemplateMessage(EmailTemplateTypeInterface|string $class, array $parameters = [], array $sendParams = [], ?string $locale = null, bool $embedImages = true): bool|array
     {
         if ($class instanceof EmailTemplateTypeInterface) {
             $templateType = $class;
@@ -603,7 +603,7 @@ class MailBuilder
         return empty($name) ? new Address($email) : new Address($email, $name);
     }
 
-    public function translateDefaultVariable($code): string
+    public function translateDefaultVariable(string $code): string
     {
         return $this->translator->trans($code, [], 'messages', $this->hgabkaUtils->getDefaultLocale());
     }
@@ -628,7 +628,7 @@ class MailBuilder
         $this->mailHelper->addHeadersFromArray($message, $headers);
     }
 
-    protected function addCcToMail($mail, $paramCc, $type): void
+    protected function addCcToMail(Email $mail, $paramCc, string $type): void
     {
         $method = RecipientManager::RECIPIENT_TYPE_BCC === $type ? 'bcc' : 'cc';
         if (is_string($paramCc)) {
@@ -655,7 +655,7 @@ class MailBuilder
         $mail->{$method}($this->translateEmailAddress($paramCc));
     }
 
-    protected function getFromFromTemplate(?EmailTemplate $template = null, $locale = null): Address
+    protected function getFromFromTemplate(?EmailTemplate $template = null, ?string $locale = null): Address
     {
         $defaultName = $this->getDefaultFromName();
         $defaultEmail = $this->getDefaultFromEmail();

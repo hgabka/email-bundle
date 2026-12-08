@@ -124,7 +124,7 @@ class ParamSubstituter
         return $html;
     }
 
-    public function prepareHtml($mail, $html, $params, bool $normalized = false, bool $embedImages = true): array|string|null
+    public function prepareHtml(Email $mail, $html, array $params, bool $normalized = false, bool $embedImages = true): array|string|null
     {
         $html = $this->substituteParams($html, $params, $normalized);
         if ($embedImages) {
@@ -147,7 +147,7 @@ class ParamSubstituter
         return ['prefix' => $varChars['prefix'] ?? '', 'postfix' => $varChars['postfix'] ?? ''];
     }
 
-    public function normalizeParams($params): array
+    public function normalizeParams(array|string $params): array
     {
         $normalized = [];
 
@@ -187,7 +187,7 @@ class ParamSubstituter
         return $res;
     }
 
-    public function addVarChars($data)
+    public function addVarChars(array|string $data)
     {
         if (!is_array($data)) {
             return $this->addVarCharsToString($data);

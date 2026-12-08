@@ -105,7 +105,7 @@ class EmailParser
      *
      * @param mixed $returnType
      */
-    public function getBody($returnType = self::PLAINTEXT): string|bool|null
+    public function getBody(int $returnType = self::PLAINTEXT): string|bool|null
     {
         $body = '';
         $detectedContentType = false;

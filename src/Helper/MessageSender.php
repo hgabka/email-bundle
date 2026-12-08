@@ -98,8 +98,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return mixed[]
      */
     public function getDefinedListRecipients($lists): array
@@ -162,8 +160,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
     public function getRecipientsForMessage($message): array
@@ -194,8 +190,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
     public function getListsForMessage($message): array
@@ -290,7 +284,7 @@ class MessageSender
         return ['sent' => $sent, 'fail' => $fail, 'total' => $sent + $fail];
     }
 
-    public function log($message): void
+    public function log(string $message): void
     {
         $this->queueManager->log($message, $this->forceLog);
     }
@@ -413,8 +407,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return int[]|string[]
      */
     public function getDefinedRecipientLists($lists): array
