@@ -6,7 +6,6 @@ use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageQueue;
 use Hgabka\EmailBundle\Model\AbstractMessageVar;
 use Symfony\Component\Mime\Address;
-use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class WebversionMessageVar extends AbstractMessageVar

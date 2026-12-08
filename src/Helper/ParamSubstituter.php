@@ -88,6 +88,9 @@ class ParamSubstituter
 
     /**
      *  Beágyazza a képeket és az src-t a cid-re cseréli.
+     *
+     * @param mixed $html
+     * @param mixed $email
      */
     public function embedImages($html, $email): string|array|null
     {
