@@ -57,81 +57,72 @@ class RecipientManager
         $this->excludedRecipientClasses = $excludedRecipientClasses;
     }
 
-    public function addTemplateRecipientType(EmailTemplateRecipientTypeInterface $type, $priority = null): void
+    public function addTemplateRecipientType(EmailTemplateRecipientTypeInterface $type, ?int $priority = null): void
     {
         $this->loadTypes();
         $this->registerType($this->templateRecipientTypes, $type, $priority);
     }
 
-    public function addMessageRecipientType(MessageRecipientTypeInterface $type, $priority = null): void
+    public function addMessageRecipientType(MessageRecipientTypeInterface $type, ?int $priority = null): void
     {
         $this->loadTypes();
         $this->registerType($this->messageRecipientTypes, $type, $priority);
     }
 
-    /**
-     * @return null|EmailTemplateRecipientTypeInterface|mixed
-     */
-    public function getTemplateRecipientType(?string $type = null)
+    public function getTemplateRecipientType(?string $type = null): ?EmailTemplateRecipientTypeInterface
     {
         $this->loadTypes();
 
         return !empty($type) ? ($this->templateRecipientTypes[$type] ?? null) : null;
     }
 
-    /**
-     * @return null|MessageRecipientTypeInterface|mixed
-     */
-    public function getMessageRecipientType(?string $type = null)
+    public function getMessageRecipientType(?string $type = null): ?MessageRecipientTypeInterface
     {
         $this->loadTypes();
 
         return !empty($type) ? ($this->messageRecipientTypes[$type] ?? null) : null;
     }
 
-    /**
-     * @param null|mixed $label
-     */
-    public function createTemplateRecipientTypeFormBuilder($name, string $type, bool $removable = true, $label = null): ?FormBuilderInterface
+    public function createTemplateRecipientTypeFormBuilder(string $name, string $type, bool $removable = true, ?string $label = null): ?FormBuilderInterface
     {
-        $type = clone $this->getTemplateRecipientType($type);
+        $recipientType = $this->getTemplateRecipientType($type);
+        if (null === $recipientType) {
+            return null;
+        }
+        $type = clone $recipientType;
 
         $params = array_merge($type->getParamDefaults(), (array) $type->getParams());
         $params['type'] = $type::class;
 
-        if ($type) {
-            $builder = $this->formFactory->createNamedBuilder($name, TemplateRecipientFormType::class, $params, [
-                'block_title' => $label,
-                'removable' => $removable,
-                'recipient_type' => $type,
-                'data_class' => null,
-            ]);
-            $type->addFormFields($builder);
+        $builder = $this->formFactory->createNamedBuilder($name, TemplateRecipientFormType::class, $params, [
+            'block_title' => $label,
+            'removable' => $removable,
+            'recipient_type' => $type,
+            'data_class' => null,
+        ]);
+        $type->addFormFields($builder);
 
-            return $builder;
-        }
-
-        return null;
+        return $builder;
     }
 
-    public function createMessageRecipientTypeFormBuilder($name, string $type): FormBuilderInterface
+    public function createMessageRecipientTypeFormBuilder(string $name, string $type): FormBuilderInterface
     {
-        $type = clone $this->getMessageRecipientType($type);
+        $recipientType = $this->getMessageRecipientType($type);
+        if (null === $recipientType) {
+            throw new InvalidArgumentException(sprintf('Unknown message recipient type "%s"', $type));
+        }
+        $type = clone $recipientType;
 
         $params = array_merge($type->getParamDefaults(), (array) $type->getParams());
         $params['type'] = $type::class;
 
-        if ($type) {
-            $builder = $this->formFactory->createNamedBuilder($name, MessageRecipientFormType::class, $params, [
-                'recipient_type' => $type,
-                'data_class' => null,
-            ]);
-            $type->addFormFields($builder);
+        $builder = $this->formFactory->createNamedBuilder($name, MessageRecipientFormType::class, $params, [
+            'recipient_type' => $type,
+            'data_class' => null,
+        ]);
+        $type->addFormFields($builder);
 
-            return $builder;
-        }
-
-        return null;
+        return $builder;
     }
 
     public function getTemplateRecipientTypeChoices(): array
@@ -270,10 +261,7 @@ class RecipientManager
         return $toData;
     }
 
-    /**
-     * @return null|array|bool|mixed
-     */
-    public function getTemplateParamTos(array $sendParams, EmailTemplate $template, $locale, $defaultTo)
+    public function getTemplateParamTos(array $sendParams, EmailTemplate $template, ?string $locale, array $defaultTo): array
     {
         $templateType = $this->templateTypeManager->getTemplateType($template->getType());
         $toData = [];
@@ -290,7 +278,7 @@ class RecipientManager
         return $this->getTosByData($toData, $locale, $defaultTo);
     }
 
-    public function composeCc($ccData, $locale, array $defaultTo): array
+    public function composeCc(array|string|RecipientTypeInterface|null $ccData, ?string $locale, array $defaultTo): array
     {
         $paramCc = [];
         if (empty($ccData)) {
@@ -316,10 +304,7 @@ class RecipientManager
         return $this->mailHelper->translateEmailAddress($address);
     }
 
-    /**
-     * @return null|array|bool|mixed
-     */
-    public function getToArray($toData, $locale)
+    public function getToArray(array|string|RecipientTypeInterface|null $toData, ?string $locale): array|false|null
     {
         if (empty($toData)) {
             return false;
@@ -368,24 +353,21 @@ class RecipientManager
         return null;
     }
 
-    protected function hasTemplateRecipientType($type): bool
+    protected function hasTemplateRecipientType(string $type): bool
     {
         $this->loadTypes();
 
         return array_key_exists($type, $this->templateRecipientTypes);
     }
 
-    protected function hasMessageRecipientType($type): bool
+    protected function hasMessageRecipientType(string $type): bool
     {
         $this->loadTypes();
 
         return array_key_exists($type, $this->messageRecipientTypes);
     }
 
-    /**
-     * @return null|array|bool|mixed
-     */
-    protected function getTosByData($toData, $locale, $defaultTo)
+    protected function getTosByData(array|string|RecipientTypeInterface|null $toData, ?string $locale, array $defaultTo): array
     {
         $toArray = $this->getToArray($toData, $locale);
 
@@ -430,7 +412,7 @@ class RecipientManager
         }
     }
 
-    private function registerType(array &$types, $type, $priority = null): void
+    private function registerType(array &$types, EmailTemplateRecipientTypeInterface|MessageRecipientTypeInterface $type, ?int $priority = null): void
     {
         if (null === $type->getPriority() && null !== $priority) {
             $type->setPriority($priority);
