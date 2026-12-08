@@ -299,7 +299,7 @@ class RecipientManager
     /**
      * email cím formázás.
      */
-    public function translateEmailAddress(array $address): Address
+    public function translateEmailAddress(Address|array|string $address): Address
     {
         return $this->mailHelper->translateEmailAddress($address);
     }
