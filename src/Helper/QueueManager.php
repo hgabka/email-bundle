@@ -78,7 +78,7 @@ class QueueManager
         return $this->forceLog;
     }
 
-    public function setForceLog(?bool $forceLog): MailBuilder
+    public function setForceLog(?bool $forceLog): static
     {
         $this->forceLog = $forceLog;
 

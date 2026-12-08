@@ -26,6 +26,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function call_user_func;
+use function count;
 use function in_array;
 use function is_array;
 use function is_callable;
@@ -490,7 +491,9 @@ class MessageSender
     public function sendTemplateMail(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null): int|false
     {
         if ($this->config['force_queueing']) {
-            return $this->enqueueTemplateMessage($class, $params, $sendParams, $locale, null);
+            $queued = $this->enqueueTemplateMessage($class, $params, $sendParams, $locale, null);
+
+            return is_array($queued) ? count($queued) : false;
         }
 
         $messages = $this->mailBuilder->createTemplateMessage($class, $params, $sendParams, $locale);

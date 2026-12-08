@@ -36,11 +36,11 @@ class MessageController extends AbstractController
         $params = json_decode($queue->getParameters(), true);
 
         if (!isset($params['type'])) {
-            return false;
+            throw $this->createNotFoundException('Invalid message');
         }
         $recType = $recipientManager->getMessageRecipientType($params['type']);
         if (!$recType) {
-            return false;
+            throw $this->createNotFoundException('Invalid message');
         }
         $recType->setParams($params['typeParams'] ?? []);
         if (!isset($params['vars'])) {
