@@ -472,38 +472,8 @@ class MailBuilder
         }
 
         if ($addCcs) {
-            $cc = $message->getCcData();
-
-            if (!empty($cc)) {
-                foreach ($this->getTos($cc) as $oneCcData) {
-                    if (!isset($oneCcData['to'])) {
-                        continue;
-                    }
-                    $oneCc = $oneCcData['to'];
-
-                    if (\is_array($oneCc)) {
-                        $mail->addCc(new Address(key($oneCc), current($oneCc)));
-                    } else {
-                        $mail->addCc($oneCc);
-                    }
-                }
-            }
-
-            $bcc = $message->getBccData();
-
-            if (!empty($bcc)) {
-                foreach ($this->getTos($bcc) as $oneBccData) {
-                    if (!isset($oneBccData['to'])) {
-                        continue;
-                    }
-                    $oneBcc = $oneBccData['to'];
-                    if (\is_array($oneBcc)) {
-                        $mail->addCc(new Address(key($oneBcc), current($oneBcc)));
-                    } else {
-                        $mail->addCc($oneBcc);
-                    }
-                }
-            }
+            $this->addCcToMail($mail, $this->recipientManager->composeCc($message->getCcData(), $locale, $this->getDefaultTo()), RecipientManager::RECIPIENT_TYPE_CC);
+            $this->addCcToMail($mail, $this->recipientManager->composeCc($message->getBccData(), $locale, $this->getDefaultTo()), RecipientManager::RECIPIENT_TYPE_BCC);
         }
 
         return ['bodyHtml' => $bodyHtml, 'mail' => $mail];

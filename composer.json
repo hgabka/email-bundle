@@ -91,6 +91,9 @@
             "Hgabka\\EmailBundle\\Tests\\": "tests/"
         }
     },
+    "suggest": {
+        "ext-imap": "Required by the bounce checking (MailboxReader); removed from the PHP core in 8.4, available from PECL"
+    },
     "scripts": {
         "test": "phpunit"
     },
