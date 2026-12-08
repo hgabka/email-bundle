@@ -70,8 +70,6 @@ class ParamSubstituter
 
     /**
      * A HTML content-ben lévő relatív image url-ekből abszolútot csinál.
-     *
-     * @return mixed
      */
     public function setAbsoluteImageUrls(?string $html): ?string
     {
@@ -90,9 +88,6 @@ class ParamSubstituter
 
     /**
      *  Beágyazza a képeket és az src-t a cid-re cseréli.
-     *
-     * @param mixed $html
-     * @param mixed $email
      */
     public function embedImages($html, $email): string|array|null
     {

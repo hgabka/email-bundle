@@ -26,9 +26,6 @@ class BuildMessageMailEvent extends Event
         return $this->builder;
     }
 
-    /**
-     * @return BuildMessageMailEvent
-     */
     public function setBuilder(?MailBuilder $builder): static
     {
         $this->builder = $builder;
@@ -41,9 +38,6 @@ class BuildMessageMailEvent extends Event
         return $this->message;
     }
 
-    /**
-     * @return BuildMessageMailEvent
-     */
     public function setMessage(?Message $message): static
     {
         $this->message = $message;
@@ -56,11 +50,6 @@ class BuildMessageMailEvent extends Event
         return $this->body;
     }
 
-    /**
-     * @param mixed $body
-     *
-     * @return BuildMessageMailEvent
-     */
     public function setBody(?string $body): static
     {
         $this->body = $body;
@@ -73,11 +62,6 @@ class BuildMessageMailEvent extends Event
         return $this->params;
     }
 
-    /**
-     * @param mixed $params
-     *
-     * @return BuildMessageMailEvent
-     */
     public function setParams(?array $params): static
     {
         $this->params = $params;
@@ -90,9 +74,6 @@ class BuildMessageMailEvent extends Event
         return $this->recipientType;
     }
 
-    /**
-     * @return BuildMessageMailEvent
-     */
     public function setRecipientType(?MessageRecipientTypeInterface $recipientType): static
     {
         $this->recipientType = $recipientType;
@@ -105,9 +86,6 @@ class BuildMessageMailEvent extends Event
         return $this->locale;
     }
 
-    /**
-     * @return BuildMessageMailEvent
-     */
     public function setLocale(?string $locale): static
     {
         $this->locale = $locale;

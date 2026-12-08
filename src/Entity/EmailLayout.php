@@ -62,9 +62,6 @@ class EmailLayout implements TranslatableInterface
         return $this->id;
     }
 
-    /**
-     * @param mixed $id
-     */
     public function setId(?int $id): self
     {
         $this->id = $id;
@@ -72,17 +69,11 @@ class EmailLayout implements TranslatableInterface
         return $this;
     }
 
-    /**
-     * @param null|mixed $locale
-     */
     public function getName(?string $locale = null): ?string
     {
         return $this->translate($locale)->getName();
     }
 
-    /**
-     * @param null|mixed $locale
-     */
     public function setName(?string $name, ?string $locale = null): self
     {
         $this->translate($locale)->setName($name);

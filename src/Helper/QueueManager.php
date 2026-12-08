@@ -57,9 +57,6 @@ class QueueManager
         $this->emailReturnPath = $emailReturnPath;
     }
 
-    /**
-     * @return QueueManager
-     */
     public function setMailBuilder(MailBuilder $mailBuilder): static
     {
         $this->mailBuilder = $mailBuilder;

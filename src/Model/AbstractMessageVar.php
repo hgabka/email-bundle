@@ -36,17 +36,11 @@ abstract class AbstractMessageVar implements MessageVarInterface
         return $label;
     }
 
-    /**
-     * @return mixed
-     */
     public function getPriority(): ?int
     {
         return $this->priority;
     }
 
-    /**
-     * @param mixed $priority
-     */
     public function setPriority(?int $priority): static
     {
         $this->priority = $priority;

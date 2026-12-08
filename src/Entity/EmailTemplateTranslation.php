@@ -160,9 +160,6 @@ class EmailTemplateTranslation implements TranslationInterface
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
     public function getTranslatable(): ?TranslatableInterface
     {
         return $this->translatable;

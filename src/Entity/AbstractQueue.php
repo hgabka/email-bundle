@@ -26,9 +26,6 @@ class AbstractQueue
         return $this->id;
     }
 
-    /**
-     * @param mixed $id
-     */
     public function setId(?int $id): self
     {
         $this->id = $id;

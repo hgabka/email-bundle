@@ -41,9 +41,6 @@ class MailerEvent extends Event
         return $params[$key] ?? null;
     }
 
-    /**
-     * @return MailerEvent
-     */
     public function setParameters(?array $parameters): static
     {
         $this->parameters = $parameters;
@@ -56,11 +53,6 @@ class MailerEvent extends Event
         return $this->returnValue;
     }
 
-    /**
-     * @param mixed $returnValue
-     *
-     * @return MailerEvent
-     */
     public function setReturnValue($returnValue): static
     {
         $this->returnValue = $returnValue;

@@ -11,8 +11,6 @@ class EmailLogger
 {
     /**
      * EmailLogger constructor.
-     *
-     * @param mixed $useEmailLogging
      */
     public function __construct(
         protected Registry $doctrine,

@@ -23,9 +23,6 @@ class BounceChecker
         return $this->config;
     }
 
-    /**
-     * @return BounceChecker
-     */
     public function setConfig(array $config): static
     {
         $this->config = $config;

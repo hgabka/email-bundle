@@ -21,9 +21,6 @@ class MailRecipientEvent extends Event
         return $this->recipientData;
     }
 
-    /**
-     * @return MailRecipientEvent
-     */
     public function setRecipientData(?array $recipientData): static
     {
         $this->recipientData = $recipientData;

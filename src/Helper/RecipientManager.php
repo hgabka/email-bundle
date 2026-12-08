@@ -40,8 +40,6 @@ class RecipientManager
 
     /**
      * RecipientManager constructor.
-     *
-     * @param mixed $excludedRecipientClasses
      */
     public function __construct(
         protected Registry $doctrine,
@@ -93,7 +91,6 @@ class RecipientManager
 
     /**
      * @param null|mixed $label
-     * @param mixed      $name
      */
     public function createTemplateRecipientTypeFormBuilder($name, string $type, bool $removable = true, $label = null): ?FormBuilderInterface
     {
@@ -171,9 +168,6 @@ class RecipientManager
         return $choices;
     }
 
-    /**
-     * @return array|mixed
-     */
     public function getToDataByTemplate(EmailTemplate $template): ?array
     {
         $templateType = $this->templateTypeManager->getTemplateType($template->getType());
@@ -277,10 +271,6 @@ class RecipientManager
     }
 
     /**
-     * @param mixed $sendParams
-     * @param mixed $locale
-     * @param mixed $defaultTo
-     *
      * @return null|array|bool|mixed
      */
     public function getTemplateParamTos(array $sendParams, EmailTemplate $template, $locale, $defaultTo)
@@ -327,9 +317,6 @@ class RecipientManager
     }
 
     /**
-     * @param mixed $toData
-     * @param mixed $locale
-     *
      * @return null|array|bool|mixed
      */
     public function getToArray($toData, $locale)
@@ -396,10 +383,6 @@ class RecipientManager
     }
 
     /**
-     * @param mixed $toData
-     * @param mixed $locale
-     * @param mixed $defaultTo
-     *
      * @return null|array|bool|mixed
      */
     protected function getTosByData($toData, $locale, $defaultTo)

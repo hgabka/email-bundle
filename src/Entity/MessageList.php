@@ -68,17 +68,11 @@ class MessageList implements TranslatableInterface
         return $this->getName() ?: '';
     }
 
-    /**
-     * @return mixed
-     */
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    /**
-     * @param mixed $id
-     */
     public function setId(?int $id): self
     {
         $this->id = $id;
@@ -86,20 +80,11 @@ class MessageList implements TranslatableInterface
         return $this;
     }
 
-    /**
-     * @param null|mixed $locale
-     *
-     * @return mixed
-     */
     public function getName(?string $locale = null): ?string
     {
         return $this->translate($locale)->getName();
     }
 
-    /**
-     * @param mixed      $name
-     * @param null|mixed $locale
-     */
     public function setName(?string $name, ?string $locale = null): self
     {
         $this->translate($locale)->setName($name);
@@ -107,17 +92,11 @@ class MessageList implements TranslatableInterface
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
     public function getisDefault(): ?bool
     {
         return $this->isDefault;
     }
 
-    /**
-     * @param mixed $isDefault
-     */
     public function setIsDefault(?bool $isDefault): self
     {
         $this->isDefault = $isDefault;
@@ -125,17 +104,11 @@ class MessageList implements TranslatableInterface
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
     public function getIsPublic(): ?bool
     {
         return $this->isPublic;
     }
 
-    /**
-     * @param mixed $isPublic
-     */
     public function setIsPublic(?bool $isPublic): self
     {
         $this->isPublic = $isPublic;

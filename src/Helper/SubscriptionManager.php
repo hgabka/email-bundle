@@ -160,9 +160,6 @@ class SubscriptionManager
         return $this->editableLists;
     }
 
-    /**
-     * @return SubscriptionManager
-     */
     public function setEditableLists(?bool $editableLists): static
     {
         $this->editableLists = $editableLists;

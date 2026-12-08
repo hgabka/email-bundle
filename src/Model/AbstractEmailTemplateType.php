@@ -185,17 +185,11 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this->defaultHtmlContent;
     }
 
-    /**
-     * @return mixed
-     */
     public function getDefaultFromName(): ?string
     {
         return $this->defaultFromName;
     }
 
-    /**
-     * @param mixed $fromName
-     */
     public function setDefaultFromName(?string $fromName): self
     {
         $this->defaultFromName = $fromName;
@@ -203,17 +197,11 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
     public function getDefaultFromEmail(): ?string
     {
         return $this->defaultFromEmail;
     }
 
-    /**
-     * @param mixed $fromEmail
-     */
     public function setDefaultFromEmail(?string $fromEmail): self
     {
         $this->defaultFromEmail = $fromEmail;
@@ -283,17 +271,11 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
     public function getPriority(): ?int
     {
         return $this->priority;
     }
 
-    /**
-     * @param mixed $priority
-     */
     public function setPriority(?int $priority): self
     {
         $this->priority = $priority;

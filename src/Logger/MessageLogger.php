@@ -25,9 +25,6 @@ class MessageLogger
         return $this->logger;
     }
 
-    /**
-     * @return MessageLogger
-     */
     public function setLogger(?LoggerInterface $logger): static
     {
         $this->logger = $logger;

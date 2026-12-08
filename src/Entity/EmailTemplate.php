@@ -127,19 +127,11 @@ class EmailTemplate implements TranslatableInterface
         return $this->translate($lang)->getFromEmail();
     }
 
-    /**
-     * @return mixed
-     */
     public function getToData(): ?array
     {
         return $this->toData;
     }
 
-    /**
-     * @param mixed $toData
-     *
-     * @return EmailTemplate
-     */
     public function setToData(?array $toData): static
     {
         $this->toData = $toData;
@@ -147,19 +139,11 @@ class EmailTemplate implements TranslatableInterface
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
     public function getCcData(): ?array
     {
         return $this->ccData;
     }
 
-    /**
-     * @param mixed $ccData
-     *
-     * @return EmailTemplate
-     */
     public function setCcData(?array $ccData): static
     {
         $this->ccData = $ccData;
@@ -167,19 +151,11 @@ class EmailTemplate implements TranslatableInterface
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
     public function getBccData(): ?array
     {
         return $this->bccData;
     }
 
-    /**
-     * @param mixed $bccData
-     *
-     * @return EmailTemplate
-     */
     public function setBccData(?array $bccData): static
     {
         $this->bccData = $bccData;

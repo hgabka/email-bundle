@@ -19,8 +19,6 @@ class MessageSubscriberAdminType extends AbstractType
 {
     /**
      * MessageSubscriberAdminType constructor.
-     *
-     * @param null|EntityManager $manager
      */
     public function __construct(
         private EntityManager $manager,

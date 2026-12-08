@@ -57,9 +57,6 @@ class MessageSender
         return $this->forceLog;
     }
 
-    /**
-     * @return MessageSender
-     */
     public function setForceLog(?bool $forceLog): static
     {
         $this->forceLog = $forceLog;
@@ -98,8 +95,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return mixed[]
      */
     public function getDefinedListRecipients($lists): array
@@ -162,8 +157,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
     public function getRecipientsForMessage($message): array
@@ -194,8 +187,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
     public function getListsForMessage($message): array
@@ -413,8 +404,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return int[]|string[]
      */
     public function getDefinedRecipientLists($lists): array
@@ -482,8 +471,6 @@ class MessageSender
      * @param null $sendAt
      *
      * @throws Exception
-     *
-     * @return bool|mixed
      */
     public function enqueueTemplateMessage(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null, $sendAt = null, bool $campaign = false): bool|array
     {
@@ -502,9 +489,6 @@ class MessageSender
         return $messages;
     }
 
-    /**
-     * @return bool|int|mixed
-     */
     public function sendTemplateMail(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null): int|false
     {
         if ($this->config['force_queueing']) {
