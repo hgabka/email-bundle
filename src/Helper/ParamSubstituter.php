@@ -31,10 +31,8 @@ class ParamSubstituter
 
     /**
      * Szöveg paraméterek behelyettesítése.
-     *
-     * @param array|string $params
      */
-    public function substituteParams(?string $text, $params, bool $normalized = false): ?string
+    public function substituteParams(?string $text, array|string $params, bool $normalized = false): ?string
     {
         if (empty($text)) {
             return $text;

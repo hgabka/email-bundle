@@ -19,9 +19,9 @@ class MailboxReader
         $port,
         $user,
         $pass,
-        $folder = 'INBOX',
-        $type = 'imap',
-        $ssl = false,
+        string $folder = 'INBOX',
+        string $type = 'imap',
+        bool $ssl = false,
     ) {
         $ssl = false === $ssl ? '/novalidate-cert' : '/ssl';
 

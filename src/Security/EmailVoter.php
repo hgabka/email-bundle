@@ -23,13 +23,11 @@ class EmailVoter extends Voter
 
     /**
      * BannerVoter constructor.
-     *
-     * @param string $editorRole
      */
     public function __construct(
         protected AccessDecisionManagerInterface $decisionManager,
         protected TemplateTypeManager $templateTypeManager,
-        $editorRole,
+        string $editorRole,
     ) {
         $this->editorRole = $editorRole;
     }

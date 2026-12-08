@@ -55,10 +55,8 @@ class MailHelper
 
     /**
      * email cím formázás.
-     *
-     * @param Address|array|string $address
      */
-    public function translateEmailAddress($address): Address
+    public function translateEmailAddress(Address|array|string $address): Address
     {
         if ($address instanceof Address) {
             return $address;

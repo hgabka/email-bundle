@@ -471,14 +471,13 @@ class MessageSender
     }
 
     /**
-     * @param EmailTemplateTypeInterface|string $class
      * @param null                              $sendAt
      *
      * @throws Exception
      *
      * @return bool|mixed
      */
-    public function enqueueTemplateMessage($class, array $params = [], $sendParams = [], ?string $locale = null, $sendAt = null, bool $campaign = false)
+    public function enqueueTemplateMessage(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null, $sendAt = null, bool $campaign = false)
     {
         $messages = $this->mailBuilder->createTemplateMessage($class, $params, $sendParams, $locale, false);
 
@@ -496,11 +495,9 @@ class MessageSender
     }
 
     /**
-     * @param EmailTemplateTypeInterface|string $class
-     *
      * @return bool|int|mixed
      */
-    public function sendTemplateMail($class, array $params = [], $sendParams = [], ?string $locale = null): int|false
+    public function sendTemplateMail(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null): int|false
     {
         if ($this->config['force_queueing']) {
             return $this->enqueueTemplateMessage($class, $params, $sendParams, $locale, null);

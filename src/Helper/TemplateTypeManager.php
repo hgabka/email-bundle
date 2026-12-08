@@ -57,8 +57,6 @@ class TemplateTypeManager
     }
 
     /**
-     * @param mixed $onlyPublic
-     *
      * @return array|EmailTemplateTypeInterface[]
      */
     public function getTemplateTypes($onlyPublic = false)
@@ -79,7 +77,7 @@ class TemplateTypeManager
         return $res;
     }
 
-    public function getTemplateTypeClasses($onlyPublic = false): array
+    public function getTemplateTypeClasses(bool $onlyPublic = false): array
     {
         return array_keys($this->getTemplateTypes($onlyPublic));
     }

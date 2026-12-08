@@ -67,7 +67,7 @@ class QueueManager
         return $this;
     }
 
-    public function log($message, $force = false): bool
+    public function log($message, bool $force = false): bool
     {
         if (!$this->forceLog && !$this->loggingEnabled && !$force) {
             return false;

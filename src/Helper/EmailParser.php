@@ -26,10 +26,7 @@ class EmailParser
 
     private ?string $emailRawContent = null;
 
-    /**
-     * @param string $emailRawContent
-     */
-    public function __construct($emailRawContent)
+    public function __construct(string $emailRawContent)
     {
         $this->emailRawContent = $emailRawContent;
 
