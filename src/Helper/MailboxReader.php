@@ -3,6 +3,7 @@
 namespace Hgabka\EmailBundle\Helper;
 
 use IMAP\Connection;
+use RuntimeException;
 use stdClass;
 
 use function count;
@@ -30,7 +31,7 @@ class MailboxReader
         $this->handle = @imap_open($connStr, $user, $pass);
 
         if (false === $this->handle) {
-            throw new sfException('Failed to connect ' . $type . ' server at ' . $connStr);
+            throw new RuntimeException('Failed to connect ' . $type . ' server at ' . $connStr);
         }
     }
 
