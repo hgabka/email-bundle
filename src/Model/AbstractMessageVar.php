@@ -15,7 +15,7 @@ abstract class AbstractMessageVar implements MessageVarInterface
 
     protected $label;
 
-    protected $priority;
+    protected ?int $priority = null;
 
     protected $type;
 

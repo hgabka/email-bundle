@@ -28,7 +28,7 @@ use function is_string;
 
 class QueueManager
 {
-    protected $lastError;
+    protected ?string $lastError = null;
 
     protected ?bool $forceLog = false;
 

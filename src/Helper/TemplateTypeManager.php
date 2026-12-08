@@ -11,7 +11,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class TemplateTypeManager
 {
     /** @var array|EmailTemplateTypeInterface[] */
-    protected $templateTypes = [];
+    protected array $templateTypes = [];
 
     /** @var null|iterable<EmailTemplateTypeInterface> */
     private ?iterable $pendingTypes;

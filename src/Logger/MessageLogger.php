@@ -8,7 +8,7 @@ use Psr\Log\LoggerInterface;
 
 class MessageLogger
 {
-    protected $logger;
+    protected Logger|LoggerInterface|null $logger = null;
 
     public function __construct($path)
     {

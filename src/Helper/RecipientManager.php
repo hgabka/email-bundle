@@ -27,10 +27,10 @@ class RecipientManager
     public const RECIPIENT_TYPE_BCC = 'bcc';
 
     /** @var array|EmailTemplateRecipientTypeInterface[] */
-    protected $templateRecipientTypes = [];
+    protected array $templateRecipientTypes = [];
 
     /** @var array|MessageRecipientTypeInterface[] */
-    protected $messageRecipientTypes = [];
+    protected array $messageRecipientTypes = [];
 
     protected ?array $excludedRecipientClasses = null;
 

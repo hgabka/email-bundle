@@ -56,7 +56,7 @@ class Attachment
     protected ?string $filename = null;
 
     #[ORM\Column(name: 'content', type: 'hg_utils_longblob', nullable: true)]
-    protected $content;
+    protected ?string $content = null;
 
     public function getId(): ?int
     {
