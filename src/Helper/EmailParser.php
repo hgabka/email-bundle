@@ -262,9 +262,6 @@ class EmailParser
         }
     }
 
-    /**
-     * @return bool
-     */
     private function isLineStartingWithPrintableChar(string $line): int|false
     {
         return preg_match('/^[A-Za-z]/', $line);

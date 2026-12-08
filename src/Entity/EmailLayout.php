@@ -94,7 +94,7 @@ class EmailLayout implements TranslatableInterface
     }
 
     /**
-     * @return EmailTemplate[]
+     * @return Collection<int, EmailTemplate>
      */
     public function getTemplates(): Collection
     {
@@ -102,7 +102,7 @@ class EmailLayout implements TranslatableInterface
     }
 
     /**
-     * @param EmailTemplate[] $templates
+     * @param Collection<int, EmailTemplate> $templates
      */
     public function setTemplates(Collection $templates): self
     {
@@ -136,7 +136,7 @@ class EmailLayout implements TranslatableInterface
     }
 
     /**
-     * @return Message[]
+     * @return Collection<int, Message>
      */
     public function getMessages(): Collection
     {
@@ -144,7 +144,7 @@ class EmailLayout implements TranslatableInterface
     }
 
     /**
-     * @param Message[] $messages
+     * @param Collection<int, Message> $messages
      */
     public function setMessages(Collection $messages): self
     {

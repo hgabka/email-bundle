@@ -114,9 +114,6 @@ class MailBuilder
         return $this->translateEmailAddress($event->getSenderData());
     }
 
-    /**
-     * @return array|string
-     */
     public function getDefaultTo(): array
     {
         $recipientData = [];
@@ -511,9 +508,6 @@ class MailBuilder
         return ['bodyHtml' => $bodyHtml, 'mail' => $mail];
     }
 
-    /**
-     * @return bool|string
-     */
     public function getMediaContent($media): ?string
     {
         return $this->mediaManager->getMediaContent($media);
