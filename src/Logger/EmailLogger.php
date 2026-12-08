@@ -21,8 +21,6 @@ class EmailLogger
 
     /**
      * Log message to DB.
-     *
-     * @param sfEvent $event
      */
     public function logMessage(MailerEvent $event): void
     {

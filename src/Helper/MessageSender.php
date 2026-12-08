@@ -38,8 +38,6 @@ class MessageSender
 
     /**
      * MailBuilder constructor.
-     *
-     * @param HgabkaUtils $hgabkaUtils ,
      */
     public function __construct(
         protected Registry $doctrine,

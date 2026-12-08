@@ -10,9 +10,6 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class MailerEventSubscriber implements EventSubscriberInterface
 {
-    /**
-     * @param EventDispatcher $dispatcher
-     */
     public function __construct(protected EventDispatcherInterface $dispatcher)
     {
     }
