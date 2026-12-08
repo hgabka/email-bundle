@@ -63,7 +63,7 @@ class LayoutManager
         ?array $params = [],
         ?string $layoutFile = null,
         bool $webversion = false,
-    ) {
+    ): ?string {
         $isTwig = false;
         if ($layout && '' !== $bodyHtml) {
             $layoutHtml = $layout->translate($locale)->getContentHtml();

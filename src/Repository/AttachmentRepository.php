@@ -3,6 +3,7 @@
 namespace Hgabka\EmailBundle\Repository;
 
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Hgabka\EmailBundle\Entity\AbstractQueue;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Entity\Message;
@@ -55,7 +56,7 @@ class AttachmentRepository extends EntityRepository
         return $this->getByTypeAndId(Message::class, $message->getId(), $locale);
     }
 
-    protected function createQueryBuilderByTypeAndId($type, $id, $locale)
+    protected function createQueryBuilderByTypeAndId($type, $id, $locale): QueryBuilder
     {
         $qb = $this
             ->createQueryBuilder('a')

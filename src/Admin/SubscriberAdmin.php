@@ -28,7 +28,7 @@ class SubscriberAdmin extends AbstractAdmin
 
     protected ?HgabkaUtils $utils = null;
 
-    public function getManager()
+    public function getManager(): ?SubscriptionManager
     {
         return $this->manager;
     }

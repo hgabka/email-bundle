@@ -230,7 +230,7 @@ class SubscriptionManager
         return $repo->getDefaultList();
     }
 
-    protected function getListsFromParams($lists)
+    protected function getListsFromParams($lists): ArrayCollection|array
     {
         if ($lists instanceof ArrayCollection) {
             foreach ($lists as $list) {

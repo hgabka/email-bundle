@@ -16,7 +16,7 @@ class MessageListAdmin extends AbstractAdmin
 {
     protected ?SubscriptionManager $manager = null;
 
-    public function getManager()
+    public function getManager(): ?SubscriptionManager
     {
         return $this->manager;
     }

@@ -15,13 +15,16 @@ use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 use Hgabka\EmailBundle\Event\MailExceptionEvent;
 use Hgabka\EmailBundle\Event\MailSenderEvents;
 use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
+use Hgabka\EmailBundle\Repository\EmailQueueRepository;
+use Hgabka\EmailBundle\Repository\MessageQueueRepository;
+use Hgabka\EmailBundle\Repository\MessageRepository;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
+
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-
 use function call_user_func;
 use function in_array;
 use function is_array;
@@ -95,8 +98,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return mixed[]
      */
     public function getDefinedListRecipients($lists): array
@@ -159,8 +160,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
     public function getRecipientsForMessage($message): array
@@ -191,8 +190,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
     public function getListsForMessage($message): array
@@ -240,7 +237,7 @@ class MessageSender
         return $recs;
     }
 
-    public function sendMessage(Message $message, bool $forceSend = false)
+    public function sendMessage(Message $message, bool $forceSend = false): ?array
     {
         $sendAt = $message->getSendAt();
         $sentAt = $message->getSentAt();
@@ -248,7 +245,7 @@ class MessageSender
         $fail = 0;
 
         if (((null !== $sendAt && $sendAt > date('Y-m-d H:i:s')) || !empty($sentAt)) && !$forceSend) {
-            return;
+            return null;
         }
 
         $mailer = $this->mailer;
@@ -410,8 +407,6 @@ class MessageSender
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return int[]|string[]
      */
     public function getDefinedRecipientLists($lists): array
@@ -478,7 +473,6 @@ class MessageSender
     /**
      * @param EmailTemplateTypeInterface|string $class
      * @param null                              $sendAt
-     * @param mixed                             $sendParams
      *
      * @throws Exception
      *
@@ -503,7 +497,6 @@ class MessageSender
 
     /**
      * @param EmailTemplateTypeInterface|string $class
-     * @param mixed                             $sendParams
      *
      * @return bool|int|mixed
      */
@@ -567,17 +560,17 @@ class MessageSender
         return $res;
     }
 
-    protected function getQueueRepository()
+    protected function getQueueRepository(): MessageQueueRepository
     {
         return $this->doctrine->getRepository(MessageQueue::class);
     }
 
-    protected function getEmailQueueRepository()
+    protected function getEmailQueueRepository(): EmailQueueRepository
     {
         return $this->doctrine->getRepository(EmailQueue::class);
     }
 
-    protected function getMessageRepository()
+    protected function getMessageRepository(): MessageRepository
     {
         return $this->doctrine->getRepository(Message::class);
     }

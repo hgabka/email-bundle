@@ -65,7 +65,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         $this->manager = $manager;
     }
 
-    public function createRecipients()
+    public function createRecipients(): string|array
     {
         $recipients = $this->computeRecipients();
         if (!empty($recipients)) {

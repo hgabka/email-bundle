@@ -53,7 +53,7 @@ class MailboxReader
         return imap_fetchstructure($this->handle, $message);
     }
 
-    public function getMessageInfo(string $message = '')
+    public function getMessageInfo(string $message = ''): array
     {
         if ($message) {
             $range = $message;
@@ -107,7 +107,7 @@ class MailboxReader
         return imap_rfc822_parse_headers($header);
     }
 
-    public function getMessageFrom($message)
+    public function getMessageFrom($message): string|array
     {
         $headerInfo = $this->getHeaderInfo($message);
 
@@ -130,7 +130,7 @@ class MailboxReader
         return $res;
     }
 
-    public function getMessageTo($message)
+    public function getMessageTo($message): string|array
     {
         $headerInfo = $this->getHeaderInfo($message);
 
@@ -165,7 +165,7 @@ class MailboxReader
         return isset($headers['X-Failed-Recipients']) || (isset($headers['Content-Type']) && str_contains($headers['Content-Type'], 'report'));
     }
 
-    public function getBouncingHeaderInfo($message)
+    public function getBouncingHeaderInfo($message): bool|stdClass
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -174,7 +174,7 @@ class MailboxReader
         return $this->getHeaderInfo($this->getBody($message));
     }
 
-    public function getBouncingFailedTo($message)
+    public function getBouncingFailedTo($message): bool|array
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -255,7 +255,7 @@ class MailboxReader
         return $this->getMessageFrom($this->getBody($message));
     }
 
-    public function getBouncingSubject($message)
+    public function getBouncingSubject($message): bool|string
     {
         if (!$this->isBouncing($message)) {
             return false;
@@ -346,7 +346,7 @@ class MailboxReader
         return imap_bodystruct($this->handle, $message, $part);
     }
 
-    protected function parseHeaders($headers, bool $deleteWhitespace = true)
+    protected function parseHeaders($headers, bool $deleteWhitespace = true): array
     {
         if ($deleteWhitespace) {
             $headers = preg_replace('/\r\n\s+/m', '', $headers);

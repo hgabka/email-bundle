@@ -10,10 +10,11 @@ use Hgabka\EmailBundle\Model\EmailTemplateRecipientTypeInterface;
 use Hgabka\EmailBundle\Model\MessageRecipientTypeInterface;
 use Hgabka\EmailBundle\Model\RecipientTypeInterface;
 use InvalidArgumentException;
+use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Mime\Address;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_key_exists;
 use function in_array;
 use function is_array;
@@ -39,8 +40,6 @@ class RecipientManager
 
     /**
      * RecipientManager constructor.
-     *
-     * @param mixed $excludedRecipientClasses
      */
     public function __construct(
         protected Registry $doctrine,
@@ -92,7 +91,6 @@ class RecipientManager
 
     /**
      * @param null|mixed $label
-     * @param mixed      $name
      */
     public function createTemplateRecipientTypeFormBuilder($name, string $type, bool $removable = true, $label = null): ?\Symfony\Component\Form\FormBuilderInterface
     {
@@ -116,7 +114,7 @@ class RecipientManager
         return null;
     }
 
-    public function createMessageRecipientTypeFormBuilder($name, string $type)
+    public function createMessageRecipientTypeFormBuilder($name, string $type): FormBuilderInterface
     {
         $type = clone $this->getMessageRecipientType($type);
 
@@ -276,10 +274,6 @@ class RecipientManager
     }
 
     /**
-     * @param mixed $sendParams
-     * @param mixed $locale
-     * @param mixed $defaultTo
-     *
      * @return null|array|bool|mixed
      */
     public function getTemplateParamTos($sendParams, EmailTemplate $template, $locale, $defaultTo)
@@ -326,9 +320,6 @@ class RecipientManager
     }
 
     /**
-     * @param mixed $toData
-     * @param mixed $locale
-     *
      * @return null|array|bool|mixed
      */
     public function getToArray($toData, $locale)
@@ -395,10 +386,6 @@ class RecipientManager
     }
 
     /**
-     * @param mixed $toData
-     * @param mixed $locale
-     * @param mixed $defaultTo
-     *
      * @return null|array|bool|mixed
      */
     protected function getTosByData($toData, $locale, $defaultTo)

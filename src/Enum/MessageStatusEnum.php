@@ -43,7 +43,7 @@ abstract class MessageStatusEnum
         ];
     }
 
-    public static function getStatusTextChoices()
+    public static function getStatusTextChoices(): array
     {
         $res = [];
 

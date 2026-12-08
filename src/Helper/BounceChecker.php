@@ -33,10 +33,10 @@ class BounceChecker
         return $this;
     }
 
-    public function checkBounces()
+    public function checkBounces(): ?int
     {
         if (!$this->mailReader) {
-            return;
+            return null;
         }
         $count = 0;
         $messages = $this->mailReader->getMessages();

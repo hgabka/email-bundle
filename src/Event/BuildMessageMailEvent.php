@@ -51,14 +51,12 @@ class BuildMessageMailEvent extends Event
         return $this;
     }
 
-    public function getBody()
+    public function getBody(): ?string
     {
         return $this->body;
     }
 
     /**
-     * @param mixed $body
-     *
      * @return BuildMessageMailEvent
      */
     public function setBody($body): static
@@ -68,14 +66,12 @@ class BuildMessageMailEvent extends Event
         return $this;
     }
 
-    public function getParams()
+    public function getParams(): ?array
     {
         return $this->params;
     }
 
     /**
-     * @param mixed $params
-     *
      * @return BuildMessageMailEvent
      */
     public function setParams($params): static

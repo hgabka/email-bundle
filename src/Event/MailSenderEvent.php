@@ -16,14 +16,12 @@ class MailSenderEvent extends Event
     {
     }
 
-    public function getSenderData()
+    public function getSenderData(): ?array
     {
         return $this->senderData;
     }
 
     /**
-     * @param mixed $senderData
-     *
      * @return MailSenderEvent
      */
     public function setSenderData($senderData): static

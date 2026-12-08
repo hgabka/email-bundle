@@ -146,12 +146,10 @@ class MailBuilder
     /**
      * @param EmailTemplateTypeInterface|string $class
      * @param null                              $locale
-     * @param mixed                             $sendParams
-     * @param mixed                             $embedImages
      *
      * @return array|false
      */
-    public function createTemplateMessage($class, array $parameters = [], $sendParams = [], $locale = null, $embedImages = true)
+    public function createTemplateMessage($class, array $parameters = [], $sendParams = [], $locale = null, $embedImages = true): bool|array
     {
         if ($class instanceof EmailTemplateTypeInterface) {
             $templateType = $class;
@@ -378,9 +376,6 @@ class MailBuilder
     /**
      * @param null       $locale
      * @param null|mixed $recType
-     * @param mixed      $to
-     * @param mixed      $embedImages
-     * @param mixed      $webversion
      */
     public function createMessageMail(Message $message, $to, $locale = null, bool $addCcs = true, array $parameters = [], $recType = null, $embedImages = true, $webversion = false, ?MessageQueue $queue = null): array
     {
@@ -522,11 +517,9 @@ class MailBuilder
     }
 
     /**
-     * @param mixed $media
-     *
      * @return bool|string
      */
-    public function getMediaContent($media)
+    public function getMediaContent($media): ?string
     {
         return $this->mediaManager->getMediaContent($media);
     }
@@ -556,8 +549,6 @@ class MailBuilder
     }
 
     /**
-     * @param mixed $toData
-     *
      * @return mixed[]
      */
     public function getMessageVariablesByToData($toData): array

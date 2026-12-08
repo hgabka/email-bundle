@@ -21,6 +21,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -94,7 +95,7 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
-    public function renderUsableVarsAction(Request $request)
+    public function renderUsableVarsAction(Request $request): NotFoundHttpException|Response
     {
         if (!$request->isXmlHttpRequest()) {
             return $this->createNotFoundException();
@@ -110,7 +111,7 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
-    public function prepareAction(Request $request, MessageSender $sender, $id)
+    public function prepareAction(Request $request, MessageSender $sender, $id): Response
     {
         $existingObject = $this->admin->getObject($id);
 
@@ -159,7 +160,7 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
-    public function unprepareAction(Request $request, MessageSender $sender, $id)
+    public function unprepareAction(Request $request, MessageSender $sender, $id): RedirectResponse
     {
         $existingObject = $this->admin->getObject($id);
 
@@ -187,7 +188,7 @@ class MessageAdminController extends CRUDController
         return $this->redirectToList();
     }
 
-    public function testmailAction(Request $request, MailBuilder $mailBuilder, RecipientManager $recipientManager, HgabkaUtils $hgabkaUtils, MailerInterface $mailer, $id)
+    public function testmailAction(Request $request, MailBuilder $mailBuilder, RecipientManager $recipientManager, HgabkaUtils $hgabkaUtils, MailerInterface $mailer, $id): Response
     {
         $existingObject = $this->admin->getObject($id);
 
@@ -244,7 +245,7 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
-    public function webversionAction(Request $request, HgabkaUtils $utils, RecipientManager $recipientManager, MailBuilder $mailBuilder, $id)
+    public function webversionAction(Request $request, HgabkaUtils $utils, RecipientManager $recipientManager, MailBuilder $mailBuilder, $id): bool|Response
     {
         /** @var Message $existingObject */
         $existingObject = $this->admin->getObject($id);
@@ -272,7 +273,7 @@ class MessageAdminController extends CRUDController
         return new Response($bodyHtml);
     }
 
-    public function copyAction(Request $request, HgabkaUtils $utils, $id)
+    public function copyAction(Request $request, HgabkaUtils $utils, $id): RedirectResponse
     {
         $existingObject = $this->admin->getObject($id);
 

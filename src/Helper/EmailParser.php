@@ -105,10 +105,8 @@ class EmailParser
      *
      * --0016e65b5ec22721580487cb20fd
      * Content-Type: text/html; charset=ISO-8859-1
-     *
-     * @param mixed $returnType
      */
-    public function getBody($returnType = self::PLAINTEXT)
+    public function getBody($returnType = self::PLAINTEXT): string|bool|null
     {
         $body = '';
         $detectedContentType = false;

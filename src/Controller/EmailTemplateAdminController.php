@@ -8,6 +8,7 @@ use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
 
 class EmailTemplateAdminController extends CRUDController
@@ -22,7 +23,7 @@ class EmailTemplateAdminController extends CRUDController
         return $this;
     }
 
-    public function addRecipientAction(Request $request, RecipientManager $recipientManager)
+    public function addRecipientAction(Request $request, RecipientManager $recipientManager): NotFoundHttpException|JsonResponse
     {
         if (!$request->isXmlHttpRequest()) {
             return $this->createNotFoundException();

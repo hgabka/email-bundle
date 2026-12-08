@@ -92,9 +92,6 @@ class ParamSubstituter
 
     /**
      *  Beágyazza a képeket és az src-t a cid-re cseréli.
-     *
-     * @param mixed $html
-     * @param mixed $email
      */
     public function embedImages($html, $email): string|array|null
     {
@@ -119,7 +116,7 @@ class ParamSubstituter
         }, $html);
     }
 
-    public function transferRelativeLinks($html)
+    public function transferRelativeLinks($html): array|string|null
     {
         $pattern = '/(<a[^>]+href=["\'])([^"\']+)(["\'])(.*)/i';
         $html = preg_replace_callback($pattern, function ($matches) {
@@ -300,7 +297,7 @@ class ParamSubstituter
         return $this->getSchemeAndHttpHost() . $url;
     }
 
-    protected function getSchemeAndHttpHost()
+    protected function getSchemeAndHttpHost(): string
     {
         $request = $this->requestStack->getCurrentRequest();
         $context = $this->router->getContext();
