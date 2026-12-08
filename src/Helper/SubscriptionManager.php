@@ -100,7 +100,7 @@ class SubscriptionManager
     public function createSubscription(string $email, ?string $name = null, ?string $locale = null, ArrayCollection|array|MessageList|int|string|null $lists = null): void
     {
         $em = $this->doctrine->getManager();
-        $existing = $em->getRepository(MessageSubscriber::class)->findOneByEmail($email);
+        $existing = $em->getRepository(MessageSubscriber::class)->findOneBy(['email' => $email]);
         if (!$existing) {
             $existing = new MessageSubscriber();
             $existing
@@ -118,7 +118,7 @@ class SubscriptionManager
     public function deleteSubscription(string $email, ArrayCollection|array|MessageList|int|string|null $lists = null): void
     {
         $em = $this->doctrine->getManager();
-        $existing = $em->getRepository(MessageSubscriber::class)->findOneByEmail($email);
+        $existing = $em->getRepository(MessageSubscriber::class)->findOneBy(['email' => $email]);
 
         if (!$existing) {
             return;
@@ -134,7 +134,9 @@ class SubscriptionManager
 
         foreach ($this->getListsFromParams($lists) as $list) {
             $subscr = $subscrRepo->findForSubscriberAndList($existing, $list);
-            $em->remove($subscr);
+            if (null !== $subscr) {
+                $em->remove($subscr);
+            }
         }
 
         $em->flush();
@@ -148,7 +150,7 @@ class SubscriptionManager
         $sku = md5(microtime());
         $repo = $this->doctrine->getManager()->getRepository(MessageSubscriber::class);
 
-        while ($existing = $repo->findOneByToken($sku)) {
+        while (null !== $repo->findOneBy(['token' => $sku])) {
             $sku = md5(microtime());
         }
 

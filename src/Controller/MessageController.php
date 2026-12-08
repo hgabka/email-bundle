@@ -62,7 +62,7 @@ class MessageController extends AbstractController
 
         $subscr = $em
             ->getRepository(MessageSubscriber::class)
-            ->findOneByToken($token)
+            ->findOneBy(['token' => $token])
         ;
 
         if (!$subscr) {

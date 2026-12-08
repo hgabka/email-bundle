@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class TemplateTypeManager
 {
-    /** @var array|EmailTemplateTypeInterface[] */
+    /** @var array<string, EmailTemplateTypeInterface> */
     protected array $templateTypes = [];
 
     /** @var null|iterable<EmailTemplateTypeInterface> */
@@ -28,14 +28,14 @@ class TemplateTypeManager
         $this->pendingTypes = $templateTypes;
     }
 
-    public function addTemplateType(EmailTemplateTypeInterface $templateType, $priority = null): void
+    public function addTemplateType(EmailTemplateTypeInterface $templateType, ?int $priority = null): void
     {
         $this->load();
         $this->register($templateType, $priority);
         $this->sort();
     }
 
-    public function getTemplateType($class)
+    public function getTemplateType(?string $class): ?EmailTemplateTypeInterface
     {
         $this->load();
 
@@ -43,25 +43,17 @@ class TemplateTypeManager
     }
 
     /**
-     * @return mixed[]
+     * @return list<null|EmailTemplate>
      */
     public function getTemplateTypeEntities(bool $onlyPublic = false): array
     {
-        $this->load();
-        $res = [];
-        foreach ($this->templateTypes as $class => $type) {
-            $res[] = $this->getTemplateEntity($type);
-        }
-
-        return $res;
+        return array_map($this->getTemplateEntity(...), array_values($this->getTemplateTypes($onlyPublic)));
     }
 
     /**
-     * @param mixed $onlyPublic
-     *
-     * @return array|EmailTemplateTypeInterface[]
+     * @return array<string, EmailTemplateTypeInterface>
      */
-    public function getTemplateTypes($onlyPublic = false): array
+    public function getTemplateTypes(bool $onlyPublic = false): array
     {
         $this->load();
 
@@ -69,22 +61,18 @@ class TemplateTypeManager
             return $this->templateTypes;
         }
 
-        $res = [];
-        foreach ($this->templateTypes as $key => $type) {
-            if ($type->isPublic()) {
-                $res[$key] = $type;
-            }
-        }
-
-        return $res;
+        return array_filter($this->templateTypes, static fn (EmailTemplateTypeInterface $type): bool => $type->isPublic());
     }
 
+    /**
+     * @return list<string>
+     */
     public function getTemplateTypeClasses(bool $onlyPublic = false): array
     {
         return array_keys($this->getTemplateTypes($onlyPublic));
     }
 
-    public function getTitleByType($class)
+    public function getTitleByType(?string $class): string
     {
         $type = $this->getTemplateType($class);
 
@@ -136,7 +124,7 @@ class TemplateTypeManager
         $this->sort();
     }
 
-    private function register(EmailTemplateTypeInterface $templateType, $priority = null): void
+    private function register(EmailTemplateTypeInterface $templateType, ?int $priority = null): void
     {
         if (null === $templateType->getPriority() && null !== $priority) {
             $templateType->setPriority($priority);
@@ -148,8 +136,6 @@ class TemplateTypeManager
     private function sort(): void
     {
         // uasort is stable (PHP 8), so equal priorities keep the tag priority order
-        uasort($this->templateTypes, static function ($type1, $type2) {
-            return ($type2->getPriority() ?? 0) <=> ($type1->getPriority() ?? 0);
-        });
+        uasort($this->templateTypes, static fn (EmailTemplateTypeInterface $type1, EmailTemplateTypeInterface $type2): int => ($type2->getPriority() ?? 0) <=> ($type1->getPriority() ?? 0));
     }
 }
