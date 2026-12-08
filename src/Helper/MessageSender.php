@@ -9,7 +9,6 @@ use Hgabka\EmailBundle\Entity\Attachment;
 use Hgabka\EmailBundle\Entity\EmailQueue;
 use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageQueue;
-use Hgabka\EmailBundle\Entity\MessageSendList;
 use Hgabka\EmailBundle\Enum\MessageStatusEnum;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 use Hgabka\EmailBundle\Event\MailExceptionEvent;
@@ -25,11 +24,8 @@ use Symfony\Component\Mime\Email;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use function call_user_func;
 use function count;
-use function in_array;
 use function is_array;
-use function is_callable;
 
 class MessageSender
 {
@@ -83,193 +79,6 @@ class MessageSender
         $this->queueManager->addMessageToQueue($message);
         $message->setStatus(MessageStatusEnum::STATUS_FOLYAMATBAN);
         $this->updateMessageSendData($message);
-    }
-
-    /**
-     * @return mixed[]
-     */
-    public function getDefinedListRecipients(string $lists): array
-    {
-        $lists = $this->getDefinedRecipientLists($lists);
-
-        if (empty($lists)) {
-            return [];
-        }
-
-        $recs = [];
-        $recipientsConfig = $this->config['pre_defined_message_recipients'];
-
-        foreach ($lists as $list) {
-            $config = $recipientsConfig[$list];
-
-            if (!isset($config['data']) || !is_callable($config['data'])) {
-                continue;
-            }
-
-            $data = call_user_func($config['data']);
-
-            if (!is_array($data)) {
-                continue;
-            }
-            $realData = [];
-            foreach ($data as $row) {
-                $oneRow = [];
-                if (isset($row['to'])) {
-                    $oneRow['to'] = $row['to'];
-                } elseif (isset($row['email'])) {
-                    if (isset($row['name'])) {
-                        $oneRow['to'] = [$row['email'] => $row['name']];
-                    } else {
-                        $oneRow['to'] = $row['email'];
-                    }
-                }
-
-                if (!isset($oneRow['to'])) {
-                    continue;
-                }
-
-                if (!isset($oneRow['locale'])) {
-                    $oneRow['locale'] = $this->hgabkaUtils->getDefaultLocale();
-                }
-
-                foreach (array_keys($row) as $other) {
-                    if (!in_array($other, ['to', 'locale', 'email', 'name'], true)) {
-                        $oneRow[$other] = $row[$other];
-                    }
-                }
-
-                $realData[] = $oneRow;
-            }
-
-            $recs = array_merge($recs, $realData);
-        }
-
-        return $recs;
-    }
-
-    /**
-     * @return mixed[]
-     */
-    public function getRecipientsForMessage(Message $message): array
-    {
-        $recs = [];
-        foreach ($this->hgabkaUtils->getAvailableLocales() as $locale) {
-            $tos = $this->getTos($message->getTo(), $locale);
-            foreach ($tos as $to) {
-                $recs[] = $to;
-            }
-        }
-
-        $definedListRecipients = $this->getDefinedListRecipients($message->getToType());
-        if (!empty($definedListRecipients)) {
-            foreach ($definedListRecipients as $listRec) {
-                $recs[] = $listRec;
-            }
-        }
-
-        $listRecipients = $this->getListRecipientsForMessage($message);
-        if (!empty($listRecipients)) {
-            foreach ($listRecipients as $listRec) {
-                $recs[] = $listRec;
-            }
-        }
-
-        return $recs;
-    }
-
-    /**
-     * @return mixed[]
-     */
-    public function getListsForMessage(Message $message): array
-    {
-        $lists = [];
-        $sendLists = $message->getSendLists();
-        foreach ($sendLists as $sendList) {
-            $lists[] = $sendList->getList()->getName();
-        }
-
-        return $lists;
-    }
-
-    /**
-     * @return mixed[][]
-     */
-    public function getListRecipientsForMessage(Message $message): array
-    {
-        $recs = [];
-
-        $sendLists = $message->getSendLists();
-        $emails = [];
-        foreach ($sendLists as $sendList) {
-            /** @var MessageSendList $sendList */
-            foreach ($sendList->getList()->getListSubscriptions() as $listSubscription) {
-                $subscriber = $listSubscription->getSubscriber();
-                if (!$subscriber) {
-                    $this->doctrine->getManager()->remove($listSubscription);
-                    $this->doctrine->getManager()->flush();
-
-                    continue;
-                }
-
-                if (!in_array($subscriber->getEmail(), $emails, true)) {
-                    $ar = $this->hgabkaUtils->entityToArray($subscriber, 0);
-                    $recs[] = array_merge($ar, [
-                        'to' => [$subscriber->getEmail() => $subscriber->getName()],
-                        'locale' => $subscriber->getLocale() ? $subscriber->getLocale() : $this->hgabkaUtils->getDefaultLocale(),
-                    ]);
-                    $emails[] = $subscriber->getEmail();
-                }
-            }
-        }
-
-        return $recs;
-    }
-
-    public function sendMessage(Message $message, bool $forceSend = false): ?array
-    {
-        $sendAt = $message->getSendAt();
-        $sentAt = $message->getSentAt();
-        $sent = 0;
-        $fail = 0;
-
-        if (((null !== $sendAt && $sendAt > date('Y-m-d H:i:s')) || !empty($sentAt)) && !$forceSend) {
-            return null;
-        }
-
-        $mailer = $this->mailer;
-        $recs = $this->getRecipientsForMessage($message);
-
-        foreach ($recs as $rec) {
-            if (!isset($rec['to'])) {
-                continue;
-            }
-            $to = $rec['to'];
-            $locale = $rec['locale'] ?? $this->hgabkaUtils->getDefaultLocale();
-
-            $email = is_array($to) ? key($to) : $to;
-
-            try {
-                $mail = $this->mailBuilder->createMessageMail($message, $to, $locale, true, $rec);
-                if ($mailer->send($mail)) {
-                    $this->log('Email kuldese sikeres. Email: ' . $email);
-
-                    $message->setSentAt(new DateTimeImmutable());
-                    ++$sent;
-                } else {
-                    $this->log('Email kuldes sikertelen. Email: ' . $email);
-                    ++$fail;
-                }
-            } catch (Exception $e) {
-                $this->log('Email kuldes sikertelen. Email: ' . $email . ' Hiba: ' . $e->getMessage());
-
-                ++$fail;
-            }
-        }
-
-        $em = $this->doctrine->getManager();
-        $em->flush();
-
-        return ['sent' => $sent, 'fail' => $fail, 'total' => $sent + $fail];
     }
 
     public function log(string $message): void
@@ -362,77 +171,6 @@ class MessageSender
 
         $em = $this->doctrine->getManager();
         $em->flush();
-    }
-
-    public function getTos(string $tos, ?string $locale = null): array
-    {
-        $toArray = explode("\r\n", trim($tos, "\r\n"));
-
-        $recs = [];
-        $locale = $this->hgabkaUtils->getCurrentLocale($locale);
-
-        foreach ($toArray as $oneTo) {
-            $oneTo = trim($oneTo, "\r\n");
-
-            if (str_contains($oneTo, ':')) {
-                $parts = explode(':', $oneTo);
-                $email = trim($parts[1]);
-                $to = [$email => trim($parts[0])];
-            } else {
-                $to = trim($oneTo);
-            }
-
-            if (!empty($to)) {
-                $recs[] = ['to' => $to, 'locale' => $locale];
-            }
-        }
-
-        return $recs;
-    }
-
-    /**
-     * @return int[]|string[]
-     */
-    public function getDefinedRecipientLists(string $lists): array
-    {
-        $recipientsConfig = $this->config['pre_defined_message_recipients'];
-        $lists = explode("\r\n", $lists);
-
-        if (empty($recipientsConfig) || !is_array($recipientsConfig) || empty($lists)) {
-            return [];
-        }
-
-        return array_intersect(array_keys($recipientsConfig), $lists);
-    }
-
-    public function sendMessages(?int $limit = null): array
-    {
-        if (empty($limit)) {
-            $limit = $this->config['send_limit'];
-        }
-
-        $this->log('Uzenetek kuldese (limit: ' . $limit . ')');
-        $messages = $this->getMessageRepository()->getMessagesToSend();
-
-        $sent = 0;
-        $fail = 0;
-
-        foreach ($messages as $message) {
-            $result = $this->sendMessage($message);
-
-            $sent += $result['sent'];
-            $fail += $result['fail'];
-
-            if ($sent >= $limit) {
-                $this->log('Limit elerve, kuldes vege');
-
-                return ['sent' => $sent, 'fail' => $fail, 'total' => $sent + $fail];
-            }
-        }
-
-        $this->log('Nincs tobb kuldendo email, kuldes vege');
-
-        return ['sent' => $sent, 'fail' => $fail, 'total' => $sent + $fail];
     }
 
     /**
