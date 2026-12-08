@@ -233,3 +233,7 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 - `RecipientManager`, `SubscriptionManager`: típusok; ismeretlen címzett-típusnál nem `clone null`, hanem kivétel; `sendTemplateMail()` a sorba állításnál az üzenetek számát adja (`int|false`); `webversionAction()` érvénytelen levélnél 404-et ad.
 - BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
 - BC: a `MessageSender` halott, működésképtelen metódusai törölve: `sendMessage()`, `sendMessages()`, `getRecipientsForMessage()`, `getListsForMessage()`, `getListRecipientsForMessage()`, `getDefinedListRecipients()`, `getDefinedRecipientLists()`, `getTos()` (a `Message::getTo()`/`getToType()` már nem létezett; az éles küldés a `sendMessageQueue()`/`QueueManager` úton megy).
+
+## 8.8.1
+
+- Több szolgáltatásosztály `readonly class` lett; `switch` helyett `match`/`if` (`EmailVoter`, twig prepend).
