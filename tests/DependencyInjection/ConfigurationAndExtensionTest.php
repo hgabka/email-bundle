@@ -98,6 +98,28 @@ class ConfigurationAndExtensionTest extends TestCase
         $this->assertSame('setConfig', $container->getDefinition('hg_email.mail_builder')->getMethodCalls()[0][0]);
     }
 
+    public function testTheBounceAccountIsHandedToTheMailboxReader(): void
+    {
+        $container = $this->container();
+
+        (new HgabkaEmailExtension())->load([['bounce_checking' => ['account' => ['host' => 'imap.example.test', 'port' => '993', 'user' => 'bounce', 'pass' => 'secret', 'type' => 'imap']]]], $container);
+
+        $arguments = $container->getDefinition('hg_email.mailbox_reader')->getArguments();
+        $this->assertSame(['imap.example.test', '993', 'bounce', 'secret'], array_slice($arguments, 1, 4));
+        $this->assertSame('imap', $arguments[6]);
+    }
+
+    public function testWithoutABounceAccountTheMailboxReaderGetsEmptyStrings(): void
+    {
+        $container = $this->container();
+
+        (new HgabkaEmailExtension())->load([[]], $container);
+
+        $arguments = $container->getDefinition('hg_email.mailbox_reader')->getArguments();
+        $this->assertSame(['', '', '', ''], array_slice($arguments, 1, 4));
+        $this->assertSame('imap', $arguments[6]);
+    }
+
     public function testExtensionPointsAreAutoconfigured(): void
     {
         $container = $this->container();
