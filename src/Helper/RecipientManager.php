@@ -264,7 +264,6 @@ class RecipientManager
     public function getTemplateParamTos(array $sendParams, EmailTemplate $template, ?string $locale, array $defaultTo): array
     {
         $templateType = $this->templateTypeManager->getTemplateType($template->getType());
-        $toData = [];
         if (!empty($sendParams['to'])) {
             $toData = $sendParams['to'];
         } else {
