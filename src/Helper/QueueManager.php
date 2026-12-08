@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Helper;
 
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Exception;
 use Hgabka\EmailBundle\Entity\AbstractQueue;
@@ -64,13 +65,15 @@ class QueueManager
         return $this;
     }
 
-    public function log($message, bool $force = false): bool
+    public function log(string $message, bool $force = false): bool
     {
         if (!$this->forceLog && !$this->loggingEnabled && !$force) {
             return false;
         }
 
         $this->logger->getLogger()->info($message);
+
+        return true;
     }
 
     public function isForceLog(): bool
@@ -251,7 +254,10 @@ class QueueManager
         }
     }
 
-    public function getAttachments(AbstractQueue $queue)
+    /**
+     * @return Attachment[]
+     */
+    public function getAttachments(AbstractQueue $queue): array
     {
         return $this->doctrine->getRepository(Attachment::class)->getByQueue($queue);
     }
@@ -333,7 +339,10 @@ class QueueManager
         }
     }
 
-    public function addEmailMessageToQueue($message, $attachments, array $headers = [], $sendAt = null, bool $campaign = false): ?Email
+    /**
+     * @param iterable<Attachment> $attachments
+     */
+    public function addEmailMessageToQueue(?Email $message, iterable $attachments, array $headers = [], ?DateTimeImmutable $sendAt = null, bool $campaign = false): ?Email
     {
         if (!$message) {
             return null;
@@ -518,21 +527,17 @@ class QueueManager
         return ['total' => $count, 'sent' => $sent, 'fail' => $fail];
     }
 
-    public function deleteMessageFromQueue($message): void
+    public function deleteMessageFromQueue(Message $message): void
     {
-        if (!$message) {
-            return;
-        }
-
         $this->doctrine->getRepository(MessageQueue::class)->deleteMessageFromQueue($message);
     }
 
-    public function deleteEmailFromQueue($email): void
+    public function deleteEmailFromQueue(string $email): void
     {
         $this->doctrine->getRepository(MessageQueue::class)->deleteEmailFromQueue($email);
     }
 
-    public function deleteEmailFromEmailQueue($email, ?EmailCampaign $campaign = null, bool $withFlush = true): void
+    public function deleteEmailFromEmailQueue(string $email, ?EmailCampaign $campaign = null, bool $withFlush = true): void
     {
         $em = $this->doctrine->getManager();
 
@@ -548,12 +553,12 @@ class QueueManager
         }
     }
 
-    public function clearMessageQueue()
+    public function clearMessageQueue(): int
     {
         return $this->doctrine->getRepository(MessageQueue::class)->clearQueue($this->deleteSentMessagesAfter);
     }
 
-    public function translateEmailAddress($address): Address
+    public function translateEmailAddress(Address|array|string $address): Address
     {
         return $this->recipientManager->translateEmailAddress($address);
     }

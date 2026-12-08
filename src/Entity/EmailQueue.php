@@ -162,7 +162,7 @@ class EmailQueue extends AbstractQueue
         return $this;
     }
 
-    public function isForEmail($email): bool
+    public function isForEmail(string $email): bool
     {
         $to = $this->getTo();
         if (empty($to)) {

@@ -13,7 +13,7 @@ use SortDirection;
  */
 class MessageQueueRepository extends EntityRepository
 {
-    public function deleteMessageFromQueue(Message $message): mixed
+    public function deleteMessageFromQueue(Message $message): int
     {
         return $this
             ->createQueryBuilder('q')
@@ -25,7 +25,7 @@ class MessageQueueRepository extends EntityRepository
         ;
     }
 
-    public function deleteEmailFromQueue($email): mixed
+    public function deleteEmailFromQueue(string $email): int
     {
         return $this
             ->createQueryBuilder('q')
@@ -37,7 +37,7 @@ class MessageQueueRepository extends EntityRepository
         ;
     }
 
-    public function clearQueue($days): mixed
+    public function clearQueue(int $days): int
     {
         $q = $this
             ->createQueryBuilder('q')

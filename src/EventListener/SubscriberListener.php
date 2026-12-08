@@ -56,11 +56,16 @@ class SubscriberListener
             return;
         }
 
+        $email = $object->getEmail();
+        if (null === $email) {
+            return;
+        }
+
         $em = $args->getObjectManager();
-        $em->getRepository(MessageQueue::class)->deleteEmailFromQueue($object->getEmail());
+        $em->getRepository(MessageQueue::class)->deleteEmailFromQueue($email);
         $queues = $em->getRepository(EmailQueue::class)->getQueues();
         foreach ($queues as $queue) {
-            if ($queue->isForEmail($object->getEmail())) {
+            if ($queue->isForEmail($email)) {
                 $em->remove($queue);
             }
         }
