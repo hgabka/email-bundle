@@ -373,7 +373,6 @@ class MailBuilder
     /**
      * @param null       $locale
      * @param null|mixed $recType
-     * @param mixed      $to
      */
     public function createMessageMail(Message $message, $to, $locale = null, bool $addCcs = true, array $parameters = [], $recType = null, bool $embedImages = true, bool $webversion = false, ?MessageQueue $queue = null): array
     {
@@ -515,8 +514,6 @@ class MailBuilder
     }
 
     /**
-     * @param mixed $media
-     *
      * @return bool|string
      */
     public function getMediaContent($media): ?string
@@ -549,8 +546,6 @@ class MailBuilder
     }
 
     /**
-     * @param mixed $toData
-     *
      * @return mixed[]
      */
     public function getMessageVariablesByToData($toData): array
@@ -678,7 +673,7 @@ class MailBuilder
         return empty($name) ? new Address($email) : new Address($email, $name);
     }
 
-    protected function addDefaultParams($paramFrom, $paramTo, &$params): array
+    protected function addDefaultParams($paramFrom, $paramTo, array &$params): array
     {
         $to = $this->translateEmailAddress($paramTo);
         $from = $this->translateEmailAddress($paramFrom);

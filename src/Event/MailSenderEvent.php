@@ -26,7 +26,7 @@ class MailSenderEvent extends Event
      *
      * @return MailSenderEvent
      */
-    public function setSenderData($senderData): static
+    public function setSenderData(?array $senderData): static
     {
         $this->senderData = $senderData;
 

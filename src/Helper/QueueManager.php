@@ -50,8 +50,8 @@ class QueueManager
         protected int $sendLimit,
         protected bool $loggingEnabled,
         protected int $deleteSentMessagesAfter,
-        $messageReturnPath,
-        $emailReturnPath,
+        ?string $messageReturnPath,
+        ?string $emailReturnPath,
     ) {
         $this->messageReturnPath = $messageReturnPath;
         $this->emailReturnPath = $emailReturnPath;

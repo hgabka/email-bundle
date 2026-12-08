@@ -52,7 +52,7 @@ class ParamSubstituter
                 }
 
                 if (isset($param['type']) && 'block' === $param['type']) {
-                    $text = preg_replace_callback($pattern, static function ($matches) use ($key, $param) {
+                    $text = preg_replace_callback($pattern, static function (array $matches) use ($key, $param) {
                         if (false === mb_strpos($matches[2], $key)) {
                             return $matches[0];
                         }
@@ -77,28 +77,25 @@ class ParamSubstituter
     {
         $pattern = '/(<img[^>]+src=["\'])([^"\':]+)(["\'])/i';
 
-        $html = preg_replace_callback($pattern, function ($matches) {
+        $html = preg_replace_callback($pattern, function (array $matches) {
             return $matches[1] . $this->addHost(trim($matches[2], " '\"")) . $matches[3];
         }, $html);
 
         $pattern = '/(<input[^>]+src=["\'])([^"\':]+)(["\'])/i';
 
-        return preg_replace_callback($pattern, function ($matches) {
+        return preg_replace_callback($pattern, function (array $matches) {
             return $matches[1] . $this->addHost(trim($matches[2], " '\"")) . $matches[3];
         }, $html);
     }
 
     /**
      *  Beágyazza a képeket és az src-t a cid-re cseréli.
-     *
-     * @param mixed $html
-     * @param mixed $email
      */
     public function embedImages($html, $email): string|array|null
     {
         $pattern = '/(<img[^>]+src=["\'])([^"\']+)/i';
 
-        $html = preg_replace_callback($pattern, function ($matches) use ($email) {
+        $html = preg_replace_callback($pattern, function (array $matches) use ($email) {
             return $matches[1] . $this->embedImage($matches[2], $email);
         }, $html);
 
@@ -106,7 +103,7 @@ class ParamSubstituter
         // ezért itt abszolút URL kerül a relatív helyére. A nem létező fájlokat érintetlenül hagyjuk.
         $pattern = '/(url\s*\(\s*)([\'"]?)([^\'")]+)\2/i';
 
-        return preg_replace_callback($pattern, function ($matches) {
+        return preg_replace_callback($pattern, function (array $matches) {
             $path = trim($matches[3]);
 
             if (1 === preg_match('#^(data:|cid:|\#)#i', $path)) {
@@ -120,7 +117,7 @@ class ParamSubstituter
     public function transferRelativeLinks($html): array|string|null
     {
         $pattern = '/(<a[^>]+href=["\'])([^"\']+)(["\'])(.*)/i';
-        $html = preg_replace_callback($pattern, function ($matches) {
+        $html = preg_replace_callback($pattern, function (array $matches) {
             return $matches[1] . $this->addHostToUrl(trim($matches[2], " '\"")) . $matches[3] . $matches[4];
         }, $html);
 

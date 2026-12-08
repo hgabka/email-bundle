@@ -39,7 +39,7 @@ class SendType extends AbstractType
             'compound' => true,
             'constraints' => [
                 new Callback([
-                    'callback' => static function ($data, ExecutionContextInterface $context) {
+                    'callback' => static function (array $data, ExecutionContextInterface $context) {
                         if ('later' === $data['type'] && empty($data['time'])) {
                             $context->buildViolation('hg_email.messages.send_time_required')
                                      ->atPath('[time]')

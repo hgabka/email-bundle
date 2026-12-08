@@ -140,7 +140,7 @@ class EmailTemplate implements TranslatableInterface
      *
      * @return EmailTemplate
      */
-    public function setToData($toData): static
+    public function setToData(?array $toData): static
     {
         $this->toData = $toData;
 
@@ -160,7 +160,7 @@ class EmailTemplate implements TranslatableInterface
      *
      * @return EmailTemplate
      */
-    public function setCcData($ccData): static
+    public function setCcData(?array $ccData): static
     {
         $this->ccData = $ccData;
 
@@ -180,7 +180,7 @@ class EmailTemplate implements TranslatableInterface
      *
      * @return EmailTemplate
      */
-    public function setBccData($bccData): static
+    public function setBccData(?array $bccData): static
     {
         $this->bccData = $bccData;
 

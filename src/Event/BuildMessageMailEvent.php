@@ -61,7 +61,7 @@ class BuildMessageMailEvent extends Event
      *
      * @return BuildMessageMailEvent
      */
-    public function setBody($body): static
+    public function setBody(?string $body): static
     {
         $this->body = $body;
 
@@ -78,7 +78,7 @@ class BuildMessageMailEvent extends Event
      *
      * @return BuildMessageMailEvent
      */
-    public function setParams($params): static
+    public function setParams(?array $params): static
     {
         $this->params = $params;
 
