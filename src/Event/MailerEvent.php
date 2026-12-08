@@ -57,6 +57,8 @@ class MailerEvent extends Event
     }
 
     /**
+     * @param mixed $returnValue
+     *
      * @return MailerEvent
      */
     public function setReturnValue($returnValue): static
