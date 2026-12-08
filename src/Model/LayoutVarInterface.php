@@ -17,7 +17,7 @@ interface LayoutVarInterface
         ?array $params,
         ?string $locale,
         bool $webversion = false,
-    );
+    ): ?string;
 
     public function setPriority(?int $priority): self;
 
