@@ -8,7 +8,7 @@ use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
-class MailerEventSubscriber implements EventSubscriberInterface
+readonly class MailerEventSubscriber implements EventSubscriberInterface
 {
     public function __construct(protected EventDispatcherInterface $dispatcher)
     {

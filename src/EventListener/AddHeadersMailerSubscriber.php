@@ -7,7 +7,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mime\Email;
 
-class AddHeadersMailerSubscriber implements EventSubscriberInterface
+readonly class AddHeadersMailerSubscriber implements EventSubscriberInterface
 {
     public function __construct(protected MailHelper $mailHelper, protected array $headersConfig)
     {

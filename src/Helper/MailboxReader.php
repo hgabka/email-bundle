@@ -11,7 +11,7 @@ use function is_string;
 
 use const PATHINFO_BASENAME;
 
-class MailboxReader
+readonly class MailboxReader
 {
     protected Connection $handle;
 

@@ -15,7 +15,7 @@ use Hgabka\EmailBundle\Helper\SubscriptionManager;
 #[AsDoctrineListener(event: Events::postUpdate)]
 #[AsDoctrineListener(event: Events::postPersist)]
 #[AsDoctrineListener(event: Events::preRemove)]
-class SubscriberListener
+readonly class SubscriberListener
 {
     /**
      * SubscriberSubscriber constructor.

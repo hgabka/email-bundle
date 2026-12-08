@@ -7,7 +7,7 @@ use Hgabka\EmailBundle\Helper\SubscriptionManager;
 use Sonata\AdminBundle\Admin\Pool;
 use Sonata\AdminBundle\Event\ConfigureMenuEvent;
 
-class AdminMenuListener
+readonly class AdminMenuListener
 {
     /**
      * AdminMenuListener constructor.

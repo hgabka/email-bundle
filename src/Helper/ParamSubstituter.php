@@ -14,7 +14,7 @@ use function is_string;
 
 use const PHP_URL_PATH;
 
-class ParamSubstituter
+readonly class ParamSubstituter
 {
     public function __construct(
         protected RequestStack $requestStack,

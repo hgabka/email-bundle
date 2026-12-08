@@ -6,7 +6,7 @@ use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
-class Configuration implements ConfigurationInterface
+readonly class Configuration implements ConfigurationInterface
 {
     public function __construct(private ContainerBuilder $container)
     {

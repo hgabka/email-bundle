@@ -7,7 +7,7 @@ use Hgabka\EmailBundle\Event\MailBuilderEvents;
 use Hgabka\EmailBundle\Helper\RecipientManager;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
-class MessageSubscriberEventSubscriber implements EventSubscriberInterface
+readonly class MessageSubscriberEventSubscriber implements EventSubscriberInterface
 {
     /**
      * MessageSubscriberEventSubscriber constructor.

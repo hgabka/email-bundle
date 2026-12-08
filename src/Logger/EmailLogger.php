@@ -7,7 +7,7 @@ use Hgabka\EmailBundle\Entity\EmailLog;
 use Hgabka\EmailBundle\Event\MailerEvent;
 use Hgabka\EmailBundle\Helper\MailHelper;
 
-class EmailLogger
+readonly class EmailLogger
 {
     /**
      * EmailLogger constructor.
