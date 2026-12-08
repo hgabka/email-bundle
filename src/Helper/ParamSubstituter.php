@@ -190,7 +190,7 @@ class ParamSubstituter
         return $res;
     }
 
-    public function addVarChars(array|string $data)
+    public function addVarChars($data)
     {
         if (!is_array($data)) {
             return $this->addVarCharsToString($data);
