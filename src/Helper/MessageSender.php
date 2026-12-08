@@ -21,10 +21,10 @@ use Hgabka\EmailBundle\Repository\MessageRepository;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
-
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
 use function call_user_func;
 use function in_array;
 use function is_array;
@@ -98,6 +98,8 @@ class MessageSender
     }
 
     /**
+     * @param mixed $lists
+     *
      * @return mixed[]
      */
     public function getDefinedListRecipients($lists): array
@@ -160,6 +162,8 @@ class MessageSender
     }
 
     /**
+     * @param mixed $message
+     *
      * @return mixed[]
      */
     public function getRecipientsForMessage($message): array
@@ -190,6 +194,8 @@ class MessageSender
     }
 
     /**
+     * @param mixed $message
+     *
      * @return mixed[]
      */
     public function getListsForMessage($message): array
@@ -407,6 +413,8 @@ class MessageSender
     }
 
     /**
+     * @param mixed $lists
+     *
      * @return int[]|string[]
      */
     public function getDefinedRecipientLists($lists): array
@@ -471,7 +479,7 @@ class MessageSender
     }
 
     /**
-     * @param null                              $sendAt
+     * @param null $sendAt
      *
      * @throws Exception
      *

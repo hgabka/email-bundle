@@ -22,6 +22,8 @@ class MailSenderEvent extends Event
     }
 
     /**
+     * @param mixed $senderData
+     *
      * @return MailSenderEvent
      */
     public function setSenderData($senderData): static

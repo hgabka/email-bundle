@@ -3,11 +3,11 @@
 namespace Hgabka\EmailBundle\Helper;
 
 use IMAP\Connection;
-
 use stdClass;
-use function count;
 
+use function count;
 use function is_string;
+
 use const PATHINFO_BASENAME;
 
 class MailboxReader
