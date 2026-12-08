@@ -5,15 +5,19 @@ namespace Hgabka\EmailBundle\Repository;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Hgabka\EmailBundle\Entity\AbstractQueue;
+use Hgabka\EmailBundle\Entity\Attachment;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Entity\Message;
 
 /**
- * @extends EntityRepository<\Hgabka\EmailBundle\Entity\Attachment>
+ * @extends EntityRepository<Attachment>
  */
 class AttachmentRepository extends EntityRepository
 {
-    public function getByQueue(AbstractQueue $queue): mixed
+    /**
+     * @return Attachment[]
+     */
+    public function getByQueue(AbstractQueue $queue): array
     {
         return $this
             ->createQueryBuilder('a')
@@ -26,7 +30,10 @@ class AttachmentRepository extends EntityRepository
         ;
     }
 
-    public function getByTypeAndId(string $type, ?int $id, $locale = null)
+    /**
+     * @return Attachment[]
+     */
+    public function getByTypeAndId(string $type, ?int $id, ?string $locale = null): array
     {
         return
             $this
@@ -36,7 +43,7 @@ class AttachmentRepository extends EntityRepository
         ;
     }
 
-    public function deleteByTypeAndId($type, $id, $locale = null): void
+    public function deleteByTypeAndId(string $type, ?int $id, ?string $locale = null): void
     {
         $this
             ->createQueryBuilderByTypeAndId($type, $id, $locale)
@@ -46,17 +53,23 @@ class AttachmentRepository extends EntityRepository
         ;
     }
 
-    public function getByTemplate(EmailTemplate $template, $locale = null)
+    /**
+     * @return Attachment[]
+     */
+    public function getByTemplate(EmailTemplate $template, ?string $locale = null): array
     {
         return $this->getByTypeAndId(EmailTemplate::class, $template->getId(), $locale);
     }
 
-    public function getByMessage(Message $message, ?string $locale = null)
+    /**
+     * @return Attachment[]
+     */
+    public function getByMessage(Message $message, ?string $locale = null): array
     {
         return $this->getByTypeAndId(Message::class, $message->getId(), $locale);
     }
 
-    protected function createQueryBuilderByTypeAndId($type, $id, $locale): QueryBuilder
+    protected function createQueryBuilderByTypeAndId(string $type, ?int $id, ?string $locale): QueryBuilder
     {
         $qb = $this
             ->createQueryBuilder('a')
