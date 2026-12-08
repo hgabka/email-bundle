@@ -3,6 +3,7 @@
 namespace Hgabka\EmailBundle\Helper;
 
 use InvalidArgumentException;
+use Random\RandomException;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Header\Headers;
@@ -38,7 +39,7 @@ class MailHelper
         foreach ($addresses as $address) {
             try {
                 $address = Address::create($address);
-            } catch (InvalidArgumentException $e) {
+            } catch (InvalidArgumentException) {
                 continue;
             }
 
@@ -48,6 +49,9 @@ class MailHelper
         return implode($glue, $addressStrings);
     }
 
+    /**
+     * @throws RandomException
+     */
     public function generateEmbedId(): string
     {
         return bin2hex(random_bytes(16)) . '@hg_email';

@@ -73,32 +73,22 @@ class MessageSender
         $this->config = $config;
     }
 
-    public function deleteMessageFromQueue($message): void
+    public function deleteMessageFromQueue(Message $message): void
     {
-        if (!$message) {
-            return;
-        }
-
         $this->queueManager->deleteMessageFromQueue($message);
     }
 
-    public function addMessageToQueue($message): void
+    public function addMessageToQueue(Message $message): void
     {
-        if (!$message) {
-            return;
-        }
-
         $this->queueManager->addMessageToQueue($message);
         $message->setStatus(MessageStatusEnum::STATUS_FOLYAMATBAN);
         $this->updateMessageSendData($message);
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return mixed[]
      */
-    public function getDefinedListRecipients($lists): array
+    public function getDefinedListRecipients(string $lists): array
     {
         $lists = $this->getDefinedRecipientLists($lists);
 
@@ -158,11 +148,9 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
-    public function getRecipientsForMessage($message): array
+    public function getRecipientsForMessage(Message $message): array
     {
         $recs = [];
         foreach ($this->hgabkaUtils->getAvailableLocales() as $locale) {
@@ -190,11 +178,9 @@ class MessageSender
     }
 
     /**
-     * @param mixed $message
-     *
      * @return mixed[]
      */
-    public function getListsForMessage($message): array
+    public function getListsForMessage(Message $message): array
     {
         $lists = [];
         $sendLists = $message->getSendLists();
@@ -291,7 +277,7 @@ class MessageSender
         $this->queueManager->log($message, $this->forceLog);
     }
 
-    public function prepareMessage($message): void
+    public function prepareMessage(Message $message): void
     {
         $sendAt = $message->getSendAt();
         $message->setStatus(MessageStatusEnum::STATUS_KULDENDO);
@@ -303,9 +289,9 @@ class MessageSender
         }
     }
 
-    public function updateMessageSendData($message): void
+    public function updateMessageSendData(Message $message): void
     {
-        if (!$message || MessageStatusEnum::STATUS_FOLYAMATBAN !== $message->getStatus()) {
+        if (MessageStatusEnum::STATUS_FOLYAMATBAN !== $message->getStatus()) {
             return;
         }
 
@@ -364,12 +350,8 @@ class MessageSender
         return $result;
     }
 
-    public function unPrepareMessage($message): void
+    public function unPrepareMessage(Message $message): void
     {
-        if (!$message) {
-            return;
-        }
-
         $this->deleteMessageFromQueue($message);
         $message
             ->setSentMail(0)
@@ -382,7 +364,7 @@ class MessageSender
         $em->flush();
     }
 
-    public function getTos($tos, $locale = null): array
+    public function getTos(string $tos, ?string $locale = null): array
     {
         $toArray = explode("\r\n", trim($tos, "\r\n"));
 
@@ -409,11 +391,9 @@ class MessageSender
     }
 
     /**
-     * @param mixed $lists
-     *
      * @return int[]|string[]
      */
-    public function getDefinedRecipientLists($lists): array
+    public function getDefinedRecipientLists(string $lists): array
     {
         $recipientsConfig = $this->config['pre_defined_message_recipients'];
         $lists = explode("\r\n", $lists);
@@ -425,7 +405,7 @@ class MessageSender
         return array_intersect(array_keys($recipientsConfig), $lists);
     }
 
-    public function sendMessages($limit = null): array
+    public function sendMessages(?int $limit = null): array
     {
         if (empty($limit)) {
             $limit = $this->config['send_limit'];
@@ -475,11 +455,9 @@ class MessageSender
     }
 
     /**
-     * @param null $sendAt
-     *
      * @throws Exception
      */
-    public function enqueueTemplateMessage(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null, $sendAt = null, bool $campaign = false): bool|array
+    public function enqueueTemplateMessage(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null, ?DateTimeImmutable $sendAt = null, bool $campaign = false): bool|array
     {
         $messages = $this->mailBuilder->createTemplateMessage($class, $params, $sendParams, $locale, false);
 
