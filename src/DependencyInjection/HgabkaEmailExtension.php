@@ -123,16 +123,8 @@ class HgabkaEmailExtension extends Extension implements PrependExtensionInterfac
 
     protected function configureTwigBundle(ContainerBuilder $container): void
     {
-        foreach (array_keys($container->getExtensions()) as $name) {
-            switch ($name) {
-                case 'twig':
-                    $container->prependExtensionConfig(
-                        $name,
-                        ['form_themes' => [$this->formTypeTemplate]]
-                    );
-
-                    break;
-            }
+        if ($container->hasExtension('twig')) {
+            $container->prependExtensionConfig('twig', ['form_themes' => [$this->formTypeTemplate]]);
         }
     }
 }

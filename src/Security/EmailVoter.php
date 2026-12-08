@@ -49,16 +49,15 @@ class EmailVoter extends Voter
     {
         $user = $token->getUser();
 
-        switch ($attribute) {
-            case self::EDIT:
-                if ($subject instanceof EmailTemplate) {
-                    $type = $this->templateTypeManager->getTemplateType($subject->getType());
-                    if ($type && !$type->isPublic()) {
-                        return false;
-                    }
+        if (self::EDIT === $attribute) {
+            if ($subject instanceof EmailTemplate) {
+                $type = $this->templateTypeManager->getTemplateType($subject->getType());
+                if ($type && !$type->isPublic()) {
+                    return false;
                 }
+            }
 
-                return $this->canEdit($subject, $token);
+            return $this->canEdit($subject, $token);
         }
 
         throw new LogicException('This code should not be reached!');
