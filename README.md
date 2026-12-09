@@ -237,3 +237,7 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 ## 8.8.1
 
 - Több szolgáltatásosztály `readonly class` lett; `switch` helyett `match`/`if` (`EmailVoter`, twig prepend).
+
+## 8.9.4
+
+- Nincs funkcionális változás: a bundle-ök közös verziót kaptak. Minimum: `hgabka/utils-bundle` ^8.9.4, `hgabka/media-bundle` ^8.9.4.
