@@ -157,7 +157,7 @@ class MessageAdminController extends CRUDController
         $formView = $form->createView();
         $this->setFormTheme($formView, $this->admin->getFormTheme());
 
-        return $this->renderWithExtraParams('@HgabkaEmail/Admin/Message/prepare.html.twig', [
+        return $this->render('@HgabkaEmail/Admin/Message/prepare.html.twig', [
             'action' => 'prepare',
             'form' => $formView,
             'object' => $existingObject,
@@ -248,7 +248,7 @@ class MessageAdminController extends CRUDController
         $formView = $form->createView();
         $this->setFormTheme($formView, $this->admin->getFormTheme());
 
-        return $this->renderWithExtraParams('@HgabkaEmail/Admin/Message/testmail.html.twig', [
+        return $this->render('@HgabkaEmail/Admin/Message/testmail.html.twig', [
             'form' => $formView,
             'object' => $existingObject,
             'action' => 'testmail',
