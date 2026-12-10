@@ -17,6 +17,9 @@ class BuildMessageMailEvent extends Event
 
     protected ?string $body = null;
 
+    /**
+     * @var null|array<string, mixed>
+     */
     protected ?array $params = null;
 
     protected ?string $locale = null;
@@ -57,11 +60,17 @@ class BuildMessageMailEvent extends Event
         return $this;
     }
 
+    /**
+     * @return null|array<string, mixed>
+     */
     public function getParams(): ?array
     {
         return $this->params;
     }
 
+    /**
+     * @param null|array<string, mixed> $params
+     */
     public function setParams(?array $params): static
     {
         $this->params = $params;

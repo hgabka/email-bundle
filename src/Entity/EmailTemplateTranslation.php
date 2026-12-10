@@ -16,8 +16,11 @@ class EmailTemplateTranslation implements TranslationInterface
 {
     use TranslationTrait;
 
+    /**
+     * @var Collection<int, Attachment>
+     */
     #[ORM\OneToMany(targetEntity: Attachment::class, mappedBy: 'template')]
-    protected Collection|array|null $attachments = null;
+    protected Collection $attachments;
 
     /**
      * @Hgabka\Translatable(targetEntity="Hgabka\EmailBundle\Entity\EmailTemplate")
@@ -132,12 +135,18 @@ class EmailTemplateTranslation implements TranslationInterface
         return $this;
     }
 
-    public function getAttachments(): Collection|array|null
+    /**
+     * @return Collection<int, Attachment>
+     */
+    public function getAttachments(): Collection
     {
         return $this->attachments;
     }
 
-    public function setAttachments(Collection|array|null $attachments): self
+    /**
+     * @param Collection<int, Attachment> $attachments
+     */
+    public function setAttachments(Collection $attachments): self
     {
         $this->attachments = $attachments;
 

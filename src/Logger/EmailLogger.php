@@ -34,6 +34,6 @@ readonly class EmailLogger
 
         $em = $this->doctrine->getManager();
         $em->persist($model);
-        $em->flush($model);
+        $em->flush();
     }
 }

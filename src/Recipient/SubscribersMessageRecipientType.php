@@ -76,22 +76,28 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         return $this->subscriptionEnabled;
     }
 
+    /**
+     * @return null|array<int|string, mixed>
+     */
     public function getParams(): ?array
     {
         if (is_array($this->params)) {
-            $this->params['addUnsubscribe'] = array_key_exists('addUnsubscribe', $this->params) ? (bool) $this->params['addUnsubscribe'] : false;
+            $this->params['addUnsubscribe'] = array_key_exists('addUnsubscribe', $this->params) && (bool) $this->params['addUnsubscribe'];
         }
 
         return $this->params;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getMessageVariables(): array
     {
         return [];
     }
 
     /**
-     * @return mixed[]
+     * @return array<int|string, mixed>
      */
     public function getParamDefaults(): array
     {
@@ -106,6 +112,9 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         return $defaults;
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public function alterHtmlBody(string $html, array $params, ?string $locale): string
     {
         $unsub = $this->getParams()['addUnsubscribe'] ?? null;
@@ -123,6 +132,9 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         return '@HgabkaEmail/Admin/Message/subscriber_recipient_form.html.twig';
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     protected function computeRecipients(): array
     {
         $lists = $this->getParams()['list'] ?? null;

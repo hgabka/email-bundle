@@ -10,6 +10,9 @@ interface LayoutVarInterface
 
     public function getLabel(): ?string;
 
+    /**
+     * @param null|array<string, mixed> $params
+     */
     public function getValue(
         ?string $layoutHtml,
         ?string $bodyHtml,
@@ -23,6 +26,9 @@ interface LayoutVarInterface
 
     public function getPriority(): ?int;
 
+    /**
+     * @param null|array<string, mixed> $params
+     */
     public function isEnabled(
         ?string $layoutHtml,
         ?string $bodyHtml,

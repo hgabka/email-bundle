@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Exception;
 use Hgabka\EmailBundle\Entity\Attachment;
+use Hgabka\EmailBundle\Entity\EmailCampaign;
 use Hgabka\EmailBundle\Entity\EmailQueue;
 use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageQueue;
@@ -29,6 +30,9 @@ use function is_array;
 
 class MessageSender
 {
+    /**
+     * @var null|array<string, mixed>
+     */
     protected ?array $config = null;
 
     protected ?bool $forceLog = false;
@@ -59,11 +63,17 @@ class MessageSender
         return $this;
     }
 
+    /**
+     * @return null|array<string, mixed>
+     */
     public function getConfig(): ?array
     {
         return $this->config;
     }
 
+    /**
+     * @param array<string, mixed> $config
+     */
     public function setConfig(array $config): void
     {
         $this->config = $config;
@@ -143,11 +153,17 @@ class MessageSender
         }
     }
 
+    /**
+     * @return array{total: int, sent: int, fail: int}
+     */
     public function sendEmailQueue(?int $limit = null): array
     {
         return $this->queueManager->sendEmails($limit);
     }
 
+    /**
+     * @return array{total: int, sent: int, fail: int}
+     */
     public function sendMessageQueue(?int $limit = null): array
     {
         $this->prepareMessages();
@@ -174,7 +190,7 @@ class MessageSender
     }
 
     /**
-     * @return mixed[]
+     * @return array<string, string>
      */
     public function getDefinedRecipientListChoices(): array
     {
@@ -193,9 +209,14 @@ class MessageSender
     }
 
     /**
+     * @param array<string, mixed> $params
+     * @param array<string, mixed> $sendParams
+     *
      * @throws Exception
+     *
+     * @return false|list<array{message: Email, locale: string}>
      */
-    public function enqueueTemplateMessage(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null, ?DateTimeImmutable $sendAt = null, bool $campaign = false): bool|array
+    public function enqueueTemplateMessage(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null, ?DateTimeImmutable $sendAt = null, bool|EmailCampaign $campaign = false): array|false
     {
         $messages = $this->mailBuilder->createTemplateMessage($class, $params, $sendParams, $locale, false);
 
@@ -212,10 +233,16 @@ class MessageSender
         return $messages;
     }
 
+    /**
+     * @param array<string, mixed> $params
+     * @param array<string, mixed> $sendParams
+     *
+     * @throws Exception
+     */
     public function sendTemplateMail(EmailTemplateTypeInterface|string $class, array $params = [], array $sendParams = [], ?string $locale = null): int|false
     {
         if ($this->config['force_queueing']) {
-            $queued = $this->enqueueTemplateMessage($class, $params, $sendParams, $locale, null);
+            $queued = $this->enqueueTemplateMessage($class, $params, $sendParams, $locale);
 
             return is_array($queued) ? count($queued) : false;
         }
@@ -236,7 +263,7 @@ class MessageSender
                 $event
                     ->setException($e)
                     ->setClass($class)
-                    ->setEmail(!empty($messageData['message']) && $messageData['message'] instanceof Email ? $messageData['message'] : null)
+                    ->setEmail($messageData['message'])
                 ;
 
                 $this->eventDispatcher->dispatch($event, MailSenderEvents::EXCEPTION);
@@ -247,7 +274,7 @@ class MessageSender
     }
 
     /**
-     * @return mixed[]
+     * @return array<int|string, int>
      */
     public function getSendDataForMessage(Message $message): array
     {

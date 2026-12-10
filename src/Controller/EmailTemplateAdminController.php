@@ -2,8 +2,10 @@
 
 namespace Hgabka\EmailBundle\Controller;
 
+use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Form\EmailTemplateRecipientsType;
 use Hgabka\EmailBundle\Helper\RecipientManager;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -11,6 +13,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
 
+/**
+ * @extends CRUDController<EmailTemplate>
+ */
 class EmailTemplateAdminController extends CRUDController
 {
     protected FormFactoryInterface $formFactory;
@@ -32,18 +37,16 @@ class EmailTemplateAdminController extends CRUDController
         $existingObject = $this->admin->getObject($id);
 
         $this->admin->setSubject($existingObject);
-        $fieldName = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'fieldType') . 'Data';
+        $fieldName = RequestHelper::get($request, 'fieldType') . 'Data';
 
-        $type = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'type');
-        $recType = $recipientManager->getTemplateRecipientType($type);
-
+        $type = RequestHelper::get($request, 'type');
         $builder = $this
             ->formFactory
-            ->createNamedBuilder(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'name'))
+            ->createNamedBuilder(RequestHelper::get($request, 'name'))
             ->add($fieldName, EmailTemplateRecipientsType::class, [
                 'admin' => $this->admin,
                 'template_type' => $this->admin->getSubject()->getType(),
-                'recipients_type' => \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'fieldtype'),
+                'recipients_type' => RequestHelper::get($request, 'fieldtype'),
             ])
         ;
 

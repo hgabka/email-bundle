@@ -43,6 +43,9 @@ abstract class AbstractLayoutVar implements LayoutVarInterface
         return $this->translator->trans($label);
     }
 
+    /**
+     * @param null|array<string, mixed> $params
+     */
     public function getValue(
         ?string $layoutHtml,
         ?string $bodyHtml,
@@ -66,6 +69,9 @@ abstract class AbstractLayoutVar implements LayoutVarInterface
         return $this;
     }
 
+    /**
+     * @param null|array<string, mixed> $params
+     */
     public function isEnabled(
         ?string $layoutHtml,
         ?string $bodyHtml,

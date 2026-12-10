@@ -87,9 +87,12 @@ class MessageRecipientsType extends AbstractType
         return 'message_recipients';
     }
 
-    protected function addRecipientType($name, FormInterface $form, $type, $params = null): void
+    /**
+     * @param null|array<string, mixed> $params
+     */
+    protected function addRecipientType(int|string|null $name, FormInterface $form, ?string $type, ?array $params = null): void
     {
-        /** @var MessageRecipientTypeInterface $recType */
+        /** @var null|MessageRecipientTypeInterface $recType */
         $recType = $this->manager->getMessageRecipientType($type);
         if (!$recType) {
             return;
@@ -98,11 +101,9 @@ class MessageRecipientsType extends AbstractType
             $recType->setParams($params);
         }
 
-        $builder = $this->manager->createMessageRecipientTypeFormBuilder($name ?? uniqid('rectype_'), $type);
-        if ($builder) {
-            $form
-                ->add($builder->getForm())
-            ;
-        }
+        $builder = $this->manager->createMessageRecipientTypeFormBuilder((string) ($name ?? uniqid('rectype_')), $type);
+        $form
+            ->add($builder->getForm())
+        ;
     }
 }

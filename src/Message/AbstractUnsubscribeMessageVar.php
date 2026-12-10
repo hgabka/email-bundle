@@ -29,5 +29,7 @@ abstract class AbstractUnsubscribeMessageVar extends AbstractMessageVar
                 return true;
             }
         }
+
+        return false;
     }
 }

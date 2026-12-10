@@ -17,11 +17,20 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
 {
     protected ?MailBuilder $builder = null;
 
+    /**
+     * @var null|array<int|string, mixed>
+     */
     protected ?array $params = null;
 
+    /**
+     * @var null|array<string, mixed>
+     */
     protected ?array $staticParams = null;
 
-    protected string|array|null $recipients = null;
+    /**
+     * @var null|array<int|string, mixed>
+     */
+    protected ?array $recipients = null;
 
     protected ?RecipientManager $manager = null;
 
@@ -35,11 +44,17 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         $this->translator = $translator;
     }
 
+    /**
+     * @return null|array<int|string, mixed>
+     */
     public function getParams(): ?array
     {
         return $this->params;
     }
 
+    /**
+     * @param array<int|string, mixed> $params
+     */
     public function setParams(array $params): void
     {
         $this->params = $params;
@@ -65,28 +80,36 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         $this->manager = $manager;
     }
 
-    public function createRecipients(): string|array
+    /**
+     * @return array<int|string, mixed>
+     */
+    public function createRecipients(): array
     {
         $recipients = $this->computeRecipients();
-        if (!empty($recipients)) {
-            if (!is_array($recipients) || !is_int(key($recipients))) {
-                if (isset($recipients['to'])) {
-                    return [$recipients];
-                }
+        if (empty($recipients)) {
+            return [];
+        }
 
-                $recipients = [['to' => $recipients, 'locale' => null]];
+        if (!is_array($recipients) || !is_int(key($recipients))) {
+            if (isset($recipients['to'])) {
+                return [$recipients];
             }
 
-            foreach ($recipients as &$recipient) {
-                if (!array_key_exists('to', $recipient)) {
-                    $recipient = ['to' => $recipient, 'locale' => null];
-                }
+            $recipients = [['to' => $recipients, 'locale' => null]];
+        }
+
+        foreach ($recipients as &$recipient) {
+            if (!array_key_exists('to', $recipient)) {
+                $recipient = ['to' => $recipient, 'locale' => null];
             }
         }
 
         return $recipients;
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public function getRecipients(): array
     {
         if (null === $this->recipients) {
@@ -100,7 +123,7 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
     {
         $recipients = $this->getRecipients();
 
-        return !is_array($recipients) ? 0 : count($recipients);
+        return count($recipients);
     }
 
     public function addFormFields(FormBuilderInterface $formBuilder): void
@@ -122,11 +145,17 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         $this->priority = $priority;
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public function getStaticParams(): array
     {
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $staticParams
+     */
     public function setStaticParams(array $staticParams): static
     {
         $this->staticParams = $staticParams;
@@ -140,21 +169,35 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return $this->getStaticParams()[$name] ?? null;
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public function getParamDefaults(): array
     {
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public function alterHtmlBody(string $html, array $params, ?string $locale): string
     {
         return $html;
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public function getVariableValues(array $params): array
     {
         return [];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getMessageVariables(): array
     {
         return [];
@@ -165,6 +208,9 @@ abstract class AbstractRecipientType implements RecipientTypeInterface
         return null;
     }
 
+    /**
+     * @return array<int|string, mixed>|string
+     */
     abstract protected function computeRecipients(): array|string;
 
     protected function getRecipientDisplay(mixed $recipient): mixed

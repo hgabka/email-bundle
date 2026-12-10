@@ -18,6 +18,9 @@ class EmailLayout implements TranslatableInterface
 {
     use TimestampableEntity;
 
+    /**
+     * @use TranslatableTrait<EmailLayoutTranslation>
+     */
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -25,16 +28,24 @@ class EmailLayout implements TranslatableInterface
     #[ORM\Column(type: 'integer')]
     protected ?int $id = null;
 
-    #[ORM\OneToMany(targetEntity: EmailTemplate::class, cascade: ['all'], mappedBy: 'layout', orphanRemoval: true)]
+    /**
+     * @var Collection<int, EmailTemplate>
+     */
+    #[ORM\OneToMany(targetEntity: EmailTemplate::class, mappedBy: 'layout', cascade: ['all'], orphanRemoval: true)]
     #[Assert\Valid]
-    protected Collection|array|null $templates = null;
+    protected Collection $templates;
 
-    #[ORM\OneToMany(targetEntity: Message::class, cascade: ['all'], mappedBy: 'layout', orphanRemoval: true)]
+    /**
+     * @var Collection<int, Message>
+     */
+    #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'layout', cascade: ['all'], orphanRemoval: true)]
     #[Assert\Valid]
-    protected Collection|array|null $messages = null;
+    protected Collection $messages;
 
     /**
      * @Hgabka\Translations(targetEntity="Hgabka\EmailBundle\Entity\EmailLayoutTranslation")
+     *
+     * @var null|array<int|string, EmailLayoutTranslation>|Collection<int|string, EmailLayoutTranslation>
      */
     #[Hgabka\Translations(targetEntity: EmailLayoutTranslation::class)]
     protected Collection|array|null $translations = null;

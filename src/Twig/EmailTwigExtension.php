@@ -13,6 +13,9 @@ use Hgabka\EmailBundle\Helper\SubscriptionManager;
 use Hgabka\EmailBundle\Helper\TemplateTypeManager;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
+use Twig\Error\LoaderError;
+use Twig\Error\RuntimeError;
+use Twig\Error\SyntaxError;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
 use Twig\TwigFunction;
@@ -77,6 +80,11 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
         ];
     }
 
+    /**
+     * @throws LoaderError
+     * @throws RuntimeError
+     * @throws SyntaxError
+     */
     public function renderTemplateUsableVars(Environment $environment, EmailTemplate $template): string
     {
         $type = $this->templateTypeManager->getTemplateType($template->getType());
@@ -96,6 +104,11 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
         return $environment->render('@HgabkaEmail/Admin/_usable_vars.html.twig', ['vars' => $vars]);
     }
 
+    /**
+     * @throws LoaderError
+     * @throws RuntimeError
+     * @throws SyntaxError
+     */
     public function renderMessageUsableVars(Environment $environment, ?Message $message = null): string
     {
         $vars = array_flip($this->mailBuilder->getMessageVars($message));
@@ -105,6 +118,11 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
         return $environment->render('@HgabkaEmail/Admin/_usable_vars.html.twig', ['vars' => $vars]);
     }
 
+    /**
+     * @throws LoaderError
+     * @throws RuntimeError
+     * @throws SyntaxError
+     */
     public function renderLayoutUsableVars(Environment $environment): string
     {
         $vars = $this->layoutManager->getVariables();

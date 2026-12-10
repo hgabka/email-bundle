@@ -14,6 +14,9 @@ use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
+/**
+ * @extends AbstractAdmin<EmailLayout>
+ */
 class EmailLayoutAdmin extends AbstractAdmin
 {
     protected ?MailBuilder $mailBuilder = null;
@@ -37,7 +40,7 @@ class EmailLayoutAdmin extends AbstractAdmin
 
     public function toString(object $object): string
     {
-        return $this->trans('hg_email.label.message_list', ['%name%' => (string) $object->getName()]);
+        return $this->getTranslator()->trans('hg_email.label.message_list', ['%name%' => (string) $object->getName()]);
     }
 
     protected function configureDefaultSortValues(array &$sortValues): void
@@ -55,9 +58,7 @@ class EmailLayoutAdmin extends AbstractAdmin
      */
     protected function configureDashboardActions(array $actions): array
     {
-        $actions = $this->mailBuilder->layoutsEditable() ? parent::onfigureDashboardActions($actions) : [];
-
-        return $actions;
+        return $this->mailBuilder->layoutsEditable() ? parent::configureDashboardActions($actions) : [];
     }
 
     protected function configureRoutes(RouteCollectionInterface $collection): void

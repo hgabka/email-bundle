@@ -2,7 +2,6 @@
 
 namespace Hgabka\EmailBundle\Model;
 
-use Doctrine\ORM\Mapping\Driver\AttributeReader;
 use Hgabka\EmailBundle\Annotation\TemplateVar;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Helper\MessageSender;
@@ -25,6 +24,9 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 
     protected string $comment = '';
 
+    /**
+     * @var array<string, array<string, mixed>>
+     */
     protected array $variables = [];
 
     protected string $defaultSubject = '';
@@ -32,6 +34,8 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
     protected string $defaultTextContent = '';
 
     protected string $defaultHtmlContent = '';
+
+    protected ?string $htmlContent = null;
 
     protected ?string $defaultFromName = null;
 
@@ -43,6 +47,9 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 
     protected ?MessageSender $messageSender = null;
 
+    /**
+     * @var null|array<string, array<string, mixed>>
+     */
     protected ?array $variableCache = null;
 
     protected ?string $locale = null;
@@ -104,6 +111,9 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this;
     }
 
+    /**
+     * @return null|array<string, array<string, mixed>>
+     */
     public function getVariables(): ?array
     {
         if (empty($this->variableCache)) {
@@ -154,6 +164,9 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this->variableCache;
     }
 
+    /**
+     * @return null|array<string, array<string, mixed>>
+     */
     public function getVariableValues(): ?array
     {
         $vars = [];
@@ -209,6 +222,9 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this;
     }
 
+    /**
+     * @return null|array<int|string, mixed>
+     */
     public function getDefaultRecipients(): ?array
     {
         return [];
@@ -249,12 +265,18 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return null;
     }
 
-    public function getDefaultCc(): mixed
+    /**
+     * @return null|array<int|string, mixed>
+     */
+    public function getDefaultCc(): ?array
     {
         return null;
     }
 
-    public function getDefaultBcc(): mixed
+    /**
+     * @return null|array<int|string, mixed>
+     */
+    public function getDefaultBcc(): ?array
     {
         return null;
     }
@@ -283,6 +305,9 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this;
     }
 
+    /**
+     * @param null|array<string, mixed> $paramArray
+     */
     public function setParameters(?array $paramArray): self
     {
         if (!empty($paramArray)) {
@@ -299,6 +324,10 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return $this;
     }
 
+    /**
+     * @param array<string, mixed> $paramArray
+     * @param array<string, mixed> $sendParams
+     */
     public function send(array $paramArray = [], array $sendParams = [], ?string $locale = null): int|false
     {
         $this->setParameters($paramArray);
@@ -310,6 +339,13 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
     {
     }
 
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $name
+     *
+     * @return null|T
+     */
     protected function getPropertyAnnotation(ReflectionProperty $property, string $name): ?object
     {
         $attributes = $property->getAttributes($name);
@@ -324,11 +360,15 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return null;
     }
 
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $name
+     *
+     * @return null|T
+     */
     protected function getMethodAnnotation(ReflectionMethod $method, string $name): ?object
     {
-        $reader = new AttributeReader();
-        $annotations = $reader->getMethodAttributes($method);
-
         $attributes = $method->getAttributes($name);
 
         if (!empty($attributes)) {
@@ -350,7 +390,10 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return Container::underscore(str_replace(['Email', 'Template', 'Type'], '', $class));
     }
 
-    protected function trans($id, array $params = [], string $domain = 'messages'): string
+    /**
+     * @param array<string, mixed> $params
+     */
+    protected function trans(string $id, array $params = [], string $domain = 'messages'): string
     {
         return $this->translator->trans($id, $params, $domain, $this->locale);
     }

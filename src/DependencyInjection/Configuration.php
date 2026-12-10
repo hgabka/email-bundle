@@ -2,9 +2,12 @@
 
 namespace Hgabka\EmailBundle\DependencyInjection;
 
+use LogicException;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+
+use function is_string;
 
 readonly class Configuration implements ConfigurationInterface
 {
@@ -79,7 +82,7 @@ readonly class Configuration implements ConfigurationInterface
                       ->end()
                 ->end()
                 ->enumNode('template_var_reader_type')->values(['annotation', 'attribute'])->defaultValue('attribute')->end()
-                ->scalarNode('layout_file')->defaultValue($this->container->getParameter('kernel.project_dir') . '/var/layout/%locale%/email_layout.html')->end()
+                ->scalarNode('layout_file')->defaultValue($this->getStringParameter('kernel.project_dir') . '/var/layout/%locale%/email_layout.html')->end()
                 ->arrayNode('message_extra_parameters')
                     ->useAttributeAsKey('name')
                     ->prototype('scalar')->end()
@@ -107,7 +110,7 @@ readonly class Configuration implements ConfigurationInterface
                 ->integerNode('send_limit')->defaultValue(50)->end()
                 ->integerNode('max_retries')->defaultValue(20)->end()
                 ->booleanNode('message_logging')->defaultTrue()->end()
-                ->scalarNode('log_path')->defaultValue($this->container->getParameter('kernel.logs_dir') . '/message')->end()
+                ->scalarNode('log_path')->defaultValue($this->getStringParameter('kernel.logs_dir') . '/message')->end()
                 ->booleanNode('use_email_logging')->defaultTrue()->end()
                 ->integerNode('delete_sent_messages_after')->defaultValue(2)->end()
                 ->arrayNode('redirect')
@@ -154,5 +157,16 @@ readonly class Configuration implements ConfigurationInterface
         ;
 
         return $treeBuilder;
+    }
+
+    private function getStringParameter(string $name): string
+    {
+        $value = $this->container->getParameter($name);
+
+        if (!is_string($value)) {
+            throw new LogicException(sprintf('The "%s" container parameter must be a string.', $name));
+        }
+
+        return $value;
     }
 }

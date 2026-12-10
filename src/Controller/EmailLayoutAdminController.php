@@ -2,11 +2,15 @@
 
 namespace Hgabka\EmailBundle\Controller;
 
+use Hgabka\EmailBundle\Entity\EmailLayout;
 use Hgabka\EmailBundle\Helper\MailBuilder;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * @extends CRUDController<EmailLayout>
+ */
 class EmailLayoutAdminController extends CRUDController
 {
     /**

@@ -15,6 +15,7 @@ use Hgabka\EmailBundle\Helper\RecipientManager;
 use Hgabka\EmailBundle\Recipient\DefaultMessageRecipientType;
 use Hgabka\EmailBundle\Recipient\GeneralMessageRecipientType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use Hgabka\UtilsBundle\Helper\RequestHelper;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,11 +23,15 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @extends CRUDController<Message>
+ */
 class MessageAdminController extends CRUDController
 {
     protected ManagerRegistry $doctrine;
@@ -64,17 +69,17 @@ class MessageAdminController extends CRUDController
         if (!$request->isXmlHttpRequest()) {
             throw $this->createNotFoundException();
         }
-        $fieldName = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'fieldType') . 'Data';
+        $fieldName = RequestHelper::get($request, 'fieldType') . 'Data';
 
-        $type = \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'type');
+        $type = RequestHelper::get($request, 'type');
         $recType = $recipientManager->getMessageRecipientType($type);
 
         $builder = $this
             ->formFactory
-            ->createNamedBuilder(\Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'name'))
+            ->createNamedBuilder(RequestHelper::get($request, 'name'))
             ->add($fieldName, MessageRecipientsType::class, [
                 'admin' => $this->admin,
-                'recipients_type' => \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'fieldtype'),
+                'recipients_type' => RequestHelper::get($request, 'fieldtype'),
             ])
         ;
 
@@ -101,17 +106,17 @@ class MessageAdminController extends CRUDController
             return $this->createNotFoundException();
         }
 
-        parse_str($request->request->get('data'), $data);
-        $toData = $data[$request->request->get('name')]['toData'] ?? [];
+        parse_str($request->request->getString('data'), $data);
+        $toData = $data[$request->request->getString('name')]['toData'] ?? [];
 
-        $message = (new Message())->setToData($toData);
+        $message = new Message()->setToData($toData);
 
         return $this->render('@HgabkaEmail/Admin/Message/render_usable_vars.html.twig', [
             'message' => $message,
         ]);
     }
 
-    public function prepareAction(Request $request, MessageSender $sender, $id): Response
+    public function prepareAction(Request $request, MessageSender $sender, int|string $id): Response
     {
         $existingObject = $this->admin->getObject($id);
 
@@ -160,7 +165,7 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
-    public function unprepareAction(Request $request, MessageSender $sender, $id): RedirectResponse
+    public function unprepareAction(MessageSender $sender, int|string $id): RedirectResponse
     {
         $existingObject = $this->admin->getObject($id);
 
@@ -188,6 +193,11 @@ class MessageAdminController extends CRUDController
         return $this->redirectToList();
     }
 
+    /**
+     * @param mixed $id
+     *
+     * @throws TransportExceptionInterface
+     */
     public function testmailAction(Request $request, MailBuilder $mailBuilder, RecipientManager $recipientManager, HgabkaUtils $hgabkaUtils, MailerInterface $mailer, $id): Response
     {
         $existingObject = $this->admin->getObject($id);
@@ -245,9 +255,9 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
-    public function webversionAction(Request $request, HgabkaUtils $utils, RecipientManager $recipientManager, MailBuilder $mailBuilder, $id): bool|Response
+    public function webversionAction(HgabkaUtils $utils, RecipientManager $recipientManager, MailBuilder $mailBuilder, int|string $id): bool|Response
     {
-        /** @var Message $existingObject */
+        /** @var null|Message $existingObject */
         $existingObject = $this->admin->getObject($id);
 
         if (!$existingObject) {
@@ -255,26 +265,22 @@ class MessageAdminController extends CRUDController
         }
         $this->admin->checkAccess('edit', $existingObject);
 
-        $toName = 'Teszt címzett';
-        $toEmail = 'test@test.com';
-
-        $to = empty($toName) ? new Address($toEmail) : new Address($toEmail, $toName);
+        $to = new Address('test@test.com', 'Teszt címzett');
         $recType = $recipientManager->getMessageRecipientType(DefaultMessageRecipientType::class);
         if (!$recType) {
             return false;
         }
-        $recType->setParams($params['typeParams'] ?? []);
-        if (!isset($params['vars'])) {
-            $params['vars'] = [];
-        }
+        $recType->setParams([]);
+        $params = ['vars' => []];
 
         ['bodyHtml' => $bodyHtml] = $mailBuilder->createMessageMail($existingObject, $to, $utils->getCurrentLocale(), true, $params, $recType, false, true);
 
         return new Response($bodyHtml);
     }
 
-    public function copyAction(Request $request, HgabkaUtils $utils, $id): RedirectResponse
+    public function copyAction(HgabkaUtils $utils, int|string $id): RedirectResponse
     {
+        /** @var null|Message $existingObject */
         $existingObject = $this->admin->getObject($id);
 
         if (!$existingObject) {
@@ -340,7 +346,7 @@ class MessageAdminController extends CRUDController
      */
     protected function redirectTo(Request $request, object $object): RedirectResponse
     {
-        if (null !== \Hgabka\UtilsBundle\Helper\RequestHelper::get($request, 'btn_update_and_prepare')) {
+        if (null !== RequestHelper::get($request, 'btn_update_and_prepare')) {
             return $this->redirect($this->admin->generateObjectUrl('prepare', $object));
         }
 

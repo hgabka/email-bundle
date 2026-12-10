@@ -6,9 +6,13 @@ use Doctrine\Bundle\DoctrineBundle\Registry;
 use Hgabka\EmailBundle\Entity\EmailQueue;
 use Hgabka\EmailBundle\Entity\MessageQueue;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
+use Hgabka\EmailBundle\Exception\MailboxException;
 
 class BounceChecker
 {
+    /**
+     * @var null|array<string, mixed>
+     */
     protected ?array $config = null;
 
     /**
@@ -18,11 +22,17 @@ class BounceChecker
     {
     }
 
+    /**
+     * @return null|array<string, mixed>
+     */
     public function getConfig(): ?array
     {
         return $this->config;
     }
 
+    /**
+     * @param array<string, mixed> $config
+     */
     public function setConfig(array $config): static
     {
         $this->config = $config;
@@ -30,11 +40,11 @@ class BounceChecker
         return $this;
     }
 
-    public function checkBounces(): ?int
+    /**
+     * @throws MailboxException
+     */
+    public function checkBounces(): int
     {
-        if (!$this->mailReader) {
-            return null;
-        }
         $count = 0;
         $messages = $this->mailReader->getMessages();
 

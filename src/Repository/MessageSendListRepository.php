@@ -5,9 +5,10 @@ namespace Hgabka\EmailBundle\Repository;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageList;
+use Hgabka\EmailBundle\Entity\MessageSendList;
 
 /**
- * @extends EntityRepository<\Hgabka\EmailBundle\Entity\MessageSendList>
+ * @extends EntityRepository<MessageSendList>
  */
 class MessageSendListRepository extends EntityRepository
 {
@@ -23,7 +24,7 @@ class MessageSendListRepository extends EntityRepository
         ;
     }
 
-    public function findForMessageAndList(Message $message, MessageList $list): mixed
+    public function findForMessageAndList(Message $message, MessageList $list): ?MessageSendList
     {
         return $this
             ->createQueryBuilder('l')

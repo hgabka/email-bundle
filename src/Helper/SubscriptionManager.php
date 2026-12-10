@@ -3,7 +3,7 @@
 namespace Hgabka\EmailBundle\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
-use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Hgabka\EmailBundle\Entity\MessageList;
 use Hgabka\EmailBundle\Entity\MessageListSubscription;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
@@ -28,7 +28,10 @@ class SubscriptionManager
         $this->editableLists = $editableLists;
     }
 
-    public function addSubscriberToLists(MessageSubscriber $subscriber, ArrayCollection|array|MessageList|int|string|null $lists = null, bool $withFlush = true): void
+    /**
+     * @param null|array<int|string, int|MessageList|string>|Collection<int, MessageList>|int|MessageList|string $lists
+     */
+    public function addSubscriberToLists(MessageSubscriber $subscriber, Collection|array|MessageList|int|string|null $lists = null, bool $withFlush = true): void
     {
         $em = $this->doctrine->getManager();
         $subscrRepo = $em->getRepository(MessageListSubscription::class);
@@ -65,7 +68,7 @@ class SubscriptionManager
                 ->setParameter('subscr', $subscriber)
             ;
 
-            if (!empty($lists)) {
+            if (!$lists->isEmpty()) {
                 $qb
                     ->andWhere('l.list NOT IN (:lists)')
                     ->setParameter('lists', $this->getListsFromParams($lists))
@@ -81,6 +84,9 @@ class SubscriptionManager
         $this->addSubscriberToLists($subscriber, $lists, $withFlush);
     }
 
+    /**
+     * @return list<MessageList>
+     */
     public function getListsForSubscriber(MessageSubscriber $subscriber): array
     {
         return
@@ -97,7 +103,10 @@ class SubscriptionManager
         ;
     }
 
-    public function createSubscription(string $email, ?string $name = null, ?string $locale = null, ArrayCollection|array|MessageList|int|string|null $lists = null): void
+    /**
+     * @param null|array<int|string, int|MessageList|string>|Collection<int, MessageList>|int|MessageList|string $lists
+     */
+    public function createSubscription(string $email, ?string $name = null, ?string $locale = null, Collection|array|MessageList|int|string|null $lists = null): void
     {
         $em = $this->doctrine->getManager();
         $existing = $em->getRepository(MessageSubscriber::class)->findOneBy(['email' => $email]);
@@ -115,7 +124,10 @@ class SubscriptionManager
         $this->addSubscriberToLists($existing, $lists);
     }
 
-    public function deleteSubscription(string $email, ArrayCollection|array|MessageList|int|string|null $lists = null): void
+    /**
+     * @param null|array<int|string, int|MessageList|string>|Collection<int, MessageList>|int|MessageList|string $lists
+     */
+    public function deleteSubscription(string $email, Collection|array|MessageList|int|string|null $lists = null): void
     {
         $em = $this->doctrine->getManager();
         $existing = $em->getRepository(MessageSubscriber::class)->findOneBy(['email' => $email]);
@@ -174,6 +186,9 @@ class SubscriptionManager
         return $this->useNames;
     }
 
+    /**
+     * @return array<string, int|string>
+     */
     public function getListChoices(): array
     {
         return
@@ -190,7 +205,12 @@ class SubscriptionManager
         ;
     }
 
-    public function getSubscribers(ArrayCollection|array|int|string|null $listIds = null): array
+    /**
+     * @param null|array<int|string, int|string>|Collection<int, int|string>|int|string $listIds
+     *
+     * @return list<MessageSubscriber>
+     */
+    public function getSubscribers(Collection|array|int|string|null $listIds = null): array
     {
         if (empty($listIds)) {
             $defList = $this->doctrine->getRepository(MessageList::class)->getDefaultList();
@@ -221,7 +241,7 @@ class SubscriptionManager
         return $this->doctrine->getRepository(MessageSubscriber::class)->find($id);
     }
 
-    public function getDefaultList(): mixed
+    public function getDefaultList(): ?MessageList
     {
         $em = $this->doctrine->getManager();
         $repo = $em->getRepository(MessageList::class);
@@ -229,9 +249,14 @@ class SubscriptionManager
         return $repo->getDefaultList();
     }
 
-    protected function getListsFromParams(ArrayCollection|array|MessageList|int|string|null $lists): ArrayCollection|array
+    /**
+     * @param null|array<int|string, int|MessageList|string>|Collection<int, mixed>|int|MessageList|string $lists
+     *
+     * @return array<int|string, MessageList>|Collection<int, MessageList>
+     */
+    protected function getListsFromParams(Collection|array|MessageList|int|string|null $lists): Collection|array
     {
-        if ($lists instanceof ArrayCollection) {
+        if ($lists instanceof Collection) {
             foreach ($lists as $list) {
                 if (!$list instanceof MessageList) {
                     $lists->removeElement($list);
@@ -263,16 +288,17 @@ class SubscriptionManager
             $lists = [$lists];
         }
 
-        foreach ($lists as $key => $list) {
+        $result = [];
+        foreach ($lists as $list) {
             if (is_int($list) || (is_string($list) && ctype_digit($list))) {
-                $lists[$key] = $repo->find($list);
+                $list = $repo->find($list);
             }
 
-            if (!$lists[$key] instanceof MessageList) {
-                unset($lists[$key]);
+            if ($list instanceof MessageList) {
+                $result[] = $list;
             }
         }
 
-        return $lists;
+        return $result;
     }
 }

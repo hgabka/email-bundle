@@ -10,7 +10,9 @@ abstract class QueueStatusEnum
     public const string STATUS_SIKERTELEN = 'sikertelen';
     public const string STATUS_VISSZAPATTANT = 'visszapattant';
 
-    /** @var array user friendly named type */
+    /**
+     * @var array<int|string, string> user friendly named type
+     */
     protected static array $statusName = [
         self::STATUS_INIT => 'Létrehozva',
         self::STATUS_ELKULDVE => 'Elküldve',

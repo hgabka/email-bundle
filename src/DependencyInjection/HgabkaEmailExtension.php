@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\DependencyInjection;
 
+use Exception;
 use Hgabka\EmailBundle\Helper\RecipientManager;
 use Hgabka\EmailBundle\Model\EmailTemplateRecipientTypeInterface;
 use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
@@ -19,7 +20,7 @@ class HgabkaEmailExtension extends Extension implements PrependExtensionInterfac
     protected string $formTypeTemplate = '@HgabkaEmail/Form/fields.html.twig';
 
     /**
-     * {@inheritdoc}
+     * @throws Exception
      */
     public function load(array $configs, ContainerBuilder $container): void
     {

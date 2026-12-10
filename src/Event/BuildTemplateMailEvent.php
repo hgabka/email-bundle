@@ -22,6 +22,9 @@ class BuildTemplateMailEvent extends Event
 
     protected ?string $locale = null;
 
+    /**
+     * @var null|array<string, mixed>
+     */
     protected ?array $params = null;
 
     public function getBuilder(): ?MailBuilder
@@ -84,11 +87,17 @@ class BuildTemplateMailEvent extends Event
         return $this;
     }
 
+    /**
+     * @return null|array<string, mixed>
+     */
     public function getParams(): ?array
     {
         return $this->params;
     }
 
+    /**
+     * @param null|array<string, mixed> $params
+     */
     public function setParams(?array $params): static
     {
         $this->params = $params;

@@ -17,12 +17,12 @@ class EmailCampaignMessage
     #[ORM\Column(type: 'integer')]
     protected ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: EmailCampaign::class, inversedBy: 'messages', cascade: ['persist'])]
-    #[ORM\JoinColumn(name: 'email_campaign_id', referencedColumnName: 'id', onDelete: 'CASCADE', nullable: true)]
+    #[ORM\ManyToOne(targetEntity: EmailCampaign::class, cascade: ['persist'], inversedBy: 'messages')]
+    #[ORM\JoinColumn(name: 'email_campaign_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected ?EmailCampaign $campaign = null;
 
     #[ORM\ManyToOne(targetEntity: EmailTemplate::class, cascade: ['persist'])]
-    #[ORM\JoinColumn(name: 'email_template_id', referencedColumnName: 'id', onDelete: 'CASCADE', nullable: true)]
+    #[ORM\JoinColumn(name: 'email_template_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected ?EmailTemplate $template = null;
 
     #[ORM\Column(name: 'send_after', type: 'integer')]

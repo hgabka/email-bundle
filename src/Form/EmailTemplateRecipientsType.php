@@ -164,9 +164,12 @@ class EmailTemplateRecipientsType extends AbstractType
         return 'template_recipients';
     }
 
-    protected function addRecipientType($name, FormInterface $form, $type, $params = null, bool $removable = true, $label = null): void
+    /**
+     * @param null|array<string, mixed> $params
+     */
+    protected function addRecipientType(int|string|null $name, FormInterface $form, ?string $type, ?array $params = null, bool $removable = true, ?string $label = null): void
     {
-        /** @var EmailTemplateRecipientTypeInterface $recType */
+        /** @var null|EmailTemplateRecipientTypeInterface $recType */
         $recType = $this->manager->getTemplateRecipientType($type);
         if (!$recType) {
             return;
@@ -175,7 +178,7 @@ class EmailTemplateRecipientsType extends AbstractType
             $recType->setParams($params);
         }
 
-        $builder = $this->manager->createTemplateRecipientTypeFormBuilder($name ?? uniqid('rectype_'), $type, $removable, $label);
+        $builder = $this->manager->createTemplateRecipientTypeFormBuilder((string) ($name ?? uniqid('rectype_')), $type, $removable, $label);
         if ($builder) {
             $form
                 ->add($builder->getForm())

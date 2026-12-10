@@ -3,13 +3,14 @@
 namespace Hgabka\EmailBundle\Repository;
 
 use Doctrine\ORM\EntityRepository;
+use Hgabka\EmailBundle\Entity\MessageList;
 
 /**
- * @extends EntityRepository<\Hgabka\EmailBundle\Entity\MessageList>
+ * @extends EntityRepository<MessageList>
  */
 class MessageListRepository extends EntityRepository
 {
-    public function getDefaultList(): mixed
+    public function getDefaultList(): ?MessageList
     {
         return $this
             ->createQueryBuilder('l')

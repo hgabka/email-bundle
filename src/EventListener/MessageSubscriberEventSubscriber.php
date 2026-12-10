@@ -25,7 +25,6 @@ readonly class MessageSubscriberEventSubscriber implements EventSubscriberInterf
 
     public function onBuildMessageMail(BuildMessageMailEvent $event): BuildMessageMailEvent
     {
-        $message = $event->getMessage();
         $html = $event->getBody();
         $recType = $event->getRecipientType();
         if ($recType) {

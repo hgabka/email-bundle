@@ -17,13 +17,16 @@ class EmailCampaign
     #[ORM\Column(type: 'integer')]
     protected ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: MessageList::class, inversedBy: 'campaigns', cascade: ['persist'])]
-    #[ORM\JoinColumn(name: 'message_list_id', referencedColumnName: 'id', onDelete: 'CASCADE', nullable: true)]
+    #[ORM\ManyToOne(targetEntity: MessageList::class, cascade: ['persist'], inversedBy: 'campaigns')]
+    #[ORM\JoinColumn(name: 'message_list_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected ?MessageList $list = null;
 
-    #[ORM\OneToMany(targetEntity: EmailCampaignMessage::class, cascade: ['all'], mappedBy: 'campaign', orphanRemoval: true)]
+    /**
+     * @var Collection<int, EmailCampaignMessage>
+     */
+    #[ORM\OneToMany(targetEntity: EmailCampaignMessage::class, mappedBy: 'campaign', cascade: ['all'], orphanRemoval: true)]
     #[Assert\Valid]
-    protected Collection|array|null $messages = null;
+    protected Collection $messages;
 
     #[ORM\Column(name: 'name', type: 'string', length: 255, nullable: true)]
     protected ?string $name = null;
@@ -117,12 +120,18 @@ class EmailCampaign
         return $this;
     }
 
-    public function getMessages(): Collection|array|null
+    /**
+     * @return Collection<int, EmailCampaignMessage>
+     */
+    public function getMessages(): Collection
     {
         return $this->messages;
     }
 
-    public function setMessages(Collection|array|null $messages): self
+    /**
+     * @param Collection<int, EmailCampaignMessage> $messages
+     */
+    public function setMessages(Collection $messages): self
     {
         $this->messages = $messages;
 

@@ -2,10 +2,15 @@
 
 namespace Hgabka\EmailBundle\Model;
 
+use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Symfony\Component\Mime\Email;
 
 interface EmailTemplateTypeInterface
 {
+    public function getEntity(): ?EmailTemplate;
+
+    public function setEntity(?EmailTemplate $entity): self;
+
     public function getComment(): ?string;
 
     public function getDefaultSubject(): ?string;
@@ -14,8 +19,14 @@ interface EmailTemplateTypeInterface
 
     public function getDefaultHtmlContent(): ?string;
 
+    /**
+     * @return null|array<string, array<string, mixed>>
+     */
     public function getVariables(): ?array;
 
+    /**
+     * @return null|array<string, array<string, mixed>>
+     */
     public function getVariableValues(): ?array;
 
     public function getDefaultFromName(): ?string;
@@ -24,6 +35,9 @@ interface EmailTemplateTypeInterface
 
     public function getTitle(): ?string;
 
+    /**
+     * @return null|array<int|string, mixed>
+     */
     public function getDefaultRecipients(): ?array;
 
     public function isPublic(): bool;
@@ -44,10 +58,19 @@ interface EmailTemplateTypeInterface
 
     public function setPriority(?int $priority): self;
 
-    public function getDefaultCc(): mixed;
+    /**
+     * @return null|array<int|string, mixed>
+     */
+    public function getDefaultCc(): ?array;
 
-    public function getDefaultBcc(): mixed;
+    /**
+     * @return null|array<int|string, mixed>
+     */
+    public function getDefaultBcc(): ?array;
 
+    /**
+     * @param null|array<string, mixed> $paramArray
+     */
     public function setParameters(?array $paramArray): self;
 
     public function alterEmail(Email $email): void;

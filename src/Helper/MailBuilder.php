@@ -29,12 +29,19 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use function is_array;
 use function is_string;
 
 class MailBuilder
 {
+    /**
+     * @var null|array<string, mixed>
+     */
     protected ?array $config = null;
 
+    /**
+     * @var array<class-string, MessageVarInterface>
+     */
     protected array $messageVars = [];
 
     /** @var null|iterable<MessageVarInterface> tagged (hg_email.message_var) services, ordered by tag priority */
@@ -42,6 +49,8 @@ class MailBuilder
 
     /**
      * MailBuilder constructor.
+     *
+     * @param iterable<MessageVarInterface> $messageVars
      */
     public function __construct(
         protected Registry $doctrine,
@@ -79,11 +88,17 @@ class MailBuilder
         });
     }
 
+    /**
+     * @return null|array<string, mixed>
+     */
     public function getConfig(): ?array
     {
         return $this->config;
     }
 
+    /**
+     * @param array<string, mixed> $config
+     */
     public function setConfig(array $config): void
     {
         $this->config = $config;
@@ -114,6 +129,9 @@ class MailBuilder
         return $this->translateEmailAddress($event->getSenderData());
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getDefaultTo(): array
     {
         $recipientData = [];
@@ -132,6 +150,8 @@ class MailBuilder
 
     /**
      * email cím formázás.
+     *
+     * @param Address|array<int|string, null|Address|string>|string $address
      */
     public function translateEmailAddress(Address|array|string $address): Address
     {
@@ -139,9 +159,14 @@ class MailBuilder
     }
 
     /**
-     * @return array|false
+     * @param array<string, mixed> $parameters
+     * @param array<string, mixed> $sendParams
+     *
+     * @throws Exception
+     *
+     * @return false|list<array{message: Email, locale: string}>
      */
-    public function createTemplateMessage(EmailTemplateTypeInterface|string $class, array $parameters = [], array $sendParams = [], ?string $locale = null, bool $embedImages = true): bool|array
+    public function createTemplateMessage(EmailTemplateTypeInterface|string $class, array $parameters = [], array $sendParams = [], ?string $locale = null, bool $embedImages = true): array|false
     {
         if ($class instanceof EmailTemplateTypeInterface) {
             $templateType = $class;
@@ -325,13 +350,7 @@ class MailBuilder
                     $from = $mail->getFrom();
                     $mail->returnPath(...$from);
                 } else {
-                    if (is_string($sendParams['return_path'])) {
-                        $mail->returnPath(new Address($sendParams['return_path']));
-                    } elseif (is_array($sendParams['return_path'])) {
-                        $mail->returnPath(new Address(key($sendParams['return_path']), current($sendParams['return_path'])));
-                    } elseif ($sendParams['return_path'] instanceof Address) {
-                        $mail->returnPath($sendParams['return_path']);
-                    }
+                    $mail->returnPath($this->translateEmailAddress($sendParams['return_path']));
                 }
 
                 if (isset($sendParams['reply_to'])) {
@@ -347,8 +366,6 @@ class MailBuilder
                 $messages[] = ['message' => $mail, 'locale' => $locale];
             } catch (Exception $e) {
                 throw $e;
-
-                return false;
             }
         }
 
@@ -360,14 +377,21 @@ class MailBuilder
         return $this->config['editable_layouts'];
     }
 
-    public function embedImages(string $html, Email $mail): string|array|null
+    public function embedImages(string $html, Email $mail): ?string
     {
         return $this->paramSubstituter->embedImages($html, $mail);
     }
 
+    /**
+     * @param array<string, mixed>                                  $parameters
+     * @param Address|array<int|string, null|Address|string>|string $to
+     *
+     * @return array<int|string, mixed>
+     */
     public function createMessageMail(Message $message, Address|array|string $to, ?string $locale = null, bool $addCcs = true, array $parameters = [], ?MessageRecipientTypeInterface $recType = null, bool $embedImages = true, bool $webversion = false, ?MessageQueue $queue = null): array
     {
         $locale = $this->hgabkaUtils->getCurrentLocale($locale);
+        /** @var array<string, mixed> $params */
         $params = [];
         $paramFrom = $this->getFromFromMessage($message, $locale);
 
@@ -385,9 +409,11 @@ class MailBuilder
             $params[$key] = $value;
         }
 
+        $toAddress = $this->translateEmailAddress($to);
+
         $this->loadMessageVars();
         foreach ($this->messageVars as $messageVar) {
-            $value = $messageVar->getValue($message, $paramFrom, $to, $locale, $queue);
+            $value = $messageVar->getValue($message, $paramFrom, $toAddress, $locale, $queue);
 
             if (null !== $value) {
                 $params[$messageVar->getPlaceholder()] = [
@@ -424,7 +450,7 @@ class MailBuilder
         }
 
         $layout = $message->getLayout();
-        $layoutParams = array_merge($params ?? [], [
+        $layoutParams = array_merge($params, [
             'subject' => $subject,
         ]);
 
@@ -455,7 +481,7 @@ class MailBuilder
             }
         }
 
-        $mail->to($this->translateEmailAddress($to));
+        $mail->to($toAddress);
 
         $mail->from($this->translateEmailAddress($paramFrom));
         if (!empty($params['unsubscribe_url'])) {
@@ -480,7 +506,7 @@ class MailBuilder
     }
 
     /**
-     * @return mixed[]
+     * @return array<int|string, mixed>
      */
     public function getMessageVars(?Message $message = null): array
     {
@@ -504,7 +530,9 @@ class MailBuilder
     }
 
     /**
-     * @return mixed[]
+     * @param null|array<int|string, array<string, mixed>> $toData
+     *
+     * @return array<int|string, array<string, mixed>>
      */
     public function getMessageVariablesByToData(?array $toData): array
     {
@@ -524,6 +552,9 @@ class MailBuilder
         return $vars;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getFromToParams(): array
     {
         $toNameLabel = $this->translateDefaultVariable('hg_email.variables.to') . '_' . $this->translateDefaultVariable('hg_email.variables.name');
@@ -580,11 +611,17 @@ class MailBuilder
         return $this->templateTypeManager->getTemplateEntity($type);
     }
 
+    /**
+     * @param null|array<string, mixed> $headers
+     */
     public function addHeadersFromArray(Email $message, ?array $headers): void
     {
         $this->mailHelper->addHeadersFromArray($message, $headers);
     }
 
+    /**
+     * @param Address|array<int|string, null|Address|array<string, string>|string>|string $paramCc
+     */
     protected function addCcToMail(Email $mail, Address|array|string $paramCc, string $type): void
     {
         $method = RecipientManager::RECIPIENT_TYPE_BCC === $type ? 'bcc' : 'cc';
@@ -594,14 +631,12 @@ class MailBuilder
             return;
         }
 
-        if (\is_array($paramCc)) {
+        if (is_array($paramCc)) {
             reset($paramCc);
             if (is_numeric(key($paramCc))) {
                 foreach ($paramCc as $cc) {
-                    if (\is_array($cc)) {
+                    if (null !== $cc) {
                         $mail->{'add' . ucfirst($method)}($this->translateEmailAddress($cc));
-                    } else {
-                        $mail->{'add' . ucfirst($method)}(Address::create($cc));
                     }
                 }
 
@@ -609,6 +644,8 @@ class MailBuilder
             }
         }
 
+        // the list form has been handled above, what is left is a single address definition
+        /** @var Address|array<int|string, null|Address|string> $paramCc */
         $mail->{$method}($this->translateEmailAddress($paramCc));
     }
 
@@ -630,6 +667,11 @@ class MailBuilder
         return empty($name) ? new Address($email) : new Address($email, $name);
     }
 
+    /**
+     * @param Address|array<int|string, null|Address|string>|string $paramFrom
+     * @param Address|array<int|string, null|Address|string>|string $paramTo
+     * @param array<string, mixed>                                  $params
+     */
     protected function addDefaultParams(Address|array|string $paramFrom, Address|array|string $paramTo, array &$params): void
     {
         $to = $this->translateEmailAddress($paramTo);
@@ -654,6 +696,9 @@ class MailBuilder
         }
     }
 
+    /**
+     * @return null|ObjectRepository<MessageSubscriber>
+     */
     protected function getSubscriberRepository(): ?ObjectRepository
     {
         return $this->doctrine->getRepository(MessageSubscriber::class);

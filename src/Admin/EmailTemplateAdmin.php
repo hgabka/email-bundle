@@ -14,48 +14,37 @@ use Hgabka\EmailBundle\Helper\RecipientManager;
 use Hgabka\EmailBundle\Helper\TemplateTypeManager;
 use Hgabka\UtilsBundle\Form\Type\StaticControlType;
 use Hgabka\UtilsBundle\Form\WysiwygType;
-use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Form\Type\CollectionType;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
+use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
+use Sonata\DoctrineORMAdminBundle\Model\ModelManager;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
+/**
+ * @extends AbstractAdmin<EmailTemplate>
+ */
 class EmailTemplateAdmin extends AbstractAdmin
 {
     private ?MailBuilder $builder = null;
 
-    private ?AuthorizationCheckerInterface $authChecker = null;
-
     private ?TemplateTypeManager $templateTypeManager = null;
-
-    private ?HgabkaUtils $utils = null;
 
     public function setBuilder(MailBuilder $builder): void
     {
         $this->builder = $builder;
     }
 
-    public function setUtils(HgabkaUtils $utils): void
-    {
-        $this->utils = $utils;
-    }
-
     public function setTemplateTypeManager(TemplateTypeManager $templateTypeManager): void
     {
         $this->templateTypeManager = $templateTypeManager;
-    }
-
-    public function setAuthChecker(AuthorizationCheckerInterface $authChecker): void
-    {
-        $this->authChecker = $authChecker;
     }
 
     public function generateBaseRoutePattern(bool $isChildAdmin = false): string
@@ -65,7 +54,9 @@ class EmailTemplateAdmin extends AbstractAdmin
 
     public function prePersist(object $object): void
     {
-        $em = $this->getModelManager()->getEntityManager($object);
+        /** @var ModelManager<EmailTemplate> $modelManager */
+        $modelManager = $this->getModelManager();
+        $em = $modelManager->getEntityManager($object);
 
         foreach ($object->getTranslations() as $trans) {
             $attRepo = $em->getRepository(Attachment::class);
@@ -85,7 +76,9 @@ class EmailTemplateAdmin extends AbstractAdmin
 
     public function preUpdate($object): void
     {
-        $em = $this->getModelManager()->getEntityManager($object);
+        /** @var ModelManager<EmailTemplate> $modelManager */
+        $modelManager = $this->getModelManager();
+        $em = $modelManager->getEntityManager($object);
         foreach ($object->getTranslations() as $trans) {
             $attRepo = $em->getRepository(Attachment::class);
             foreach ($attRepo->getByTemplate($trans->getTranslatable(), $trans->getLocale()) as $att) {
@@ -106,7 +99,7 @@ class EmailTemplateAdmin extends AbstractAdmin
     {
         $type = $object->getType();
 
-        return $type ? $this->templateTypeManager->getTitleByType($type) : (string) $template->getComment();
+        return $type ? $this->templateTypeManager->getTitleByType($type) : (string) $object->getComment();
     }
 
     protected function configureBatchActions(array $actions): array
@@ -114,6 +107,9 @@ class EmailTemplateAdmin extends AbstractAdmin
         return [];
     }
 
+    /**
+     * @param ProxyQuery<EmailTemplate> $query
+     */
     protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface
     {
         $this->templateTypeManager->getTemplateTypeEntities(true);

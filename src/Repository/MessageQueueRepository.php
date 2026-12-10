@@ -2,14 +2,16 @@
 
 namespace Hgabka\EmailBundle\Repository;
 
+use DateMalformedStringException;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\Message;
+use Hgabka\EmailBundle\Entity\MessageQueue;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 use SortDirection;
 
 /**
- * @extends EntityRepository<\Hgabka\EmailBundle\Entity\MessageQueue>
+ * @extends EntityRepository<MessageQueue>
  */
 class MessageQueueRepository extends EntityRepository
 {
@@ -37,6 +39,9 @@ class MessageQueueRepository extends EntityRepository
         ;
     }
 
+    /**
+     * @throws DateMalformedStringException
+     */
     public function clearQueue(int $days): int
     {
         $q = $this
@@ -56,24 +61,28 @@ class MessageQueueRepository extends EntityRepository
         return $q->getQuery()->execute();
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function getSendDataForMessage(Message $message): array
     {
-        return $this->createQueryBuilder('q')
-                    ->select('q.status AS status', 'COUNT(q.id) AS num')
-                    ->where('q.message = :message')
-                    ->groupBy('q.status')
-                    ->setParameter('message', $message)
-                    ->getQuery()
-                    ->getArrayResult()
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $this->createQueryBuilder('q')
+            ->select('q.status AS status', 'COUNT(q.id) AS num')
+            ->where('q.message = :message')
+            ->groupBy('q.status')
+            ->setParameter('message', $message)
+            ->getQuery()
+            ->getArrayResult()
         ;
+
+        return $rows;
     }
 
     /**
-     * @param mixed $limit
-     *
-     * @return array
+     * @return list<MessageQueue>
      */
-    public function getErrorQueuesForSend($limit): mixed
+    public function getErrorQueuesForSend(?int $limit): array
     {
         $q = $this
             ->createQueryBuilder('q')
@@ -90,11 +99,9 @@ class MessageQueueRepository extends EntityRepository
     }
 
     /**
-     * @param mixed $limit
-     *
-     * @return array
+     * @return list<MessageQueue>
      */
-    public function getNotSentQueuesForSend($limit): mixed
+    public function getNotSentQueuesForSend(?int $limit): array
     {
         $q = $this->createQueryBuilder('q')
                   ->where('q.status = :status')
@@ -109,7 +116,7 @@ class MessageQueueRepository extends EntityRepository
         return $q->getQuery()->getResult();
     }
 
-    public function getForMessageAndEmail(Message $message, $email): mixed
+    public function getForMessageAndEmail(Message $message, string $email): ?MessageQueue
     {
         return
             $this

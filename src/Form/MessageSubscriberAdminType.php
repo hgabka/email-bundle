@@ -2,7 +2,6 @@
 
 namespace Hgabka\EmailBundle\Form;
 
-use Doctrine\ORM\EntityManager;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
 use Hgabka\EmailBundle\Helper\SubscriptionManager;
 use Hgabka\UtilsBundle\Form\Type\LocaleType;
@@ -13,7 +12,6 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
-use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 
 class MessageSubscriberAdminType extends AbstractType
 {
@@ -21,10 +19,8 @@ class MessageSubscriberAdminType extends AbstractType
      * MessageSubscriberAdminType constructor.
      */
     public function __construct(
-        private EntityManager $manager,
-        private HgabkaUtils $hgabkaUtils,
-        private SubscriptionManager $subscriptionManager,
-        private ?AuthorizationChecker $authChecker = null,
+        private readonly HgabkaUtils $hgabkaUtils,
+        private readonly SubscriptionManager $subscriptionManager,
     ) {
     }
 

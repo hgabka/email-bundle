@@ -47,6 +47,9 @@ abstract class DefaultRecipientType extends AbstractRecipientType
         return true;
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     protected function computeRecipients(): array
     {
         return $this->builder->getDefaultTo();

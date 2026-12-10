@@ -15,28 +15,27 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
 use Sonata\AdminBundle\Datagrid\ListMapper;
+use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Form\Type\CollectionType;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
+use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
+use Sonata\DoctrineORMAdminBundle\Model\ModelManager;
 use SortDirection;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
+/**
+ * @extends AbstractAdmin<Message>
+ */
 class MessageAdmin extends AbstractAdmin
 {
-    protected array $accessMapping = [
-        'prepare' => 'PREPARE',
-    ];
-
     protected ?HgabkaUtils $utils = null;
 
     private ?MailBuilder $builder = null;
-
-    private ?AuthorizationCheckerInterface $authChecker = null;
 
     public function setUtils(HgabkaUtils $utils): void
     {
@@ -48,11 +47,6 @@ class MessageAdmin extends AbstractAdmin
         $this->builder = $builder;
     }
 
-    public function setAuthChecker(AuthorizationCheckerInterface $authChecker): void
-    {
-        $this->authChecker = $authChecker;
-    }
-
     public function generateBaseRoutePattern(bool $isChildAdmin = false): string
     {
         return 'message';
@@ -60,7 +54,9 @@ class MessageAdmin extends AbstractAdmin
 
     public function prePersist(object $object): void
     {
-        $em = $this->getModelManager()->getEntityManager($object);
+        /** @var ModelManager<Message> $modelManager */
+        $modelManager = $this->getModelManager();
+        $em = $modelManager->getEntityManager($object);
 
         foreach ($object->getTranslations() as $trans) {
             $attRepo = $em->getRepository(Attachment::class);
@@ -80,7 +76,9 @@ class MessageAdmin extends AbstractAdmin
 
     public function preUpdate(object $object): void
     {
-        $em = $this->getModelManager()->getEntityManager($object);
+        /** @var ModelManager<Message> $modelManager */
+        $modelManager = $this->getModelManager();
+        $em = $modelManager->getEntityManager($object);
 
         foreach ($object->getTranslations() as $trans) {
             $attRepo = $em->getRepository(Attachment::class);
@@ -100,7 +98,9 @@ class MessageAdmin extends AbstractAdmin
 
     public function postPersist(object $object): void
     {
-        $em = $this->getModelManager()->getEntityManager($object);
+        /** @var ModelManager<Message> $modelManager */
+        $modelManager = $this->getModelManager();
+        $em = $modelManager->getEntityManager($object);
 
         foreach ($object->getTranslations() as $trans) {
             foreach ($trans->getAttachments() as $att) {
@@ -115,7 +115,7 @@ class MessageAdmin extends AbstractAdmin
 
     public function toString(object $object): string
     {
-        $name = $object ? $object->getName($this->utils->getCurrentLocale()) : null;
+        $name = $object->getName($this->utils->getCurrentLocale());
 
         return $name ?: $this->getTranslator()->trans('breadcrumb.link_message_create');
     }
@@ -311,28 +311,33 @@ class MessageAdmin extends AbstractAdmin
         ;
     }
 
-    protected function isCcEditable()
+    protected function isCcEditable(): bool
     {
         return $this->builder->isMessageCcEditable();
     }
 
-    protected function isBccEditable()
+    protected function isBccEditable(): bool
     {
         return $this->builder->isMessageBccEditable();
     }
 
-    protected function prepareQueryForTranslatableColumns($query)
+    /**
+     * @param ProxyQuery<Message> $query
+     *
+     * @return ProxyQueryInterface<Message>
+     */
+    protected function prepareQueryForTranslatableColumns(ProxyQueryInterface $query): ProxyQueryInterface
     {
         $currentAlias = $query->getRootAliases()[0];
-        $utils = $this->getConfigurationPool()->getContainer()->get(HgabkaUtils::class);
+        $utils = $this->utils;
         $locale = $utils->getCurrentLocale();
         $parameters = $this->getFilterParameters();
         $sortBy = $parameters['_sort_by'];
         $fieldDescription = $this->getListFieldDescription($sortBy);
         $mapping = $fieldDescription->getAssociationMapping();
-        $entityClass = $mapping['targetEntity'] ?: $this->getClass();
+        $entityClass = $mapping['targetEntity'] ?? $this->getClass();
 
-        if ($mapping) {
+        if ([] !== $mapping) {
             $mappings = $fieldDescription->getParentAssociationMappings();
             $mappings[] = $mapping;
 
@@ -360,8 +365,13 @@ class MessageAdmin extends AbstractAdmin
         return $query;
     }
 
+    /**
+     * @return array<string, string>
+     */
     protected function getAccessMapping(): array
     {
-        return $this->accessMapping;
+        return [
+            'prepare' => 'PREPARE',
+        ];
     }
 }

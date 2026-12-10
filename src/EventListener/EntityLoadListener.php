@@ -5,11 +5,17 @@ namespace Hgabka\EmailBundle\EventListener;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Event\PostLoadEventArgs;
 use Hgabka\EmailBundle\Entity\Attachment;
+use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Entity\EmailTemplateTranslation;
+use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageTranslation;
+use ReflectionException;
 
 class EntityLoadListener
 {
+    /**
+     * @throws ReflectionException
+     */
     public function postLoad(PostLoadEventArgs $eventArgs): void
     {
         $obj = $eventArgs->getObject();
@@ -19,7 +25,9 @@ class EntityLoadListener
             $productReflProp = $em->getClassMetadata($obj::class)->reflClass->getProperty('attachments');
 
             $collection = new ArrayCollection();
-            $attachments = $em->getRepository(Attachment::class)->getByTemplate($obj->getTranslatable(), $obj->getLocale());
+            /** @var EmailTemplate $template */
+            $template = $obj->getTranslatable();
+            $attachments = $em->getRepository(Attachment::class)->getByTemplate($template, $obj->getLocale());
             foreach ($attachments as $att) {
                 $collection->add($att);
             }
@@ -31,7 +39,9 @@ class EntityLoadListener
             $productReflProp = $em->getClassMetadata($obj::class)->reflClass->getProperty('attachments');
 
             $collection = new ArrayCollection();
-            $attachments = $em->getRepository(Attachment::class)->getByMessage($obj->getTranslatable(), $obj->getLocale());
+            /** @var Message $message */
+            $message = $obj->getTranslatable();
+            $attachments = $em->getRepository(Attachment::class)->getByMessage($message, $obj->getLocale());
             foreach ($attachments as $att) {
                 $collection->add($att);
             }

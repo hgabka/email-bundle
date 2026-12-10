@@ -4,17 +4,18 @@ namespace Hgabka\EmailBundle\Repository;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
+use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Enum\MessageStatusEnum;
 
 /**
- * @extends EntityRepository<\Hgabka\EmailBundle\Entity\Message>
+ * @extends EntityRepository<Message>
  */
 class MessageRepository extends EntityRepository
 {
     /**
-     * @return array
+     * @return list<Message>
      */
-    public function getMessagesToSend(): mixed
+    public function getMessagesToSend(): array
     {
         return $this
             ->createQueryBuilder('m')
@@ -27,9 +28,9 @@ class MessageRepository extends EntityRepository
     }
 
     /**
-     * @return array
+     * @return list<Message>
      */
-    public function getMessagesToQueue(): mixed
+    public function getMessagesToQueue(): array
     {
         return $this
             ->createQueryBuilder('n')
@@ -43,9 +44,9 @@ class MessageRepository extends EntityRepository
     }
 
     /**
-     * @return array
+     * @return list<Message>
      */
-    public function getMessagesToUpdate(): mixed
+    public function getMessagesToUpdate(): array
     {
         return $this
             ->createQueryBuilder('n')
