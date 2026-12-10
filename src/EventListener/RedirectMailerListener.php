@@ -8,9 +8,14 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mime\Email;
 
+use function is_array;
+
 #[AsEventListener]
 readonly class RedirectMailerListener
 {
+    /**
+     * @param array<string, mixed> $redirectConfig
+     */
     public function __construct(
         private HgabkaUtils $hgabkaUtils,
         private MailHelper $mailHelper,
@@ -66,7 +71,7 @@ readonly class RedirectMailerListener
         }
 
         $redirectConfig = $this->redirectConfig;
-        $hosts = isset($redirectConfig['hosts']) ? (!\is_array($redirectConfig['hosts']) ? [$redirectConfig['hosts']] : $redirectConfig['hosts']) : [];
+        $hosts = isset($redirectConfig['hosts']) ? (!is_array($redirectConfig['hosts']) ? [$redirectConfig['hosts']] : $redirectConfig['hosts']) : [];
 
         $ch = $this->hgabkaUtils->getHost();
 

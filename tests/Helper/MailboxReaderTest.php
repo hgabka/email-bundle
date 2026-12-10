@@ -11,7 +11,7 @@ class MailboxReaderTest extends TestCase
     /**
      * @return array<string, string>
      */
-    private function parseHeaders(string|false $headers, bool $deleteWhitespace = true): array
+    private function parseHeaders(string $headers, bool $deleteWhitespace = true): array
     {
         $reader = (new \ReflectionClass(MailboxReader::class))->newInstanceWithoutConstructor();
 
@@ -33,8 +33,4 @@ class MailboxReaderTest extends TestCase
         $this->assertSame([], $this->parseHeaders(''));
     }
 
-    public function testAFailedFetchGivesAnEmptyArray(): void
-    {
-        $this->assertSame([], $this->parseHeaders(false));
-    }
 }

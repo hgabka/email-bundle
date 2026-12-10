@@ -14,7 +14,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\RouterInterface;
 
 class MessageController extends AbstractController
 {
@@ -22,9 +21,9 @@ class MessageController extends AbstractController
      * The webversion action.
      */
     #[Route('/{id}/webversion/{hash}', name: 'hgabka_email_message_webversion', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function webversionAction(Request $request, RouterInterface $router, MailBuilder $mailBuilder, RecipientManager $recipientManager, ManagerRegistry $doctrine, int $id, string $hash): Response
+    public function webversionAction(MailBuilder $mailBuilder, RecipientManager $recipientManager, ManagerRegistry $doctrine, int $id, string $hash): Response
     {
-        /** @var MessageQueue $queue */
+        /** @var null|MessageQueue $queue */
         $queue = $doctrine->getRepository(MessageQueue::class)->find($id);
         if (!$queue || $queue->getHash() !== $hash) {
             throw $this->createNotFoundException('Invalid message');

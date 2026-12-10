@@ -10,7 +10,7 @@ class MessageLogger
 {
     protected Logger|LoggerInterface|null $logger = null;
 
-    public function __construct($path)
+    public function __construct(?string $path)
     {
         $this->logger = new Logger('message_logger');
         if (!empty($path)) {

@@ -13,9 +13,12 @@ class MailerEvent extends Event
 
     private ?Email $message = null;
 
+    /**
+     * @var null|array<string, mixed>
+     */
     private ?array $parameters = null;
 
-    private $returnValue;
+    private mixed $returnValue = null;
 
     public function getMessage(): ?Email
     {
@@ -29,18 +32,24 @@ class MailerEvent extends Event
         return $this;
     }
 
+    /**
+     * @return null|array<string, mixed>
+     */
     public function getParameters(): ?array
     {
         return $this->parameters;
     }
 
-    public function getParameter($key)
+    public function getParameter(int|string $key): mixed
     {
         $params = $this->getParameters();
 
         return $params[$key] ?? null;
     }
 
+    /**
+     * @param null|array<string, mixed> $parameters
+     */
     public function setParameters(?array $parameters): static
     {
         $this->parameters = $parameters;
@@ -48,12 +57,12 @@ class MailerEvent extends Event
         return $this;
     }
 
-    public function getReturnValue()
+    public function getReturnValue(): mixed
     {
         return $this->returnValue;
     }
 
-    public function setReturnValue($returnValue): static
+    public function setReturnValue(mixed $returnValue): static
     {
         $this->returnValue = $returnValue;
 

@@ -4,17 +4,21 @@ namespace Hgabka\EmailBundle\Helper;
 
 use InvalidArgumentException;
 use Random\RandomException;
+use RuntimeException;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Header\Headers;
 
 use function is_array;
+use function is_resource;
 use function is_string;
-use function strlen;
 
 class MailHelper
 {
-    public function displayAddresses($addresses, string $glue = ','): string
+    /**
+     * @param null|Address|array<int|string, null|Address|string>|string $addresses
+     */
+    public function displayAddresses(Address|array|string|null $addresses, string $glue = ','): string
     {
         if (empty($addresses)) {
             return '';
@@ -28,10 +32,6 @@ class MailHelper
             $addresses = Address::create($addresses);
 
             return $addresses->toString();
-        }
-
-        if (!is_array($addresses)) {
-            return '';
         }
 
         $addressStrings = [];
@@ -59,6 +59,11 @@ class MailHelper
 
     /**
      * email cím formázás.
+     *
+     * Elfogadott alakok: Address, "Név <email>" string, ['email' => ..., 'name' => ...],
+     * ['email' => 'név'] és [Address].
+     *
+     * @param Address|array<int|string, null|Address|string>|string $address
      */
     public function translateEmailAddress(Address|array|string $address): Address
     {
@@ -70,30 +75,48 @@ class MailHelper
             return Address::create($address);
         }
 
-        if ((!isset($address['name']) || '' === $address['name']) && (!isset($address['email']) || '' === $address['email'])) {
-            if (is_array($address)) {
-                $origAddress = $address;
-                $address = reset($address);
+        $email = $address['email'] ?? null;
+        $name = $address['name'] ?? null;
 
-                if ($address instanceof Address) {
-                    return $address;
-                }
-
-                $address = $origAddress;
-            }
-            $name = reset($address);
-            $email = key($address);
-
-            return empty($name) ? new Address($email) : new Address($email, $name);
+        if (is_string($email) && '' !== $email) {
+            return is_string($name) && '' !== $name ? new Address($email, $name) : new Address($email);
         }
 
-        if (isset($address['name']) && strlen($address['name'])) {
-            return new Address($address['email'], $address['name']);
+        // ['email' => 'név'] vagy [Address] alak
+        $first = reset($address);
+
+        if ($first instanceof Address) {
+            return $first;
         }
 
-        return new Address($address['email']);
+        $email = (string) key($address);
+
+        return is_string($first) && '' !== $first ? new Address($email, $first) : new Address($email);
     }
 
+    /**
+     * A Symfony Email a szöveges és a HTML törzset stringként vagy stream resource-ként adja vissza.
+     *
+     * @param null|resource|string $body
+     */
+    public static function bodyToString($body): ?string
+    {
+        if (is_resource($body)) {
+            $content = stream_get_contents($body, -1, 0);
+
+            if (false === $content) {
+                throw new RuntimeException('The body stream of the mail cannot be read.');
+            }
+
+            return $content;
+        }
+
+        return is_string($body) ? $body : null;
+    }
+
+    /**
+     * @param null|array<string, mixed> $headers
+     */
     public function addHeadersFromArray(Email $message, ?array $headers): void
     {
         if (empty($headers)) {

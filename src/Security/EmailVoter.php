@@ -13,8 +13,9 @@ use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
-use function in_array;
-
+/**
+ * @extends Voter<string, mixed>
+ */
 class EmailVoter extends Voter
 {
     public const string EDIT = 'edit';
@@ -34,7 +35,7 @@ class EmailVoter extends Voter
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        if (!in_array($attribute, [self::EDIT], true)) {
+        if (self::EDIT !== $attribute) {
             return false;
         }
 
@@ -47,8 +48,6 @@ class EmailVoter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
-        $user = $token->getUser();
-
         if (self::EDIT === $attribute) {
             if ($subject instanceof EmailTemplate) {
                 $type = $this->templateTypeManager->getTemplateType($subject->getType());
@@ -57,13 +56,13 @@ class EmailVoter extends Voter
                 }
             }
 
-            return $this->canEdit($subject, $token);
+            return $this->canEdit($token);
         }
 
         throw new LogicException('This code should not be reached!');
     }
 
-    private function canEdit(mixed $subject, TokenInterface $token): bool
+    private function canEdit(TokenInterface $token): bool
     {
         return $this->decisionManager->decide($token, [$this->editorRole]);
     }

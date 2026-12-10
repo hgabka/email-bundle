@@ -17,6 +17,9 @@ class EmailTemplate implements TranslatableInterface
 {
     use TimestampableEntity;
 
+    /**
+     * @use TranslatableTrait<EmailTemplateTranslation>
+     */
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -26,6 +29,8 @@ class EmailTemplate implements TranslatableInterface
 
     /**
      * @Hgabka\Translations(targetEntity="Hgabka\EmailBundle\Entity\EmailTemplateTranslation")
+     *
+     * @var null|array<int|string, EmailTemplateTranslation>|Collection<int|string, EmailTemplateTranslation>
      */
     #[Hgabka\Translations(targetEntity: EmailTemplateTranslation::class)]
     protected Collection|array|null $translations = null;
@@ -33,16 +38,25 @@ class EmailTemplate implements TranslatableInterface
     #[ORM\Column(name: 'type', type: 'text', nullable: true)]
     protected ?string $type = null;
 
-    #[ORM\ManyToOne(targetEntity: EmailLayout::class, inversedBy: 'templates', cascade: ['persist'])]
+    #[ORM\ManyToOne(targetEntity: EmailLayout::class, cascade: ['persist'], inversedBy: 'templates')]
     #[ORM\JoinColumn(name: 'email_layout_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     protected ?EmailLayout $layout = null;
 
+    /**
+     * @var null|array<int|string, array<string, mixed>>
+     */
     #[ORM\Column(name: 'to_data', type: 'json', nullable: true)]
     protected ?array $toData = null;
 
+    /**
+     * @var null|array<int|string, array<string, mixed>>
+     */
     #[ORM\Column(name: 'cc_data', type: 'json', nullable: true)]
     protected ?array $ccData = null;
 
+    /**
+     * @var null|array<int|string, array<string, mixed>>
+     */
     #[ORM\Column(name: 'bcc_data', type: 'json', nullable: true)]
     protected ?array $bccData = null;
 
@@ -117,21 +131,27 @@ class EmailTemplate implements TranslatableInterface
         return EmailTemplateTranslation::class;
     }
 
-    public function getFromName($lang = null)
+    public function getFromName(?string $lang = null): ?string
     {
         return $this->translate($lang)->getFromName();
     }
 
-    public function getFromEmail($lang = null)
+    public function getFromEmail(?string $lang = null): ?string
     {
         return $this->translate($lang)->getFromEmail();
     }
 
+    /**
+     * @return null|array<int|string, array<string, mixed>>
+     */
     public function getToData(): ?array
     {
         return $this->toData;
     }
 
+    /**
+     * @param null|array<int|string, array<string, mixed>> $toData
+     */
     public function setToData(?array $toData): static
     {
         $this->toData = $toData;
@@ -139,11 +159,17 @@ class EmailTemplate implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @return null|array<int|string, array<string, mixed>>
+     */
     public function getCcData(): ?array
     {
         return $this->ccData;
     }
 
+    /**
+     * @param null|array<int|string, array<string, mixed>> $ccData
+     */
     public function setCcData(?array $ccData): static
     {
         $this->ccData = $ccData;
@@ -151,11 +177,17 @@ class EmailTemplate implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @return null|array<int|string, array<string, mixed>>
+     */
     public function getBccData(): ?array
     {
         return $this->bccData;
     }
 
+    /**
+     * @param null|array<int|string, array<string, mixed>> $bccData
+     */
     public function setBccData(?array $bccData): static
     {
         $this->bccData = $bccData;

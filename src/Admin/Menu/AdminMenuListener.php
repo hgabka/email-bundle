@@ -21,9 +21,6 @@ readonly class AdminMenuListener
 
     public function addMenuItems(ConfigureMenuEvent $event): void
     {
-        $emailAdmin = $this->adminPool->getAdminByAdminCode('hg_email.admin.email_template');
-        $messageAdmin = $this->adminPool->getAdminByAdminCode('hg_email.admin.message');
-
         $group = $event->getMenu()->getChild('hg_email.group');
 
         if ($group) {

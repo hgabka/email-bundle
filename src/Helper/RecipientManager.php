@@ -17,7 +17,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function array_key_exists;
 use function in_array;
-use function is_array;
 use function is_string;
 
 class RecipientManager
@@ -26,20 +25,33 @@ class RecipientManager
     public const string RECIPIENT_TYPE_CC = 'cc';
     public const string RECIPIENT_TYPE_BCC = 'bcc';
 
-    /** @var array<string, EmailTemplateRecipientTypeInterface> */
+    /** @var array<class-string, EmailTemplateRecipientTypeInterface> */
     protected array $templateRecipientTypes = [];
 
-    /** @var array<string, MessageRecipientTypeInterface> */
+    /** @var array<class-string, MessageRecipientTypeInterface> */
     protected array $messageRecipientTypes = [];
 
+    /**
+     * @var null|array{email_template: list<class-string>, message: list<class-string>}
+     */
     protected ?array $excludedRecipientClasses = null;
 
+    /**
+     * @var null|iterable<EmailTemplateRecipientTypeInterface>
+     */
     private ?iterable $pendingTemplateRecipientTypes;
 
+    /**
+     * @var null|iterable<MessageRecipientTypeInterface>
+     */
     private ?iterable $pendingMessageRecipientTypes;
 
     /**
      * RecipientManager constructor.
+     *
+     * @param null|array{email_template: list<class-string>, message: list<class-string>} $excludedRecipientClasses
+     * @param iterable<MessageRecipientTypeInterface>                                     $messageRecipientTypes
+     * @param iterable<EmailTemplateRecipientTypeInterface>                               $templateRecipientTypes
      */
     public function __construct(
         protected Registry $doctrine,
@@ -125,6 +137,9 @@ class RecipientManager
         return $builder;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getTemplateRecipientTypeChoices(): array
     {
         $this->loadTypes();
@@ -142,6 +157,9 @@ class RecipientManager
         return $choices;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getMessageRecipientTypeChoices(): array
     {
         $this->loadTypes();
@@ -159,6 +177,9 @@ class RecipientManager
         return $choices;
     }
 
+    /**
+     * @return null|array<int|string, mixed>
+     */
     public function getToDataByTemplate(EmailTemplate $template): ?array
     {
         $templateType = $this->templateTypeManager->getTemplateType($template->getType());
@@ -214,7 +235,7 @@ class RecipientManager
     }
 
     /**
-     * @return mixed[]
+     * @return array<int|string, mixed>
      */
     public function getCcDataByTemplate(EmailTemplate $template): array
     {
@@ -238,7 +259,7 @@ class RecipientManager
     }
 
     /**
-     * @return mixed[]
+     * @return array<int|string, mixed>
      */
     public function getBccDataByTemplate(EmailTemplate $template): array
     {
@@ -261,6 +282,12 @@ class RecipientManager
         return $toData;
     }
 
+    /**
+     * @param array<string, mixed> $defaultTo
+     * @param array<string, mixed> $sendParams
+     *
+     * @return array<int|string, mixed>
+     */
     public function getTemplateParamTos(array $sendParams, EmailTemplate $template, ?string $locale, array $defaultTo): array
     {
         $templateType = $this->templateTypeManager->getTemplateType($template->getType());
@@ -277,6 +304,12 @@ class RecipientManager
         return $this->getTosByData($toData, $locale, $defaultTo);
     }
 
+    /**
+     * @param null|array<int|string, array<string, mixed>>|RecipientTypeInterface|string $ccData
+     * @param array<string, mixed>                                                       $defaultTo
+     *
+     * @return array<int|string, mixed>
+     */
     public function composeCc(array|string|RecipientTypeInterface|null $ccData, ?string $locale, array $defaultTo): array
     {
         $paramCc = [];
@@ -297,12 +330,19 @@ class RecipientManager
 
     /**
      * email cím formázás.
+     *
+     * @param Address|array<int|string, null|Address|string>|string $address
      */
     public function translateEmailAddress(Address|array|string $address): Address
     {
         return $this->mailHelper->translateEmailAddress($address);
     }
 
+    /**
+     * @param null|array<int|string, mixed>|RecipientTypeInterface|string $toData
+     *
+     * @return null|array<int|string, mixed>|false
+     */
     public function getToArray(array|string|RecipientTypeInterface|null $toData, ?string $locale): array|false|null
     {
         if (empty($toData)) {
@@ -317,10 +357,6 @@ class RecipientManager
 
         if ($toData instanceof RecipientTypeInterface) {
             return $toData->getRecipients();
-        }
-
-        if (!is_array($toData)) {
-            return false;
         }
 
         reset($toData);
@@ -366,6 +402,12 @@ class RecipientManager
         return array_key_exists($type, $this->messageRecipientTypes);
     }
 
+    /**
+     * @param array<string, mixed>                                        $defaultTo
+     * @param null|array<int|string, mixed>|RecipientTypeInterface|string $toData
+     *
+     * @return array<int|string, mixed>
+     */
     protected function getTosByData(array|string|RecipientTypeInterface|null $toData, ?string $locale, array $defaultTo): array
     {
         $toArray = $this->getToArray($toData, $locale);
@@ -376,6 +418,10 @@ class RecipientManager
 
         if (null !== $toArray) {
             return $toArray;
+        }
+
+        if (!is_array($toData)) {
+            return [];
         }
 
         $result = [];
@@ -411,6 +457,15 @@ class RecipientManager
         }
     }
 
+    /**
+     * @param array<class-string, EmailTemplateRecipientTypeInterface|MessageRecipientTypeInterface> $types
+     */
+    /**
+     * @template T of EmailTemplateRecipientTypeInterface|MessageRecipientTypeInterface
+     *
+     * @param array<class-string, T> $types
+     * @param T                      $type
+     */
     private function registerType(array &$types, EmailTemplateRecipientTypeInterface|MessageRecipientTypeInterface $type, ?int $priority = null): void
     {
         if (null === $type->getPriority() && null !== $priority) {

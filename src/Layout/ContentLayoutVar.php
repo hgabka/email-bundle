@@ -7,6 +7,9 @@ use Symfony\Component\Mime\Email;
 
 class ContentLayoutVar extends AbstractLayoutVar
 {
+    /**
+     * @param null|array<string, mixed> $params
+     */
     public function getValue(
         ?string $layoutHtml,
         ?string $bodyHtml,

@@ -17,11 +17,11 @@ class MessageListSubscription
     #[ORM\Column(type: 'integer')]
     protected ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: MessageList::class, inversedBy: 'listSubscriptions', cascade: ['persist'])]
+    #[ORM\ManyToOne(targetEntity: MessageList::class, cascade: ['persist'], inversedBy: 'listSubscriptions')]
     #[ORM\JoinColumn(name: 'message_list_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     protected ?MessageList $list = null;
 
-    #[ORM\ManyToOne(targetEntity: MessageSubscriber::class, inversedBy: 'listSubscriptions', cascade: ['persist'])]
+    #[ORM\ManyToOne(targetEntity: MessageSubscriber::class, cascade: ['persist'], inversedBy: 'listSubscriptions')]
     #[ORM\JoinColumn(name: 'subscriber_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     protected ?MessageSubscriber $subscriber = null;
 

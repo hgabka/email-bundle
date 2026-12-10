@@ -17,15 +17,16 @@ use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use ReflectionProperty;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 use function in_array;
-use function is_array;
 use function is_string;
+
+use const JSON_THROW_ON_ERROR;
 
 class QueueManager
 {
@@ -39,6 +40,9 @@ class QueueManager
 
     protected ?string $emailReturnPath = null;
 
+    /**
+     * @param array<string, mixed> $bounceConfig
+     */
     public function __construct(
         protected Registry $doctrine,
         protected MailerInterface $mailer,
@@ -88,6 +92,9 @@ class QueueManager
         return $this;
     }
 
+    /**
+     * @throws TransportExceptionInterface
+     */
     public function sendEmailQueue(EmailQueue $queue): bool
     {
         $to = unserialize($queue->getTo());
@@ -107,7 +114,7 @@ class QueueManager
 
         try {
             $message =
-                (new Email())
+                new Email()
                     ->from(...$from)
                     ->to(...$to)
                     ->subject($queue->getSubject())
@@ -144,7 +151,7 @@ class QueueManager
             }
 
             $headers = $message->getHeaders();
-            $headers->addTextHeader('Hg-Email-Id', $queue->getId());
+            $headers->addTextHeader('Hg-Email-Id', (string) $queue->getId());
 
             $returnPath = $queue->getReturnPath();
 
@@ -162,7 +169,7 @@ class QueueManager
 
             try {
                 $this->mailer->send($message);
-            } catch (TransportException $e) {
+            } catch (TransportException) {
                 $this->setError('Sikertelen küldés', $queue);
                 $this->doctrine->getManager()->flush();
 
@@ -180,6 +187,9 @@ class QueueManager
         }
     }
 
+    /**
+     * @throws TransportExceptionInterface
+     */
     public function sendMessageQueue(MessageQueue $queue): bool
     {
         $mailer = $this->mailer;
@@ -221,7 +231,7 @@ class QueueManager
             ['mail' => $mail] = $this->mailBuilder->createMessageMail($message, $to, $queue->getLocale(), true, $params, $recType, true, false, $queue);
             /** @var Email $mail */
             $headers = $mail->getHeaders();
-            $headers->addTextHeader('Hg-Message-Id', $message->getId());
+            $headers->addTextHeader('Hg-Message-Id', (string) $message->getId());
 
             if (isset($bounceConfig['account']['address'])) {
                 $mail->returnPath($bounceConfig['account']['address']);
@@ -236,7 +246,7 @@ class QueueManager
 
             try {
                 $mailer->send($mail);
-            } catch (TransportException $e) {
+            } catch (TransportException) {
                 $this->setError('Sikertelen kuldes', $queue);
                 $this->doctrine->getManager()->flush();
 
@@ -272,7 +282,7 @@ class QueueManager
 
         if (++$retries > $this->maxRetries) {
             $queue->setStatus(QueueStatusEnum::STATUS_SIKERTELEN);
-            $this->lastError .= "\n{$this->maxRetries} probalkozas elerve, sikertelen statusz beallitva";
+            $this->lastError .= "\n$this->maxRetries probalkozas elerve, sikertelen statusz beallitva";
         } else {
             $queue->setRetries($retries)->setStatus(QueueStatusEnum::STATUS_HIBA);
         }
@@ -282,21 +292,16 @@ class QueueManager
     {
         $this->deleteMessageFromQueue($message);
 
-        if (!$message) {
-            return false;
-        }
-
         $recipients = [];
         foreach ($message->getToData() as $toData) {
             $recType = $this->recipientManager->getMessageRecipientType($toData['type']);
-            $recType->setParams($toData);
             if (!$recType) {
                 continue;
             }
+
+            $recType->setParams($toData);
             $recTypeRecipients = $recType->getRecipients();
-            if (!is_array($recTypeRecipients)) {
-                $recTypeRecipients = [['to' => $recTypeRecipients, 'locale' => null]];
-            } elseif (isset($recTypeRecipients['to'])) {
+            if (isset($recTypeRecipients['to'])) {
                 $recTypeRecipients = [$recTypeRecipients];
             }
 
@@ -326,10 +331,8 @@ class QueueManager
             $queue->setMessage($message);
             $queue->setToEmail($to->getAddress());
             $queue->setToName($to->getName());
-            $params = [];
-
             $queue->setLocale($locale);
-            $queue->setParameters(json_encode($recipient));
+            $queue->setParameters(json_encode($recipient, JSON_THROW_ON_ERROR));
             $queue->setRetries(0);
             $queue->setStatus(QueueStatusEnum::STATUS_INIT);
 
@@ -337,12 +340,15 @@ class QueueManager
             $em->persist($queue);
             $em->flush();
         }
+
+        return true;
     }
 
     /**
      * @param iterable<Attachment> $attachments
+     * @param array<string, mixed> $headers
      */
-    public function addEmailMessageToQueue(?Email $message, iterable $attachments, array $headers = [], ?DateTimeImmutable $sendAt = null, bool $campaign = false): ?Email
+    public function addEmailMessageToQueue(?Email $message, iterable $attachments, array $headers = [], ?DateTimeImmutable $sendAt = null, bool|EmailCampaign $campaign = false): ?Email
     {
         if (!$message) {
             return null;
@@ -356,8 +362,8 @@ class QueueManager
         $queue->setCc(serialize($message->getCc()));
         $queue->setBcc(serialize($message->getBcc()));
         $queue->setSubject($message->getSubject());
-        $queue->setContentText($message->getTextBody());
-        $queue->setContentHtml($message->getHtmlBody());
+        $queue->setContentText(MailHelper::bodyToString($message->getTextBody()));
+        $queue->setContentHtml(MailHelper::bodyToString($message->getHtmlBody()));
         $queue->setHeaders($headers);
 
         $returnPath = $message->getReturnPath();
@@ -408,6 +414,9 @@ class QueueManager
         return $this->lastError;
     }
 
+    /**
+     * @return array{total: int, sent: int, fail: int}
+     */
     public function sendEmails(?int $limit = null): array
     {
         if (empty($limit)) {
@@ -435,6 +444,8 @@ class QueueManager
             }
         }
 
+        $this->doctrine->getManager()->flush();
+
         if ($sent >= $limit) {
             $this->log('Limit elerve, kuldes vege');
 
@@ -454,7 +465,7 @@ class QueueManager
                 $days = $this->deleteSentMessagesAfter;
 
                 if (empty($days)) {
-                    $queue->delete();
+                    $this->doctrine->getManager()->remove($queue);
                 }
                 ++$sent;
             } else {
@@ -462,6 +473,8 @@ class QueueManager
                 ++$fail;
             }
         }
+
+        $this->doctrine->getManager()->flush();
 
         if ($count >= $limit) {
             $this->log('Limit elerve, kuldes vege');
@@ -472,6 +485,9 @@ class QueueManager
         return ['total' => $count, 'sent' => $sent, 'fail' => $fail];
     }
 
+    /**
+     * @return array{total: int, sent: int, fail: int}
+     */
     public function sendMessages(?int $limit = null): array
     {
         if (empty($limit)) {
@@ -558,6 +574,9 @@ class QueueManager
         return $this->doctrine->getRepository(MessageQueue::class)->clearQueue($this->deleteSentMessagesAfter);
     }
 
+    /**
+     * @param Address|array<int|string, null|Address|string>|string $address
+     */
     public function translateEmailAddress(Address|array|string $address): Address
     {
         return $this->recipientManager->translateEmailAddress($address);

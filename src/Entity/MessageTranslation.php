@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
@@ -16,8 +17,11 @@ class MessageTranslation implements TranslationInterface
 {
     use TranslationTrait;
 
+    /**
+     * @var Collection<int, Attachment>
+     */
     #[ORM\OneToMany(targetEntity: Attachment::class, mappedBy: 'message')]
-    protected Collection|array|null $attachments = null;
+    protected Collection $attachments;
 
     /**
      * @Hgabka\Translatable(targetEntity="Hgabka\EmailBundle\Entity\Message")
@@ -45,6 +49,11 @@ class MessageTranslation implements TranslationInterface
 
     #[ORM\Column(name: 'content_html', type: 'text', nullable: true)]
     protected ?string $contentHtml = '';
+
+    public function __construct()
+    {
+        $this->attachments = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -106,12 +115,18 @@ class MessageTranslation implements TranslationInterface
         return $this;
     }
 
-    public function getAttachments(): Collection|array|null
+    /**
+     * @return Collection<int, Attachment>
+     */
+    public function getAttachments(): Collection
     {
         return $this->attachments;
     }
 
-    public function setAttachments(Collection|array|null $attachments): self
+    /**
+     * @param Collection<int, Attachment> $attachments
+     */
+    public function setAttachments(Collection $attachments): self
     {
         $this->attachments = $attachments;
 

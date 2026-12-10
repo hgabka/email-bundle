@@ -11,16 +11,31 @@ interface RecipientTypeInterface
 
     public function addFormFields(FormBuilderInterface $formBuilder): void;
 
+    /**
+     * @return null|array<int|string, mixed>
+     */
     public function getParams(): ?array;
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public function getStaticParams(): array;
 
     public function getStaticParam(string $name): mixed;
 
+    /**
+     * @param array<string, mixed> $staticParams
+     */
     public function setStaticParams(array $staticParams): static;
 
+    /**
+     * @param array<int|string, mixed> $params
+     */
     public function setParams(array $params): void;
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public function getRecipients(): array;
 
     public function getTitle(): string;
@@ -33,6 +48,9 @@ interface RecipientTypeInterface
 
     public function getPriority(): ?int;
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public function getParamDefaults(): array;
 
     public function getFormTemplate(): ?string;

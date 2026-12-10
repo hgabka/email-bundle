@@ -16,6 +16,9 @@ use const PHP_URL_PATH;
 
 readonly class ParamSubstituter
 {
+    /**
+     * @param null|array<string, mixed>|string $varChars
+     */
     public function __construct(
         protected RequestStack $requestStack,
         protected RouterInterface $router,
@@ -28,6 +31,8 @@ readonly class ParamSubstituter
 
     /**
      * Szöveg paraméterek behelyettesítése.
+     *
+     * @param array<string, mixed>|string $params
      */
     public function substituteParams(?string $text, array|string $params, bool $normalized = false): ?string
     {
@@ -118,6 +123,9 @@ readonly class ParamSubstituter
         }, $html);
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public function prepareHtml(Email $mail, ?string $html, array $params, bool $normalized = false, bool $embedImages = true): ?string
     {
         $html = $this->substituteParams($html, $params, $normalized);
@@ -128,6 +136,9 @@ readonly class ParamSubstituter
         return $this->transferRelativeLinks($html);
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public function getVarChars(): array
     {
         $varChars = $this->varChars;
@@ -141,6 +152,11 @@ readonly class ParamSubstituter
         return ['prefix' => $varChars['prefix'] ?? '', 'postfix' => $varChars['postfix'] ?? ''];
     }
 
+    /**
+     * @param array<string, mixed>|string $params
+     *
+     * @return array<string, mixed>
+     */
     public function normalizeParams(array|string $params): array
     {
         $normalized = [];

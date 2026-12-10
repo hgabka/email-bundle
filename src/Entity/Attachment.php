@@ -27,13 +27,13 @@ class Attachment
     #[ORM\Column(type: Types::INTEGER)]
     protected ?int $id = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'content_type', nullable: true)]
+    #[ORM\Column(name: 'content_type', type: Types::STRING, nullable: true)]
     protected ?string $contentType = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'type', length: 255)]
+    #[ORM\Column(name: 'type', type: Types::STRING, length: 255)]
     protected ?string $type = null;
 
-    #[ORM\Column(type: Types::INTEGER, name: 'owner_id', nullable: true)]
+    #[ORM\Column(name: 'owner_id', type: Types::INTEGER, nullable: true)]
     protected ?int $ownerId = null;
 
     #[ORM\ManyToOne(targetEntity: Media::class, cascade: ['persist'])]

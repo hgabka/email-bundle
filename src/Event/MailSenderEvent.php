@@ -7,6 +7,9 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class MailSenderEvent extends Event
 {
+    /**
+     * @var null|array<string, mixed>
+     */
     protected ?array $senderData = null;
 
     /**
@@ -16,11 +19,17 @@ class MailSenderEvent extends Event
     {
     }
 
+    /**
+     * @return null|array<string, mixed>
+     */
     public function getSenderData(): ?array
     {
         return $this->senderData;
     }
 
+    /**
+     * @param null|array<string, mixed> $senderData
+     */
     public function setSenderData(?array $senderData): static
     {
         $this->senderData = $senderData;

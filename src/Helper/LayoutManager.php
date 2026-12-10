@@ -20,11 +20,14 @@ class LayoutManager
     /** @var null|iterable<LayoutVarInterface> tagged (hg_email.layout_var) services, ordered by tag priority */
     private ?iterable $pendingLayoutVars;
 
+    /**
+     * @param iterable<LayoutVarInterface> $layoutVars
+     */
     public function __construct(
         protected readonly HgabkaUtils $hgabkaUtils,
         protected readonly ParamSubstituter $paramSubstituter,
         protected readonly Environment $environment,
-        protected readonly ?string $layoutFile,
+        protected readonly string|false|null $layoutFile,
         iterable $layoutVars = [],
     ) {
         $this->pendingLayoutVars = $layoutVars;
@@ -48,20 +51,23 @@ class LayoutManager
         });
     }
 
-    public function getDefaultLayoutPath(): array|string
+    public function getDefaultLayoutPath(): string
     {
         $locator = new FileLocator(__DIR__ . '/../Resources/layout');
 
-        return $locator->locate('layout.html');
+        return $locator->locate('layout.html', null, true);
     }
 
+    /**
+     * @param null|array<string, mixed> $params
+     */
     public function applyLayout(
         ?string $bodyHtml,
         ?EmailLayout $layout,
         ?Email $mail,
         ?string $locale,
         ?array $params = [],
-        ?string $layoutFile = null,
+        string|false|null $layoutFile = null,
         bool $webversion = false,
     ): ?string {
         $isTwig = false;
@@ -77,7 +83,7 @@ class LayoutManager
 
                     try {
                         $layoutHtml = $this->environment->render($layoutFile, $this->getLayoutParams('', $bodyHtml, $mail, $params, $locale, $webversion));
-                    } catch (Throwable $e) {
+                    } catch (Throwable) {
                         $layoutHtml = null;
                     }
                 } else {
@@ -98,6 +104,9 @@ class LayoutManager
         return $bodyHtml;
     }
 
+    /**
+     * @return array<string, null|string>
+     */
     public function getVariables(): array
     {
         $this->loadLayoutVars();
@@ -109,6 +118,11 @@ class LayoutManager
         return $result;
     }
 
+    /**
+     * @param null|array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public function getLayoutParams(
         ?string $layoutHtml,
         ?string $bodyHtml,
@@ -132,6 +146,9 @@ class LayoutManager
         ]);
     }
 
+    /**
+     * @param null|array<string, mixed> $params
+     */
     protected function finalizeLayout(
         ?string $layoutHtml,
         ?string $bodyHtml,

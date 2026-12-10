@@ -53,6 +53,17 @@ class MailHelperTest extends TestCase
         $this->assertSame($address, $this->helper->translateEmailAddress([$address]));
     }
 
+    public function testBodiesAreReadFromStringsAndStreams(): void
+    {
+        $this->assertNull(MailHelper::bodyToString(null));
+        $this->assertSame('text', MailHelper::bodyToString('text'));
+
+        $stream = fopen('php://memory', 'r+');
+        fwrite($stream, 'from a stream');
+
+        $this->assertSame('from a stream', MailHelper::bodyToString($stream));
+    }
+
     public function testHeadersAreAddedFromAnArray(): void
     {
         $email = new Email();

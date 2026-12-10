@@ -9,7 +9,9 @@ abstract class MessageStatusEnum
     public const string STATUS_FOLYAMATBAN = 'folyamatban';
     public const string STATUS_ELKULDVE = 'elkuldve';
 
-    /** @var array user friendly named type */
+    /**
+     * @var array<int|string, string> user friendly named type
+     */
     protected static array $statusName = [
         self::STATUS_INIT => 'hg_email.statuses.init',
         self::STATUS_KULDENDO => 'hg_email.statuses.kuldendo',
@@ -43,6 +45,9 @@ abstract class MessageStatusEnum
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function getStatusTextChoices(): array
     {
         $res = [];

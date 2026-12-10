@@ -9,16 +9,27 @@ use function is_callable;
 
 abstract class AbstractMessageRecipientType extends AbstractRecipientType implements MessageRecipientTypeInterface
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function getMessageVariables(): array
     {
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public function alterHtmlBody(string $html, array $params, ?string $locale): string
     {
         return $html;
     }
 
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
     public function getVariableValues(array $params): array
     {
         if (empty($this->getMessageVariables())) {

@@ -4,6 +4,7 @@ namespace Hgabka\EmailBundle\Admin;
 
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\MessageList;
+use Hgabka\EmailBundle\Entity\MessageSubscriber;
 use Hgabka\EmailBundle\Helper\SubscriptionManager;
 use Hgabka\UtilsBundle\Form\Type\LocaleType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
@@ -22,6 +23,9 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 use function count;
 
+/**
+ * @extends AbstractAdmin<MessageSubscriber>
+ */
 class SubscriberAdmin extends AbstractAdmin
 {
     protected ?SubscriptionManager $manager = null;
@@ -59,12 +63,12 @@ class SubscriberAdmin extends AbstractAdmin
 
     public function postPersist(object $object): void
     {
-        $this->manager->updateListSubscriptions($object, true);
+        $this->manager->updateListSubscriptions($object);
     }
 
     public function postUpdate(object $object): void
     {
-        $this->manager->updateListSubscriptions($object, true);
+        $this->manager->updateListSubscriptions($object);
     }
 
     protected function configureBatchActions(array $actions): array

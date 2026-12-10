@@ -35,9 +35,15 @@ class EmailQueue extends AbstractQueue
     #[ORM\Column(name: 'subject', type: 'string', length: 255, nullable: true)]
     protected ?string $subject = null;
 
+    /**
+     * @var null|list<array<string, mixed>>
+     */
     #[ORM\Column(name: 'message_embeds', type: 'json', nullable: true)]
     protected ?array $embeds = null;
 
+    /**
+     * @var null|array<string, mixed>
+     */
     #[ORM\Column(name: 'mail_headers', type: 'json', nullable: true)]
     protected ?array $headers = null;
 
@@ -51,7 +57,7 @@ class EmailQueue extends AbstractQueue
     protected ?DateTimeImmutable $sendAt = null;
 
     #[ORM\ManyToOne(targetEntity: EmailCampaign::class, cascade: ['persist'])]
-    #[ORM\JoinColumn(name: 'email_campaign_id', nullable: true, referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(name: 'email_campaign_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected ?EmailCampaign $campaign = null;
 
     public function getFrom(): ?string
@@ -182,11 +188,17 @@ class EmailQueue extends AbstractQueue
         );
     }
 
+    /**
+     * @return null|list<array<string, mixed>>
+     */
     public function getEmbeds(): ?array
     {
         return $this->embeds;
     }
 
+    /**
+     * @param null|list<array<string, mixed>> $embeds
+     */
     public function setEmbeds(?array $embeds): self
     {
         $this->embeds = $embeds;
@@ -206,11 +218,17 @@ class EmailQueue extends AbstractQueue
         return $this;
     }
 
+    /**
+     * @return null|array<string, mixed>
+     */
     public function getHeaders(): ?array
     {
         return $this->headers;
     }
 
+    /**
+     * @param null|array<string, mixed> $headers
+     */
     public function setHeaders(?array $headers): self
     {
         $this->headers = $headers;

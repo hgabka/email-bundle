@@ -11,13 +11,13 @@ abstract class AbstractMessageVar implements MessageVarInterface
 {
     protected ?TranslatorInterface $translator = null;
 
-    protected $placeholder;
+    protected ?string $placeholder = null;
 
-    protected $label;
+    protected ?string $label = null;
 
     protected ?int $priority = null;
 
-    protected $type;
+    protected ?string $type = null;
 
     #[Required]
     public function setTranslator(TranslatorInterface $translator): void

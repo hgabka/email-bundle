@@ -22,9 +22,12 @@ class MessageSubscriber
     #[ORM\Column(type: 'integer')]
     protected ?int $id = null;
 
-    #[ORM\OneToMany(targetEntity: MessageListSubscription::class, cascade: ['all'], mappedBy: 'subscriber')]
+    /**
+     * @var Collection<int, MessageListSubscription>
+     */
+    #[ORM\OneToMany(targetEntity: MessageListSubscription::class, mappedBy: 'subscriber', cascade: ['all'])]
     #[Assert\Valid]
-    protected Collection|array|null $listSubscriptions = null;
+    protected Collection $listSubscriptions;
 
     #[ORM\Column(name: 'name', type: 'string', length: 255, nullable: true)]
     protected ?string $name = null;
@@ -39,7 +42,10 @@ class MessageSubscriber
     #[ORM\Column(name: 'token', type: 'string', length: 255, nullable: true)]
     protected ?string $token = null;
 
-    protected Collection|array|null $lists = null;
+    /**
+     * @var null|Collection<int, MessageList>
+     */
+    protected ?Collection $lists = null;
 
     public function __construct()
     {
@@ -106,12 +112,18 @@ class MessageSubscriber
         return $this;
     }
 
-    public function getListSubscriptions(): Collection|array|null
+    /**
+     * @return Collection<int, MessageListSubscription>
+     */
+    public function getListSubscriptions(): Collection
     {
         return $this->listSubscriptions;
     }
 
-    public function setListSubscriptions(Collection|array|null $listSubscriptions): self
+    /**
+     * @param Collection<int, MessageListSubscription> $listSubscriptions
+     */
+    public function setListSubscriptions(Collection $listSubscriptions): self
     {
         $this->listSubscriptions = $listSubscriptions;
 
@@ -123,7 +135,7 @@ class MessageSubscriber
         if (!$this->listSubscriptions->contains($listSubscription)) {
             $this->listSubscriptions[] = $listSubscription;
 
-            $listSubscription->setList($this);
+            $listSubscription->setSubscriber($this);
         }
 
         return $this;
@@ -136,12 +148,18 @@ class MessageSubscriber
         return $this;
     }
 
-    public function getLists(): Collection|array|null
+    /**
+     * @return null|Collection<int, MessageList>
+     */
+    public function getLists(): ?Collection
     {
         return $this->lists;
     }
 
-    public function setLists(Collection|array|null $lists): self
+    /**
+     * @param null|Collection<int, MessageList> $lists
+     */
+    public function setLists(?Collection $lists): self
     {
         $this->lists = $lists;
 

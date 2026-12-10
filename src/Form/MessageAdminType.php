@@ -19,18 +19,14 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
-use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
-
-use function is_array;
 
 class MessageAdminType extends AbstractType
 {
-    private ?MailBuilder $mailBulder = null;
+    private readonly ?MailBuilder $mailBulder;
 
     public function __construct(
-        private ?EntityManager $manager = null,
+        private readonly ?EntityManager $manager = null,
         ?MailBuilder $mailBuilder = null,
-        private ?AuthorizationChecker $authChecker = null,
     ) {
         $this->mailBulder = $mailBuilder;
     }
@@ -99,8 +95,8 @@ class MessageAdminType extends AbstractType
                     $from = $mailBuilder->getDefaultFrom();
 
                     $message
-                        ->setFromName(is_array($from) ? reset($from) : null)
-                        ->setFromEmail(is_array($from) ? key($from) : $from);
+                        ->setFromName($from->getName() ?: null)
+                        ->setFromEmail($from->getAddress());
                 }
             })
             ->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) {

@@ -171,10 +171,10 @@ class EmailLog
         $this->setFrom($mailHelper->displayAddresses($message->getFrom()));
         $this->setTo($mailHelper->displayAddresses($message->getTo()));
         $this->setSubject($message->getSubject());
-        $this->setTextBody($message->getTextBody());
+        $this->setTextBody(MailHelper::bodyToString($message->getTextBody()));
         $this->setCc($mailHelper->displayAddresses($message->getCc()));
         $this->setBcc($mailHelper->displayAddresses($message->getBcc()));
-        $this->setHtmlBody($message->getHtmlBody());
+        $this->setHtmlBody(MailHelper::bodyToString($message->getHtmlBody()));
 
         foreach ($message->getAttachments() as $attachmentPart) {
             $attachment = (string) $this->getAttachment();

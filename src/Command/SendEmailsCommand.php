@@ -47,7 +47,7 @@ class SendEmailsCommand extends Command
         return Command::SUCCESS;
     }
 
-    protected function send($limit, OutputInterface $output): void
+    protected function send(?int $limit, OutputInterface $output): void
     {
         $output->writeln('Sending messages...');
 

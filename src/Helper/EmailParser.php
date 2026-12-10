@@ -2,10 +2,11 @@
 
 namespace Hgabka\EmailBundle\Helper;
 
+use Exception;
+
 use function array_slice;
 use function function_exists;
 use function in_array;
-use function is_array;
 
 class EmailParser
 {
@@ -13,23 +14,19 @@ class EmailParser
     public const int HTML = 2;
 
     /**
-     * @var associative array
+     * @var array<string, string>
      */
-    protected $rawFields;
+    protected array $rawFields = [];
 
     /**
-     * @var array of string (each element is a line)
+     * @var list<string> each element is a line
      */
-    protected ?array $rawBodyLines = null;
+    protected array $rawBodyLines = [];
 
     private bool $isImapExtensionAvailable = false;
 
-    private ?string $emailRawContent = null;
-
-    public function __construct(string $emailRawContent)
+    public function __construct(private readonly string $emailRawContent)
     {
-        $this->emailRawContent = $emailRawContent;
-
         $this->extractHeadersAndRawBody();
 
         if (function_exists('imap_open')) {
@@ -45,23 +42,26 @@ class EmailParser
     public function getSubject(): string
     {
         if (!isset($this->rawFields['subject'])) {
-            throw new \Exception("Couldn't find the subject of the email");
+            throw new Exception("Couldn't find the subject of the email");
         }
 
         $ret = '';
 
         if ($this->isImapExtensionAvailable) {
-            foreach (imap_mime_header_decode($this->rawFields['subject']) as $h) { // subject can span into several lines
+            foreach (imap_mime_header_decode($this->rawFields['subject']) ?: [] as $h) { // subject can span into several lines
                 $charset = ('default' === $h->charset) ? 'US-ASCII' : $h->charset;
-                $ret .= iconv($charset, 'UTF-8//TRANSLIT', $h->text);
+                $ret .= (string) iconv($charset, 'UTF-8//TRANSLIT', $h->text);
             }
         } else {
-            $ret = utf8_encode(iconv_mime_decode($this->rawFields['subject']));
+            $ret = mb_convert_encoding((string) iconv_mime_decode($this->rawFields['subject']), 'UTF-8', 'ISO-8859-1');
         }
 
         return $ret;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getCc(): array
     {
         if (!isset($this->rawFields['cc'])) {
@@ -73,11 +73,13 @@ class EmailParser
 
     /**
      * @throws Exception if a to header is not found or if there are no recipient
+     *
+     * @return list<string>
      */
     public function getTo(): array
     {
         if (empty($this->rawFields['to'])) {
-            throw new \Exception("Couldn't find the recipients of the email");
+            throw new Exception("Couldn't find the recipients of the email");
         }
 
         return explode(',', $this->rawFields['to']);
@@ -103,7 +105,7 @@ class EmailParser
      * --0016e65b5ec22721580487cb20fd
      * Content-Type: text/html; charset=ISO-8859-1
      */
-    public function getBody(int $returnType = self::PLAINTEXT): string|bool|null
+    public function getBody(int $returnType = self::PLAINTEXT): string
     {
         $body = '';
         $detectedContentType = false;
@@ -134,7 +136,7 @@ class EmailParser
                 if (preg_match('/charset=(.*)/i', $line, $matches)) {
                     $charset = strtoupper(trim($matches[1], '"'));
                 }
-            } elseif ($detectedContentType && $waitingForContentStart) {
+            } elseif ($waitingForContentStart) {
                 if (preg_match('/charset=(.*)/i', $line, $matches)) {
                     $charset = strtoupper(trim($matches[1], '"'));
                 }
@@ -150,10 +152,8 @@ class EmailParser
                 // collecting the actual content until we find the delimiter
 
                 // if the delimited is AAAAA, the line will be --AAAAA  - that's why we use substr
-                if (is_array($boundaries)) {
-                    if (in_array(substr($line, 2), $boundaries, true)) {  // found the delimiter
-                        break;
-                    }
+                if (in_array(substr($line, 2), $boundaries, true)) {  // found the delimiter
+                    break;
                 }
                 $body .= $line . "\n";
             }
@@ -166,10 +166,11 @@ class EmailParser
         }
 
         // removing trailing new lines
-        $body = preg_replace('/((\r?\n)*)$/', '', $body);
+        $body = preg_replace('/((\r?\n)*)$/', '', $body) ?? $body;
 
         if ('base64' === $contentTransferEncoding) {
-            $body = base64_decode($body, true);
+            // MIME decoders must ignore characters outside the base64 alphabet; keep the raw text if it still cannot be decoded
+            $body = base64_decode(preg_replace('#[^A-Za-z0-9+/=]#', '', $body) ?? '', true) ?: $body;
         } elseif ('quoted-printable' === $contentTransferEncoding) {
             $body = quoted_printable_decode($body);
         }
@@ -179,12 +180,8 @@ class EmailParser
             // supported by iconv
             $charset = str_replace('FORMAT=FLOWED', '', $charset);
 
-            $bodyCopy = $body;
-            $body = iconv($charset, 'UTF-8//TRANSLIT', $body);
-
-            if (false === $body) { // iconv returns FALSE on failure
-                $body = utf8_encode($bodyCopy);
-            }
+            // iconv returns FALSE on failure
+            $body = iconv($charset, 'UTF-8//TRANSLIT', $body) ?: mb_convert_encoding($body, 'UTF-8', 'ISO-8859-1');
         }
 
         return $body;
@@ -195,13 +192,13 @@ class EmailParser
      */
     public function getPlainBody(): string
     {
-        return $this->getBody(self::PLAINTEXT);
+        return $this->getBody();
     }
 
     /**
      * return string - UTF8 encoded.
      */
-    public function getHTMLBody(): string|bool|null
+    public function getHTMLBody(): string
     {
         return $this->getBody(self::HTML);
     }
@@ -234,7 +231,7 @@ class EmailParser
 
     private function extractHeadersAndRawBody(): void
     {
-        $lines = preg_split("/(\r?\n|\r)/", $this->emailRawContent);
+        $lines = preg_split("/(\r?\n|\r)/", $this->emailRawContent) ?: [];
 
         $currentHeader = '';
 

@@ -23,6 +23,9 @@ class Message implements TranslatableInterface
 {
     use TimestampableEntity;
 
+    /**
+     * @use TranslatableTrait<MessageTranslation>
+     */
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -32,20 +35,34 @@ class Message implements TranslatableInterface
 
     /**
      * @Hgabka\Translations(targetEntity="Hgabka\EmailBundle\Entity\MessageTranslation")
+     *
+     * @var null|array<int|string, MessageTranslation>|Collection<int|string, MessageTranslation>
      */
     #[Hgabka\Translations(targetEntity: MessageTranslation::class)]
     protected Collection|array|null $translations = null;
 
-    #[ORM\OneToMany(targetEntity: MessageSendList::class, cascade: ['all'], mappedBy: 'message', orphanRemoval: true)]
+    /**
+     * @var Collection<int, MessageSendList>
+     */
+    #[ORM\OneToMany(targetEntity: MessageSendList::class, mappedBy: 'message', cascade: ['all'], orphanRemoval: true)]
     #[Assert\Valid]
-    protected Collection|array|null $sendLists = null;
+    protected Collection $sendLists;
 
+    /**
+     * @var null|array<int|string, array<string, mixed>>
+     */
     #[ORM\Column(name: 'to_data', type: 'json', nullable: true)]
     protected ?array $toData = null;
 
+    /**
+     * @var null|array<int|string, array<string, mixed>>
+     */
     #[ORM\Column(name: 'cc_data', type: 'json', nullable: true)]
     protected ?array $ccData = null;
 
+    /**
+     * @var null|array<int|string, array<string, mixed>>
+     */
     #[ORM\Column(name: 'bcc_data', type: 'json', nullable: true)]
     protected ?array $bccData = null;
 
@@ -58,7 +75,7 @@ class Message implements TranslatableInterface
     #[ORM\Column(name: 'status', type: 'string', length: 20)]
     protected ?string $status = MessageStatusEnum::STATUS_INIT;
 
-    #[ORM\ManyToOne(targetEntity: EmailLayout::class, inversedBy: 'messages', cascade: ['persist'])]
+    #[ORM\ManyToOne(targetEntity: EmailLayout::class, cascade: ['persist'], inversedBy: 'messages')]
     #[ORM\JoinColumn(name: 'email_layout_id', referencedColumnName: 'id', onDelete: 'SET NULL')]
     protected ?EmailLayout $layout = null;
 
@@ -198,12 +215,18 @@ class Message implements TranslatableInterface
         return $this;
     }
 
-    public function getSendLists(): Collection|array|null
+    /**
+     * @return Collection<int, MessageSendList>
+     */
+    public function getSendLists(): Collection
     {
         return $this->sendLists;
     }
 
-    public function setSendLists(Collection|array|null $sendLists): self
+    /**
+     * @param Collection<int, MessageSendList> $sendLists
+     */
+    public function setSendLists(Collection $sendLists): self
     {
         $this->sendLists = $sendLists;
 
@@ -233,11 +256,17 @@ class Message implements TranslatableInterface
         return MessageTranslation::class;
     }
 
+    /**
+     * @return null|array<int|string, array<string, mixed>>
+     */
     public function getToData(): ?array
     {
         return $this->toData;
     }
 
+    /**
+     * @param null|array<int|string, array<string, mixed>> $toData
+     */
     public function setToData(?array $toData): self
     {
         $this->toData = $toData;
@@ -245,11 +274,17 @@ class Message implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @return null|array<int|string, array<string, mixed>>
+     */
     public function getCcData(): ?array
     {
         return $this->ccData;
     }
 
+    /**
+     * @param null|array<int|string, array<string, mixed>> $ccData
+     */
     public function setCcData(?array $ccData): self
     {
         $this->ccData = $ccData;
@@ -257,11 +292,17 @@ class Message implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @return null|array<int|string, array<string, mixed>>
+     */
     public function getBccData(): ?array
     {
         return $this->bccData;
     }
 
+    /**
+     * @param null|array<int|string, array<string, mixed>> $bccData
+     */
     public function setBccData(?array $bccData): static
     {
         $this->bccData = $bccData;
@@ -301,6 +342,9 @@ class Message implements TranslatableInterface
         return MessageStatusEnum::STATUS_KULDENDO === $this->getStatus();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getSendTime(): array
     {
         if (null === $this->sendAt) {
@@ -316,10 +360,13 @@ class Message implements TranslatableInterface
         ];
     }
 
+    /**
+     * @param null|array<string, mixed> $data
+     */
     public function setSendTime(?array $data): self
     {
         if (!isset($data['type']) || 'now' === $data['type']) {
-            $this->setSendAt(null);
+            $this->setSendAt();
         } else {
             $this->setSendAt($data['time']);
         }

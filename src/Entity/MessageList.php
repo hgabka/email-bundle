@@ -25,6 +25,9 @@ class MessageList implements TranslatableInterface
 {
     use TimestampableEntity;
 
+    /**
+     * @use TranslatableTrait<MessageListTranslation>
+     */
     use TranslatableTrait;
 
     #[ORM\Id]
@@ -32,20 +35,32 @@ class MessageList implements TranslatableInterface
     #[ORM\Column(type: 'integer')]
     protected ?int $id = null;
 
+    /**
+     * @var null|array<int|string, MessageListTranslation>|Collection<int|string, MessageListTranslation>
+     */
     #[Hgabka\Translations(targetEntity: MessageListTranslation::class)]
     protected Collection|array|null $translations = null;
 
-    #[ORM\OneToMany(targetEntity: MessageListSubscription::class, cascade: ['all'], mappedBy: 'list', orphanRemoval: true)]
+    /**
+     * @var Collection<int, MessageListSubscription>
+     */
+    #[ORM\OneToMany(targetEntity: MessageListSubscription::class, mappedBy: 'list', cascade: ['all'], orphanRemoval: true)]
     #[Assert\Valid]
-    protected Collection|array|null $listSubscriptions = null;
+    protected Collection $listSubscriptions;
 
-    #[ORM\OneToMany(targetEntity: MessageSendList::class, cascade: ['all'], mappedBy: 'list', orphanRemoval: true)]
+    /**
+     * @var Collection<int, MessageSendList>
+     */
+    #[ORM\OneToMany(targetEntity: MessageSendList::class, mappedBy: 'list', cascade: ['all'], orphanRemoval: true)]
     #[Assert\Valid]
-    protected Collection|array|null $sendLists = null;
+    protected Collection $sendLists;
 
-    #[ORM\OneToMany(targetEntity: EmailCampaign::class, cascade: ['all'], mappedBy: 'list', orphanRemoval: true)]
+    /**
+     * @var Collection<int, EmailCampaign>
+     */
+    #[ORM\OneToMany(targetEntity: EmailCampaign::class, mappedBy: 'list', cascade: ['all'], orphanRemoval: true)]
     #[Assert\Valid]
-    protected Collection|array|null $campaigns = null;
+    protected Collection $campaigns;
 
     #[ORM\Column(name: 'is_default', type: 'boolean')]
     protected ?bool $isDefault = false;
@@ -117,17 +132,17 @@ class MessageList implements TranslatableInterface
     }
 
     /**
-     * @return MessageSendList[]
+     * @return Collection<int, MessageSendList>
      */
-    public function getMessageSendLists(): Collection|array|null
+    public function getMessageSendLists(): Collection
     {
         return $this->sendLists;
     }
 
     /**
-     * @param MessageSendList[] $sendLists
+     * @param Collection<int, MessageSendList> $sendLists
      */
-    public function setSendLists(Collection|array|null $sendLists): self
+    public function setSendLists(Collection $sendLists): self
     {
         $this->sendLists = $sendLists;
 
@@ -159,17 +174,17 @@ class MessageList implements TranslatableInterface
     }
 
     /**
-     * @return MessageListSubscription[]
+     * @return Collection<int, MessageListSubscription>
      */
-    public function getListSubscriptions(): Collection|array|null
+    public function getListSubscriptions(): Collection
     {
         return $this->listSubscriptions;
     }
 
     /**
-     * @param MessageListSubscription[] $listSubscriptions
+     * @param Collection<int, MessageListSubscription> $listSubscriptions
      */
-    public function setListSubscriptions(Collection|array|null $listSubscriptions): self
+    public function setListSubscriptions(Collection $listSubscriptions): self
     {
         $this->listSubscriptions = $listSubscriptions;
 

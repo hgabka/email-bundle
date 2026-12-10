@@ -60,7 +60,7 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         }
     }
 
-    public function getRecipient()
+    public function getRecipient(): string
     {
         return $this->getRecipientText($this->getRecipientEmail(), $this->getRecipientName());
     }
@@ -70,6 +70,9 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         return true;
     }
 
+    /**
+     * @return array<int|string, mixed>|string
+     */
     protected function computeRecipients(): array|string
     {
         if (empty($this->getRecipientEmail())) {
@@ -86,17 +89,17 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         ];
     }
 
-    protected function getRecipientName()
+    protected function getRecipientName(): string
     {
         return $this->getParams()['name'] ?? '';
     }
 
-    protected function getRecipientEmail()
+    protected function getRecipientEmail(): string
     {
         return $this->getParams()['email'] ?? '';
     }
 
-    protected function getRecipientLocale()
+    protected function getRecipientLocale(): ?string
     {
         return $this->getParams()['locale'] ?? null;
     }

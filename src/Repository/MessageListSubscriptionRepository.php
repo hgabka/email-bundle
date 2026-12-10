@@ -8,7 +8,7 @@ use Hgabka\EmailBundle\Entity\MessageListSubscription;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
 
 /**
- * @extends EntityRepository<\Hgabka\EmailBundle\Entity\MessageListSubscription>
+ * @extends EntityRepository<MessageListSubscription>
  */
 class MessageListSubscriptionRepository extends EntityRepository
 {

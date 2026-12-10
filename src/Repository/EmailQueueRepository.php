@@ -5,18 +5,19 @@ namespace Hgabka\EmailBundle\Repository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Hgabka\EmailBundle\Entity\EmailCampaign;
+use Hgabka\EmailBundle\Entity\EmailQueue;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 use SortDirection;
 
 /**
- * @extends EntityRepository<\Hgabka\EmailBundle\Entity\EmailQueue>
+ * @extends EntityRepository<EmailQueue>
  */
 class EmailQueueRepository extends EntityRepository
 {
     /**
-     * @return array
+     * @return list<EmailQueue>
      */
-    public function getQueuesByStatus(string $status, ?int $limit = null): mixed
+    public function getQueuesByStatus(string $status, ?int $limit = null): array
     {
         $q = $this
             ->createQueryBuilder('q')
@@ -36,17 +37,26 @@ class EmailQueueRepository extends EntityRepository
         return $q->getQuery()->getResult();
     }
 
+    /**
+     * @return list<EmailQueue>
+     */
     public function getErrorQueuesForSend(?int $limit = null): array
     {
         return $this->getQueuesByStatus(QueueStatusEnum::STATUS_HIBA);
     }
 
+    /**
+     * @return list<EmailQueue>
+     */
     public function getNotSentQueuesForSend(?int $limit = null): array
     {
         return $this->getQueuesByStatus(QueueStatusEnum::STATUS_INIT);
     }
 
-    public function getQueues(?EmailCampaign $campaign = null): mixed
+    /**
+     * @return list<EmailQueue>
+     */
+    public function getQueues(?EmailCampaign $campaign = null): array
     {
         $qb = $this
             ->createQueryBuilder('q')

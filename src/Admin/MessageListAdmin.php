@@ -12,6 +12,9 @@ use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
+/**
+ * @extends AbstractAdmin<MessageList>
+ */
 class MessageListAdmin extends AbstractAdmin
 {
     protected ?SubscriptionManager $manager = null;
@@ -48,9 +51,7 @@ class MessageListAdmin extends AbstractAdmin
      */
     protected function configureDashboardActions(array $actions): array
     {
-        $actions = $this->manager->isEditableLists() ? parent::configureDashboardActions() : [];
-
-        return $actions;
+        return $this->manager->isEditableLists() ? parent::configureDashboardActions($actions) : [];
     }
 
     protected function configureDefaultSortValues(array &$sortValues): void
