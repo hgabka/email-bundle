@@ -241,3 +241,7 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 ## 8.9.4
 
 - Nincs funkcionális változás: a bundle-ök közös verziót kaptak. Minimum: `hgabka/utils-bundle` ^8.9.4, `hgabka/media-bundle` ^8.9.4.
+
+## 8.10.0
+
+- Kódkarbantartás: PHPStan 5-7. szint hibamentes, a Sonata `renderWithExtraParams()` helyett `render()`, importok, `new` zárójelek nélkül.
