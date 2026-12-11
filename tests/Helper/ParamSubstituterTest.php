@@ -2,6 +2,9 @@
 
 namespace Hgabka\EmailBundle\Tests\Helper;
 
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Hgabka\EmailBundle\Helper\MailHelper;
 use Hgabka\EmailBundle\Helper\ParamSubstituter;
 use PHPUnit\Framework\TestCase;
@@ -24,7 +27,7 @@ class ParamSubstituterTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->projectDir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->projectDir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
             $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
         rmdir($this->projectDir);

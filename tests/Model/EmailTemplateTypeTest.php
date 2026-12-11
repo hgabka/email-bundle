@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Tests\Model;
 
+use Throwable;
 use Hgabka\EmailBundle\Annotation\TemplateVar;
 use Hgabka\EmailBundle\Helper\MessageSender;
 use Hgabka\EmailBundle\Tests\Fixtures\WelcomeEmailTemplateType;
@@ -53,7 +54,7 @@ class EmailTemplateTypeTest extends TestCase
 
     public function testSetParametersRejectsUnknownProperties(): void
     {
-        $this->expectException(\Throwable::class);
+        $this->expectException(Throwable::class);
         new WelcomeEmailTemplateType()->setParameters(['doesNotExist' => 1]);
     }
 

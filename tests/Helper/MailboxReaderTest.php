@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Tests\Helper;
 
+use ReflectionClass;
 use Hgabka\EmailBundle\Helper\MailboxReader;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -13,7 +14,7 @@ class MailboxReaderTest extends TestCase
      */
     private function parseHeaders(string $headers, bool $deleteWhitespace = true): array
     {
-        $reader = new \ReflectionClass(MailboxReader::class)->newInstanceWithoutConstructor();
+        $reader = new ReflectionClass(MailboxReader::class)->newInstanceWithoutConstructor();
 
         return new ReflectionMethod(MailboxReader::class, 'parseHeaders')->invoke($reader, $headers, $deleteWhitespace);
     }

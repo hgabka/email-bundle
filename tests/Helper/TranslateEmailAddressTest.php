@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Tests\Helper;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\EmailBundle\Helper\MailHelper;
 use Hgabka\EmailBundle\Helper\RecipientManager;
@@ -45,7 +46,7 @@ class TranslateEmailAddressTest extends TestCase
     /**
      * @param Address|array<string, string>|string $address
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('addresses')]
+    #[DataProvider('addresses')]
     public function testTheBuilderTranslatesEveryAddressForm(Address|array|string $address, string $email): void
     {
         $this->assertSame($email, $this->builder()->translateEmailAddress($address)->getAddress());
@@ -54,7 +55,7 @@ class TranslateEmailAddressTest extends TestCase
     /**
      * @param Address|array<string, string>|string $address
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('addresses')]
+    #[DataProvider('addresses')]
     public function testTheRecipientManagerTranslatesEveryAddressForm(Address|array|string $address, string $email): void
     {
         $this->assertSame($email, $this->recipientManager()->translateEmailAddress($address)->getAddress());

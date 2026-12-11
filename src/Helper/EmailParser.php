@@ -3,6 +3,7 @@
 namespace Hgabka\EmailBundle\Helper;
 
 use Exception;
+use n;
 
 use function array_slice;
 use function function_exists;
@@ -166,7 +167,7 @@ class EmailParser
         }
 
         // removing trailing new lines
-        $body = preg_replace('/((\r?\n)*)$/', '', $body) ?? $body;
+        $body = preg_replace('/((\r?n)*)$/', '', $body) ?? $body;
 
         if ('base64' === $contentTransferEncoding) {
             // MIME decoders must ignore characters outside the base64 alphabet; keep the raw text if it still cannot be decoded

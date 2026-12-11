@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Tests\Helper;
 
+use Exception;
 use Hgabka\EmailBundle\Helper\EmailParser;
 use PHPUnit\Framework\TestCase;
 
@@ -22,7 +23,7 @@ class EmailParserTest extends TestCase
 
     public function testMissingRecipientsAreReported(): void
     {
-        $this->expectException(\Exception::class);
+        $this->expectException(Exception::class);
         $this->expectExceptionMessage("Couldn't find the recipients");
         new EmailParser("Subject: x\r\n\r\nbody")->getTo();
     }
