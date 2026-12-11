@@ -93,7 +93,7 @@ class MailHelperTest extends TestCase
 
     public function testUniqueHeadersAreNotOverwritten(): void
     {
-        $email = (new Email())->subject('original');
+        $email = new Email()->subject('original');
 
         $this->helper->addHeadersFromArray($email, ['Subject' => 'other']);
 

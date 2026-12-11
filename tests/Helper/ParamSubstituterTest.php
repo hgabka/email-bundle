@@ -205,7 +205,7 @@ class ParamSubstituterTest extends TestCase
 
     public function testEmbeddedImageSurvivesSymfonyMimeRendering(): void
     {
-        $email = (new Email())->from('a@example.com')->to('b@example.com');
+        $email = new Email()->from('a@example.com')->to('b@example.com');
         $email->html($this->substituter()->embedImages('<img src="img/logo.png">', $email));
 
         $message = $email->toString();
