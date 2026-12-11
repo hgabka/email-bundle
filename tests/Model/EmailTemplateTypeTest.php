@@ -22,7 +22,7 @@ class EmailTemplateTypeTest extends TestCase
 
     public function testVariablesAreCollectedFromPropertiesAndMethods(): void
     {
-        $variables = (new WelcomeEmailTemplateType())->getVariables();
+        $variables = new WelcomeEmailTemplateType()->getVariables();
 
         $this->assertEqualsCanonicalizing(['name', 'intro', 'order_total', 'order_number'], array_keys($variables));
         $this->assertSame(['label' => 'Recipient name', 'value' => 'userName'], $variables['name']);
@@ -33,7 +33,7 @@ class EmailTemplateTypeTest extends TestCase
 
     public function testVariableValuesAreResolved(): void
     {
-        $values = (new WelcomeEmailTemplateType())->setUserName('Éva')->getVariableValues();
+        $values = new WelcomeEmailTemplateType()->setUserName('Éva')->getVariableValues();
 
         $this->assertSame('Éva', $values['name']['value']);
         $this->assertSame('<p>Hi</p>', $values['intro']['value']);
@@ -54,7 +54,7 @@ class EmailTemplateTypeTest extends TestCase
     public function testSetParametersRejectsUnknownProperties(): void
     {
         $this->expectException(\Throwable::class);
-        (new WelcomeEmailTemplateType())->setParameters(['doesNotExist' => 1]);
+        new WelcomeEmailTemplateType()->setParameters(['doesNotExist' => 1]);
     }
 
     public function testDefaults(): void
@@ -85,7 +85,7 @@ class EmailTemplateTypeTest extends TestCase
     {
         $translator = $this->createMock(TranslatorInterface::class);
         $translator->expects($this->once())->method('trans')->with('mail_template.welcome.title')->willReturn('Üdvözlő levél');
-        $type = (new WelcomeEmailTemplateType())->setTranslator($translator);
+        $type = new WelcomeEmailTemplateType()->setTranslator($translator);
 
         $this->assertSame('Üdvözlő levél', $type->getTitle());
     }
@@ -93,7 +93,7 @@ class EmailTemplateTypeTest extends TestCase
     public function testSendDelegatesToTheMessageSender(): void
     {
         $sender = $this->createMock(MessageSender::class);
-        $type = (new WelcomeEmailTemplateType())->setMessageSender($sender);
+        $type = new WelcomeEmailTemplateType()->setMessageSender($sender);
         $sender->expects($this->once())->method('sendTemplateMail')->with($type, [], ['to' => 'x'], 'hu')->willReturn(1);
 
         $this->assertSame(1, $type->send(['userName' => 'Ann'], ['to' => 'x'], 'hu'));
@@ -102,9 +102,9 @@ class EmailTemplateTypeTest extends TestCase
 
     public function testAlterEmailDoesNothingByDefault(): void
     {
-        $email = (new Email())->subject('s');
+        $email = new Email()->subject('s');
 
-        (new WelcomeEmailTemplateType())->alterEmail($email);
+        new WelcomeEmailTemplateType()->alterEmail($email);
 
         $this->assertSame('s', $email->getSubject());
     }

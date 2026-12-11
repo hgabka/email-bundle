@@ -24,12 +24,12 @@ class EmailParserTest extends TestCase
     {
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage("Couldn't find the recipients");
-        (new EmailParser("Subject: x\r\n\r\nbody"))->getTo();
+        new EmailParser("Subject: x\r\n\r\nbody")->getTo();
     }
 
     public function testMissingCcIsAnEmptyList(): void
     {
-        $this->assertSame([], (new EmailParser("To: a@example.com\r\n\r\nx"))->getCc());
+        $this->assertSame([], new EmailParser("To: a@example.com\r\n\r\nx")->getCc());
     }
 
     public function testNewLineDetection(): void
@@ -43,7 +43,7 @@ class EmailParserTest extends TestCase
     {
         $raw = "To: a@example.com\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nHello\r\nWorld";
 
-        $body = (new EmailParser($raw))->getBody();
+        $body = new EmailParser($raw)->getBody();
 
         $this->assertStringContainsString('Hello', $body);
         $this->assertStringContainsString('World', $body);

@@ -13,9 +13,9 @@ class MailboxReaderTest extends TestCase
      */
     private function parseHeaders(string $headers, bool $deleteWhitespace = true): array
     {
-        $reader = (new \ReflectionClass(MailboxReader::class))->newInstanceWithoutConstructor();
+        $reader = new \ReflectionClass(MailboxReader::class)->newInstanceWithoutConstructor();
 
-        return (new ReflectionMethod(MailboxReader::class, 'parseHeaders'))->invoke($reader, $headers, $deleteWhitespace);
+        return new ReflectionMethod(MailboxReader::class, 'parseHeaders')->invoke($reader, $headers, $deleteWhitespace);
     }
 
     public function testHeadersAreParsedIntoAnArray(): void

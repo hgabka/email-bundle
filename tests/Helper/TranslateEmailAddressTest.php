@@ -18,16 +18,16 @@ class TranslateEmailAddressTest extends TestCase
 {
     private function recipientManager(): RecipientManager
     {
-        $manager = (new ReflectionClass(RecipientManager::class))->newInstanceWithoutConstructor();
-        (new ReflectionProperty($manager, 'mailHelper'))->setValue($manager, (new ReflectionClass(MailHelper::class))->newInstanceWithoutConstructor());
+        $manager = new ReflectionClass(RecipientManager::class)->newInstanceWithoutConstructor();
+        new ReflectionProperty($manager, 'mailHelper')->setValue($manager, new ReflectionClass(MailHelper::class)->newInstanceWithoutConstructor());
 
         return $manager;
     }
 
     private function builder(): MailBuilder
     {
-        $builder = (new ReflectionClass(MailBuilder::class))->newInstanceWithoutConstructor();
-        (new ReflectionProperty($builder, 'recipientManager'))->setValue($builder, $this->recipientManager());
+        $builder = new ReflectionClass(MailBuilder::class)->newInstanceWithoutConstructor();
+        new ReflectionProperty($builder, 'recipientManager')->setValue($builder, $this->recipientManager());
 
         return $builder;
     }

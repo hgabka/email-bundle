@@ -27,7 +27,7 @@ class ConfigurationAndExtensionTest extends TestCase
 
     private function process(array $config = []): array
     {
-        return (new Processor())->processConfiguration(new Configuration($this->container()), [$config]);
+        return new Processor()->processConfiguration(new Configuration($this->container()), [$config]);
     }
 
     public function testDefaults(): void
@@ -85,7 +85,7 @@ class ConfigurationAndExtensionTest extends TestCase
     {
         $container = $this->container();
 
-        (new HgabkaEmailExtension())->load([['send_limit' => 10, 'editor_role' => 'ROLE_MAIL', 'editable_lists' => true, 'subscriptions' => ['use_names' => false], 'template_var_chars' => '#']], $container);
+        new HgabkaEmailExtension()->load([['send_limit' => 10, 'editor_role' => 'ROLE_MAIL', 'editable_lists' => true, 'subscriptions' => ['use_names' => false], 'template_var_chars' => '#']], $container);
 
         $this->assertSame('ROLE_MAIL', $container->getParameter('hg_email.editor_role'));
         $this->assertSame(false, $container->getParameter('hg_email.subscriptions.use_names'));
@@ -102,7 +102,7 @@ class ConfigurationAndExtensionTest extends TestCase
     {
         $container = $this->container();
 
-        (new HgabkaEmailExtension())->load([['bounce_checking' => ['account' => ['host' => 'imap.example.test', 'port' => '993', 'user' => 'bounce', 'pass' => 'secret', 'type' => 'imap']]]], $container);
+        new HgabkaEmailExtension()->load([['bounce_checking' => ['account' => ['host' => 'imap.example.test', 'port' => '993', 'user' => 'bounce', 'pass' => 'secret', 'type' => 'imap']]]], $container);
 
         $arguments = $container->getDefinition('hg_email.mailbox_reader')->getArguments();
         $this->assertSame(['imap.example.test', '993', 'bounce', 'secret'], array_slice($arguments, 1, 4));
@@ -113,7 +113,7 @@ class ConfigurationAndExtensionTest extends TestCase
     {
         $container = $this->container();
 
-        (new HgabkaEmailExtension())->load([[]], $container);
+        new HgabkaEmailExtension()->load([[]], $container);
 
         $arguments = $container->getDefinition('hg_email.mailbox_reader')->getArguments();
         $this->assertSame(['', '', '', ''], array_slice($arguments, 1, 4));
@@ -124,7 +124,7 @@ class ConfigurationAndExtensionTest extends TestCase
     {
         $container = $this->container();
 
-        (new HgabkaEmailExtension())->load([[]], $container);
+        new HgabkaEmailExtension()->load([[]], $container);
 
         $tags = [
             EmailTemplateTypeInterface::class => 'hg_email.email_template_type',
