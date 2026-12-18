@@ -245,3 +245,7 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 ## 8.10.0
 
 - Kódkarbantartás: PHPStan 5-7. szint hibamentes, a Sonata `renderWithExtraParams()` helyett `render()`, importok, `new` zárójelek nélkül.
+
+## 8.11.0
+
+- A fordítható entitások (`EmailLayout`, `EmailTemplate`, `Message`, `MessageList`) és fordításaik típusosak (`@implements TranslatableInterface<XTranslation>`, `TranslationInterface<X>`): a `$translations` `Collection`, a fordítások `$translatable` property-je a konkrét entitás típusú. A megszűnt `Hgabka\UtilsBundle\Entity\TranslatableTrait` helyett a `Traits\TranslatableTrait` használatos. A `MessageList` konstruktora inicializálja a fordításokat, és megkapta a hiányzó `getTranslationEntityClass()` metódust (a `translate()` eddig hibára futott rajta). Követelmény: `hgabka/utils-bundle` ^8.12.0.

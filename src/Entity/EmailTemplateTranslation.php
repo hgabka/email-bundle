@@ -7,13 +7,18 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\Entity\TranslationTrait;
-use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\Doctrine\Translatable\TranslationInterface;
 
+/**
+ * @implements TranslationInterface<EmailTemplate>
+ */
 #[ORM\Table(name: 'hg_email_email_template_translation')]
 #[ORM\Entity]
 class EmailTemplateTranslation implements TranslationInterface
 {
+    /**
+     * @use TranslationTrait<EmailTemplate>
+     */
     use TranslationTrait;
 
     /**
@@ -26,7 +31,7 @@ class EmailTemplateTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\EmailBundle\Entity\EmailTemplate")
      */
     #[Hgabka\Translatable(targetEntity: EmailTemplate::class)]
-    protected ?TranslatableInterface $translatable = null;
+    protected ?EmailTemplate $translatable = null;
 
     #[ORM\Column(name: 'from_name', type: 'text', nullable: true)]
     protected ?string $fromName = null;
@@ -167,10 +172,5 @@ class EmailTemplateTranslation implements TranslationInterface
         $this->attachments->removeElement($attachment);
 
         return $this;
-    }
-
-    public function getTranslatable(): ?TranslatableInterface
-    {
-        return $this->translatable;
     }
 }

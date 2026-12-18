@@ -10,13 +10,16 @@ use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\EmailBundle\Enum\MessageStatusEnum;
 use Hgabka\EmailBundle\Repository\MessageRepository;
-use Hgabka\UtilsBundle\Entity\TranslatableTrait;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
+use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 use InvalidArgumentException;
 use Symfony\Component\Validator\Constraints as Assert;
 
 use function in_array;
 
+/**
+ * @implements TranslatableInterface<MessageTranslation>
+ */
 #[ORM\Table(name: 'hg_email_message')]
 #[ORM\Entity(repositoryClass: MessageRepository::class)]
 class Message implements TranslatableInterface
@@ -36,10 +39,10 @@ class Message implements TranslatableInterface
     /**
      * @Hgabka\Translations(targetEntity="Hgabka\EmailBundle\Entity\MessageTranslation")
      *
-     * @var null|array<int|string, MessageTranslation>|Collection<int|string, MessageTranslation>
+     * @var Collection<int|string, MessageTranslation>
      */
     #[Hgabka\Translations(targetEntity: MessageTranslation::class)]
-    protected Collection|array|null $translations = null;
+    protected Collection $translations;
 
     /**
      * @var Collection<int, MessageSendList>
