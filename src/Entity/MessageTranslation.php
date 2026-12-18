@@ -7,14 +7,19 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\Entity\TranslationTrait;
-use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\Doctrine\Translatable\TranslationInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @implements TranslationInterface<Message>
+ */
 #[ORM\Table(name: 'hg_email_message_translation')]
 #[ORM\Entity]
 class MessageTranslation implements TranslationInterface
 {
+    /**
+     * @use TranslationTrait<Message>
+     */
     use TranslationTrait;
 
     /**
@@ -27,7 +32,7 @@ class MessageTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\EmailBundle\Entity\Message")
      */
     #[Hgabka\Translatable(targetEntity: Message::class)]
-    protected ?TranslatableInterface $translatable = null;
+    protected ?Message $translatable = null;
 
     #[ORM\Column(name: 'name', type: 'string')]
     #[Assert\NotBlank]

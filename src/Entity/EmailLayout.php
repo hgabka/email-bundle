@@ -8,10 +8,13 @@ use Doctrine\ORM\Mapping as ORM;
 use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\EmailBundle\Repository\EmailLayoutRepository;
-use Hgabka\UtilsBundle\Entity\TranslatableTrait;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
+use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @implements TranslatableInterface<EmailLayoutTranslation>
+ */
 #[ORM\Table(name: 'hg_email_email_layout')]
 #[ORM\Entity(repositoryClass: EmailLayoutRepository::class)]
 class EmailLayout implements TranslatableInterface
@@ -45,10 +48,10 @@ class EmailLayout implements TranslatableInterface
     /**
      * @Hgabka\Translations(targetEntity="Hgabka\EmailBundle\Entity\EmailLayoutTranslation")
      *
-     * @var null|array<int|string, EmailLayoutTranslation>|Collection<int|string, EmailLayoutTranslation>
+     * @var Collection<int|string, EmailLayoutTranslation>
      */
     #[Hgabka\Translations(targetEntity: EmailLayoutTranslation::class)]
-    protected Collection|array|null $translations = null;
+    protected Collection $translations;
 
     #[ORM\Column(name: 'styles', type: 'text')]
     protected ?string $styles = null;

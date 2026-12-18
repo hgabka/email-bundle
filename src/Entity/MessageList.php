@@ -8,8 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\EmailBundle\Repository\MessageListRepository;
-use Hgabka\UtilsBundle\Entity\TranslatableTrait;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
+use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -18,6 +18,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * @ORM\Table(name="hg_email_message_list")
  *
  * @ORM\Entity(repositoryClass="Hgabka\EmailBundle\Repository\MessageListRepository")
+ *
+ * @implements TranslatableInterface<MessageListTranslation>
  */
 #[ORM\Table(name: 'hg_email_message_list')]
 #[ORM\Entity(repositoryClass: MessageListRepository::class)]
@@ -36,10 +38,10 @@ class MessageList implements TranslatableInterface
     protected ?int $id = null;
 
     /**
-     * @var null|array<int|string, MessageListTranslation>|Collection<int|string, MessageListTranslation>
+     * @var Collection<int|string, MessageListTranslation>
      */
     #[Hgabka\Translations(targetEntity: MessageListTranslation::class)]
-    protected Collection|array|null $translations = null;
+    protected Collection $translations;
 
     /**
      * @var Collection<int, MessageListSubscription>
@@ -68,11 +70,9 @@ class MessageList implements TranslatableInterface
     #[ORM\Column(name: 'is_public', type: 'boolean')]
     protected ?bool $isPublic = true;
 
-    /**
-     * constructor.
-     */
     public function __construct()
     {
+        $this->translations = new ArrayCollection();
         $this->listSubscriptions = new ArrayCollection();
         $this->sendLists = new ArrayCollection();
         $this->campaigns = new ArrayCollection();
@@ -81,6 +81,14 @@ class MessageList implements TranslatableInterface
     public function __toString(): string
     {
         return $this->getName() ?: '';
+    }
+
+    /**
+     * constructor.
+     */
+    public static function getTranslationEntityClass(): string
+    {
+        return MessageListTranslation::class;
     }
 
     public function getId(): ?int

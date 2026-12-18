@@ -8,9 +8,12 @@ use Doctrine\ORM\Mapping as ORM;
 use Hgabka\Doctrine\Translatable\Annotation as Hgabka;
 use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\EmailBundle\Repository\EmailTemplateRepository;
-use Hgabka\UtilsBundle\Entity\TranslatableTrait;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
+use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 
+/**
+ * @implements TranslatableInterface<EmailTemplateTranslation>
+ */
 #[ORM\Table(name: 'hg_email_email_template')]
 #[ORM\Entity(repositoryClass: EmailTemplateRepository::class)]
 class EmailTemplate implements TranslatableInterface
@@ -30,10 +33,10 @@ class EmailTemplate implements TranslatableInterface
     /**
      * @Hgabka\Translations(targetEntity="Hgabka\EmailBundle\Entity\EmailTemplateTranslation")
      *
-     * @var null|array<int|string, EmailTemplateTranslation>|Collection<int|string, EmailTemplateTranslation>
+     * @var Collection<int|string, EmailTemplateTranslation>
      */
     #[Hgabka\Translations(targetEntity: EmailTemplateTranslation::class)]
-    protected Collection|array|null $translations = null;
+    protected Collection $translations;
 
     #[ORM\Column(name: 'type', type: 'text', nullable: true)]
     protected ?string $type = null;
