@@ -135,6 +135,10 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
                         $params['type'] = 'block';
                     }
 
+                    if (null !== $annotation->getSample()) {
+                        $params['sample'] = $annotation->getSample();
+                    }
+
                     $variables[$placeholder] = $params;
                 }
             }
@@ -152,6 +156,10 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 
                     if ('block' === $annotation->getType()) {
                         $params['type'] = 'block';
+                    }
+
+                    if (null !== $annotation->getSample()) {
+                        $params['sample'] = $annotation->getSample();
                     }
 
                     $variables[$placeholder] = $params;
@@ -181,6 +189,14 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         }
 
         return $vars;
+    }
+
+    /**
+     * @return null|array<string, array<string, mixed>|string>
+     */
+    public function getSampleValues(): ?array
+    {
+        return null;
     }
 
     public function getDefaultSubject(): string

@@ -31,3 +31,10 @@
 .panel-group[id$="toData"] .panel:first-child {
     margin-top:0;
 }
+
+/* email preview (mail_preview.js) */
+#hg-email-preview-modal .hg-preview-toolbar { margin-bottom: 10px; overflow: hidden; }
+#hg-email-preview-modal .hg-preview-head { margin-bottom: 10px; }
+#hg-email-preview-modal .hg-preview-frame-wrap { background: #eee; padding: 10px; text-align: center; }
+#hg-email-preview-modal #hg-preview-frame { width: 100%; height: 55vh; border: 0; background: #fff; transition: width .2s; }
+#hg-email-preview-modal #hg-preview-text { white-space: pre-wrap; max-height: 55vh; overflow: auto; }

@@ -4,3 +4,7 @@
     <link rel="stylesheet" href="{{ asset('bundles/hgabkaemail/css/template_edit.css') }}">
 {% endblock %}
 
+{% block form %}
+    {{ parent() }}
+    {% include '@HgabkaEmail/Admin/_mail_preview.html.twig' with {url: admin.generateUrl('preview'), kind: 'layout'} only %}
+{% endblock %}

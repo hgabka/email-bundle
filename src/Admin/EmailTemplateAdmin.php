@@ -136,6 +136,8 @@ class EmailTemplateAdmin extends AbstractAdmin
     {
         $collection->clearExcept(['edit', 'list', 'delete']);
         $collection->add('add_recipient', 'addRecipient');
+        $collection->add('preview', $this->getRouterIdParameter() . '/preview', [], [], [], '', [], ['POST']);
+        $collection->add('preview_testmail', $this->getRouterIdParameter() . '/preview-testmail', [], [], [], '', [], ['POST']);
     }
 
     protected function configureListFields(ListMapper $list): void

@@ -10,6 +10,36 @@ breadcrumb:
     link_email_layout_list: Levélsablonok
 
 hg_email:
+    preview:
+        button: Preview
+        title: Preview
+        close: Close
+        loading: Loading…
+        error: The preview cannot be made
+        subject: Subject
+        from: From
+        to: To
+        html: HTML
+        text: Text
+        locale: Language
+        desktop: Desktop
+        mobile: Mobile
+        mobile_title: The frame is 375 pixels wide; the "device width" (max-device-width) rules of the mail apply to the width of the frame, as on a phone
+        sample_hint: The «highlighted» parts are the places of the variables, shown with sample data or the name of the variable.
+        recipient_name: Sample Recipient
+        layout_subject: The subject of the mail
+        layout_body: '<h2>Sample heading</h2><p>This is a sample text: this is how the content of the mail looks in the layout.</p><p><a href="#">Sample link</a></p>'
+        test_prefix: '[TEST]'
+        test_label: Send a test mail
+        test_email: Email address of the recipient
+        test_send: Send
+        test_sending: Sending…
+        test_sent: 'The test mail was sent to %email%'
+        invalid_email: Enter a valid email address
+        webversion_title: 'Web version: %message%'
+        webversion_raw: The mail alone
+        no_content: The message has no content in any language yet
+        empty_template: The template has no content in this language (neither HTML nor text)
     layout_var:
         content: Message content
         subject: Message subject
@@ -180,3 +210,5 @@ hg_email:
         send_data: '( %recipient% recipient(s), %success% message(s) sent, %fail% message(s) failed )'
         immidiately: At once
         send_date: 'Send at: %date%'
+hg_email.cron.send_emails: 'Sends the emails in the queue'
+hg_email.cron.send_messages: 'Sends the messages (newsletters) in the queue'

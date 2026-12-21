@@ -12,7 +12,7 @@ use Hgabka\EmailBundle\Form\MessageSendType;
 use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\EmailBundle\Helper\MessageSender;
 use Hgabka\EmailBundle\Helper\RecipientManager;
-use Hgabka\EmailBundle\Recipient\DefaultMessageRecipientType;
+use Hgabka\EmailBundle\Helper\TemplatePreview;
 use Hgabka\EmailBundle\Recipient\GeneralMessageRecipientType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
@@ -219,14 +219,8 @@ class MessageAdminController extends CRUDController
                     'email' => $email,
                     'locale' => $locale,
                 ]);
-                $text = $this->translator->trans('hg_email.title.unsubscribe', [], 'messages', $locale);
-                $params = [
-                    'vars' => [
-                        'unsubscribe_url' => '#',
-                        'unsubscribe_link' => '<a href="#">' . $text . '</a>',
-                        //   'webversion' => '',
-                    ],
-                ];
+                // there is no queue, so the variables made of it (the unsubscribe address) would be empty
+                $params = ['final_vars' => $mailBuilder->getMessagePreviewVars($existingObject, $locale)];
 
                 ['mail' => $message] = $mailBuilder
                                 ->createMessageMail($existingObject, new Address($email, 'XXX'), $locale, false, $params, $recType);
@@ -255,7 +249,11 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
-    public function webversionAction(HgabkaUtils $utils, RecipientManager $recipientManager, MailBuilder $mailBuilder, int|string $id): bool|Response
+    /**
+     * The web version of the message in the admin: the mail around a toolbar with a language switch and the
+     * header of the mail. "?locale=" is the language, "?raw=1" is the mail alone (as the action was before).
+     */
+    public function webversionAction(Request $request, HgabkaUtils $utils, TemplatePreview $preview, int|string $id): Response
     {
         /** @var null|Message $existingObject */
         $existingObject = $this->admin->getObject($id);
@@ -265,17 +263,25 @@ class MessageAdminController extends CRUDController
         }
         $this->admin->checkAccess('edit', $existingObject);
 
-        $to = new Address('test@test.com', 'Teszt címzett');
-        $recType = $recipientManager->getMessageRecipientType(DefaultMessageRecipientType::class);
-        if (!$recType) {
-            return false;
+        // the languages the message has content in; the one asked for, else the one of the editor, else the first
+        $locales = $preview->getMessageLocales($existingObject);
+        $asked = (string) $request->query->get('locale', '');
+        $current = (string) $utils->getCurrentLocale();
+        $locale = in_array($asked, $locales, true) ? $asked : (in_array($current, $locales, true) ? $current : ($locales[0] ?? $current));
+
+        $result = $preview->previewMessage($existingObject, $locale);
+
+        if ($request->query->getBoolean('raw')) {
+            return new Response($result['html']);
         }
-        $recType->setParams([]);
-        $params = ['vars' => []];
 
-        ['bodyHtml' => $bodyHtml] = $mailBuilder->createMessageMail($existingObject, $to, $utils->getCurrentLocale(), true, $params, $recType, false, true);
-
-        return new Response($bodyHtml);
+        return $this->render('@HgabkaEmail/Admin/Message/webversion.html.twig', [
+            'object' => $existingObject,
+            'action' => 'webversion',
+            'preview' => $result,
+            'locales' => $locales,
+            'localeNames' => $preview->localeNames($locales, $request->getLocale()),
+        ]);
     }
 
     public function copyAction(HgabkaUtils $utils, int|string $id): RedirectResponse

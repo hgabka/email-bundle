@@ -15,6 +15,8 @@ use Hgabka\EmailBundle\Event\BuildTemplateMailEvent;
 use Hgabka\EmailBundle\Event\MailBuilderEvents;
 use Hgabka\EmailBundle\Event\MailRecipientEvent;
 use Hgabka\EmailBundle\Event\MailSenderEvent;
+use Hgabka\EmailBundle\Message\UnsubscribeLinkMessageVar;
+use Hgabka\EmailBundle\Message\UnsubscribeUrlMessageVar;
 use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
 use Hgabka\EmailBundle\Model\MessageRecipientTypeInterface;
 use Hgabka\EmailBundle\Model\MessageVarInterface;
@@ -179,22 +181,7 @@ class MailBuilder
         $paramArray = $parameters;
         $templateType->setParameters($paramArray);
 
-        if (!empty($sendParams['from'])) {
-            $paramFrom = $sendParams['from'];
-        } else {
-            if (!$templateType->isSenderEditable()) {
-                if (empty($templateType->getDefaultFromEmail())) {
-                    throw new InvalidArgumentException('The template type ' . $templateType::class . ' has no sender set. Provide sender for the email or return a default email in the getDefaultFromName method of the type.');
-                }
-
-                $paramFrom = empty($templateType->getDefaultFromName())
-                    ? $templateType->getDefaultFromEmail()
-                    : [$templateType->getDefaultFromEmail() => $templateType->getDefaultFromName()]
-                ;
-            } else {
-                $paramFrom = $this->getFromFromTemplate($template, $this->hgabkaUtils->getCurrentLocale($locale));
-            }
-        }
+        $paramFrom = !empty($sendParams['from']) ? $sendParams['from'] : $this->getTemplateSender($templateType, $template, $locale);
 
         $paramTos = $this->recipientManager->getTemplateParamTos($sendParams, $template, $locale, $this->getDefaultTo());
 
@@ -243,46 +230,8 @@ class MailBuilder
             $paramTo = $paramToRow['to'];
             $this->addDefaultParams($paramFrom, $paramTo, $params);
 
-            $subject = $this->paramSubstituter->substituteParams($template->translate($locale)->getSubject(), $params, true);
-
             $mail = new Email();
-            $mail->subject($subject);
-
-            $bodyText = $this->paramSubstituter->substituteParams($template->translate($locale)->getContentText(), $params, true);
-            $bodyHtml = $this->paramSubstituter->prepareHtml($mail, $template->translate($locale)->getContentHtml(), $params, true, $embedImages);
-            $event = new BuildTemplateMailEvent();
-            $event
-                ->setBuilder($this)
-                ->setTemplateType($templateType)
-                ->setBody($bodyHtml)
-                ->setLocale($locale)
-                ->setParams($params)
-                ->setParamSubstituter($this->paramSubstituter)
-            ;
-            $this->eventDispatcher->dispatch($event, MailBuilderEvents::BUILD_TEMPLATE_MAIL);
-            if (!empty($event->getBody())) {
-                $bodyHtml = $event->getBody();
-            }
-
-            if ($this->config['auto_create_text_parts'] && !empty(trim((string) $bodyHtml)) && empty(trim((string) $bodyText))) {
-                $bodyText = $this->hgabkaUtils->convertHtml($bodyHtml);
-            }
-
-            $layout = $template->getLayout();
-
-            $layoutParams = array_merge($params, [
-                'subject' => $subject,
-                'send_params' => $sendParams,
-            ]);
-            $bodyHtml = $this->layoutManager->applyLayout($bodyHtml, $layout, $mail, $locale, $layoutParams, $sendParams['layout_file'] ?? null);
-
-            if ('' !== $bodyText) {
-                $mail->text($bodyText);
-            }
-
-            if ('' !== $bodyHtml) {
-                $mail->html($bodyHtml);
-            }
+            $this->renderTemplate($template, $templateType, $params, $locale, $mail, $sendParams, $embedImages);
 
             $attachments = $this->doctrine->getRepository(Attachment::class)->getByTemplate($template, $locale);
 
@@ -372,6 +321,110 @@ class MailBuilder
         return $messages;
     }
 
+    /**
+     * The sender of a template: the default of the type, or (editable sender) the one set on the template.
+     *
+     * @throws InvalidArgumentException when the type has no sender
+     *
+     * @return array<string, string>|string|Address
+     */
+    public function getTemplateSender(EmailTemplateTypeInterface $templateType, ?EmailTemplate $template, ?string $locale = null): array|string|Address
+    {
+        if ($templateType->isSenderEditable()) {
+            return $this->getFromFromTemplate($template, $this->hgabkaUtils->getCurrentLocale($locale));
+        }
+
+        if (empty($templateType->getDefaultFromEmail())) {
+            throw new InvalidArgumentException('The template type ' . $templateType::class . ' has no sender set. Provide sender for the email or return a default email in the getDefaultFromName method of the type.');
+        }
+
+        return empty($templateType->getDefaultFromName())
+            ? $templateType->getDefaultFromEmail()
+            : [$templateType->getDefaultFromEmail() => $templateType->getDefaultFromName()]
+        ;
+    }
+
+    /**
+     * The variables of the sender and the recipient of a mail (the ones every template has).
+     *
+     * @param Address|array<int|string, null|Address|string>|string $from
+     * @param Address|array<int|string, null|Address|string>|string $to
+     *
+     * @return array<string, string>
+     */
+    public function createFromToParams(Address|array|string $from, Address|array|string $to): array
+    {
+        $params = [];
+        $this->addDefaultParams($from, $to, $params);
+
+        return $params;
+    }
+
+    /**
+     * Renders the subject, the bodies and the layout of a template into the mail: the one place that knows how a
+     * template becomes a mail, so a preview shows exactly what the recipient gets.
+     *
+     * @param array<string, mixed> $params     the normalized variables, with the sender and recipient ones (see addDefaultParams())
+     * @param array<string, mixed> $sendParams passed on to the layout
+     * @param bool                 $preview    true for a preview in the admin (the event listeners get to know it)
+     *
+     * @return array{subject: string, html: null|string, text: null|string}
+     */
+    public function renderTemplate(
+        EmailTemplate $template,
+        EmailTemplateTypeInterface $templateType,
+        array $params,
+        string $locale,
+        Email $mail,
+        array $sendParams = [],
+        bool $embedImages = true,
+        bool $preview = false,
+    ): array {
+        // an empty subject is an empty string, not null (Email::subject() takes a string)
+        $subject = (string) $this->paramSubstituter->substituteParams($template->translate($locale)->getSubject(), $params, true);
+
+        $mail->subject($subject);
+
+        $bodyText = $this->paramSubstituter->substituteParams($template->translate($locale)->getContentText(), $params, true);
+        $bodyHtml = $this->paramSubstituter->prepareHtml($mail, $template->translate($locale)->getContentHtml(), $params, true, $embedImages);
+        $event = new BuildTemplateMailEvent();
+        $event
+            ->setBuilder($this)
+            ->setTemplateType($templateType)
+            ->setBody($bodyHtml)
+            ->setLocale($locale)
+            ->setParams($params)
+            ->setParamSubstituter($this->paramSubstituter)
+            ->setPreview($preview)
+        ;
+        $this->eventDispatcher->dispatch($event, MailBuilderEvents::BUILD_TEMPLATE_MAIL);
+        if (!empty($event->getBody())) {
+            $bodyHtml = $event->getBody();
+        }
+
+        if ($this->config['auto_create_text_parts'] && !empty(trim((string) $bodyHtml)) && empty(trim((string) $bodyText))) {
+            $bodyText = $this->hgabkaUtils->convertHtml($bodyHtml);
+        }
+
+        $layout = $template->getLayout();
+
+        $layoutParams = array_merge($params, [
+            'subject' => $subject,
+            'send_params' => $sendParams,
+        ]);
+        $bodyHtml = $this->layoutManager->applyLayout($bodyHtml, $layout, $mail, $locale, $layoutParams, $sendParams['layout_file'] ?? null);
+
+        if ('' !== $bodyText) {
+            $mail->text($bodyText);
+        }
+
+        if ('' !== $bodyHtml) {
+            $mail->html($bodyHtml);
+        }
+
+        return ['subject' => $subject, 'html' => $bodyHtml, 'text' => $bodyText];
+    }
+
     public function layoutsEditable(): bool
     {
         return $this->config['editable_layouts'];
@@ -421,6 +474,12 @@ class MailBuilder
                     'value' => $value,
                 ];
             }
+        }
+
+        // the variables that win over the ones of the message (a preview has no queue, so the variables made of it
+        // are empty: the caller gives their sample)
+        foreach ($parameters['final_vars'] ?? [] as $key => $value) {
+            $params[$key] = $value;
         }
 
         $subject = $this->paramSubstituter->substituteParams($message->translate($locale)->getSubject(), $params);
@@ -487,7 +546,8 @@ class MailBuilder
         if (!empty($params['unsubscribe_url'])) {
             $url = is_string($params['unsubscribe_url']) ? $params['unsubscribe_url'] : ($params['unsubscribe_url']['value'] ?? '');
 
-            if (!empty($url)) {
+            // an address only (a preview has "#")
+            if (!empty($url) && false !== filter_var($url, FILTER_VALIDATE_URL)) {
                 $mail->getHeaders()->addTextHeader('List-Unsubscribe', '<' . $url . '>');
             }
         }
@@ -503,6 +563,47 @@ class MailBuilder
     public function getMediaContent(Media $media): ?string
     {
         return $this->mediaManager->getMediaContent($media);
+    }
+
+    /**
+     * The variables of a message for a preview, where there is no queue (no recipient, no unsubscribe token): the
+     * variables that are made of a queue get a sample ("#" for the unsubscribe address), the others that would be
+     * empty and the variables of the recipient types are shown as their labels ("«Name»"). Pass the result as
+     * $parameters['final_vars'] of createMessageMail().
+     *
+     * @return array<int|string, array<string, string>|string>
+     */
+    public function getMessagePreviewVars(Message $message, string $locale): array
+    {
+        $this->loadMessageVars();
+
+        $vars = [];
+        foreach ($this->getMessageVariablesByToData($message->getToData()) as $placeholder => $varData) {
+            $vars[$placeholder] = '«' . $this->translator->trans((string) ($varData['label'] ?? $placeholder), [], null, $locale) . '»';
+        }
+
+        foreach ($this->messageVars as $messageVar) {
+            if (!$messageVar->isEnabled($message)) {
+                continue;
+            }
+
+            if ($messageVar instanceof UnsubscribeLinkMessageVar) {
+                $value = '<a href="#">' . $this->translator->trans('hg_email.title.unsubscribe', [], 'messages', $locale) . '</a>';
+            } elseif ($messageVar instanceof UnsubscribeUrlMessageVar) {
+                $value = '#';
+            } else {
+                $value = $messageVar->getValue($message, null, null, $locale);
+                if ('' === $value) {
+                    $value = '«' . $messageVar->getLabel() . '»';
+                }
+            }
+
+            if (null !== $value) {
+                $vars[$messageVar->getPlaceholder()] = ['type' => $messageVar->getType(), 'value' => $value];
+            }
+        }
+
+        return $vars;
     }
 
     /**

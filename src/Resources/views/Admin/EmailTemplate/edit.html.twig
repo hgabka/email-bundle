@@ -136,6 +136,10 @@
 
         {{ sonata_block_render_event('sonata.admin.edit.form.bottom', { 'admin': admin, 'object': object }) }}
 
+        {% if objectId|default(admin.id(object)) is not null %}
+            {% include '@HgabkaEmail/Admin/_mail_preview.html.twig' with {url: admin.generateObjectUrl('preview', object), kind: 'template', test_url: admin.generateObjectUrl('preview_testmail', object), test_email: app.user.email|default('')} only %}
+        {% endif %}
+
 
 {% endblock %}
 {% block stylesheets %}

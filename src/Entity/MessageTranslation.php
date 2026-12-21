@@ -103,7 +103,7 @@ class MessageTranslation implements TranslationInterface
 
     public function setContentText(?string $contentText): self
     {
-        $this->contentHtml = $contentText;
+        $this->contentText = $contentText;
 
         return $this;
     }

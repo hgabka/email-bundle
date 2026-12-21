@@ -329,6 +329,12 @@ services:
     Hgabka\EmailBundle\Helper\SubscriptionManager: '@hg_email.subscription_manager'
     Hgabka\EmailBundle\Helper\LayoutManager: '@hg_email.layout_manager'
 
+    Hgabka\EmailBundle\Helper\TemplateSampleValues:
+        autowire: true
+
+    Hgabka\EmailBundle\Helper\TemplatePreview:
+        autowire: true
+
     Hgabka\EmailBundle\Controller\MessageController:
         autowire: true
         autoconfigure: true

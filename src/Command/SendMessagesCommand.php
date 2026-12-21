@@ -3,6 +3,7 @@
 namespace Hgabka\EmailBundle\Command;
 
 use Hgabka\EmailBundle\Helper\MessageSender;
+use Hgabka\UtilsBundle\Attribute\AsCronJob;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -10,6 +11,8 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(name: 'hgabka:email:send-messages', description: 'Sends messages in queue', hidden: false)]
+// Off by default: the projects handle the queues differently (a timer of their own, a worker). The project turns it on.
+#[AsCronJob(schedule: '* * * * *', enabled: false, description: 'hg_email.cron.send_messages')]
 class SendMessagesCommand extends Command
 {
     public function __construct(protected readonly MessageSender $messageSender)
