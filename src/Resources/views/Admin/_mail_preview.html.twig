@@ -1,0 +1,54 @@
+{#
+    The preview of a template or a layout: a button next to the save buttons and a modal with the mail.
+    The script collects the values of the form (the editor sees what he has on the screen, even unsaved) and posts
+    them to the preview route; nothing is saved.
+
+    kind: "template" or "layout"; url: the preview route
+#}
+<div id="hg-email-preview"
+     hidden
+     data-url="{{ url }}"
+     data-kind="{{ kind }}"
+     data-label="{{ 'hg_email.preview.button'|trans }}"
+     data-loading="{{ 'hg_email.preview.loading'|trans }}"
+     data-error="{{ 'hg_email.preview.error'|trans }}"
+     data-locale="{{ app.request.locale }}"
+></div>
+
+<div class="modal fade" id="hg-email-preview-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ 'hg_email.preview.close'|trans }}"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">{{ 'hg_email.preview.title'|trans }}</h4>
+            </div>
+            <div class="modal-body">
+                <div class="hg-preview-toolbar">
+                    <div class="btn-group btn-group-sm" id="hg-preview-locales" role="group" aria-label="{{ 'hg_email.preview.locale'|trans }}"></div>
+                    <div class="btn-group btn-group-sm pull-right" role="group">
+                        <button type="button" class="btn btn-default active" data-hg-width="100%">{{ 'hg_email.preview.desktop'|trans }}</button>
+                        <button type="button" class="btn btn-default" data-hg-width="375px">{{ 'hg_email.preview.mobile'|trans }}</button>
+                    </div>
+                </div>
+                <div class="alert alert-danger" id="hg-preview-error" hidden></div>
+                <dl class="dl-horizontal hg-preview-head" id="hg-preview-head" {% if kind == 'layout' %}hidden{% endif %}>
+                    <dt>{{ 'hg_email.preview.from'|trans }}</dt><dd id="hg-preview-from"></dd>
+                    <dt>{{ 'hg_email.preview.to'|trans }}</dt><dd id="hg-preview-to"></dd>
+                    <dt>{{ 'hg_email.preview.subject'|trans }}</dt><dd id="hg-preview-subject"></dd>
+                </dl>
+                <ul class="nav nav-tabs" id="hg-preview-tabs" {% if kind == 'layout' %}hidden{% endif %}>
+                    <li class="active"><a href="#" data-hg-tab="html">{{ 'hg_email.preview.html'|trans }}</a></li>
+                    <li><a href="#" data-hg-tab="text">{{ 'hg_email.preview.text'|trans }}</a></li>
+                </ul>
+                <div class="hg-preview-frame-wrap" id="hg-preview-html">
+                    {# no scripts, no forms, no navigation: the mail is shown, not run #}
+                    <iframe id="hg-preview-frame" sandbox="" title="{{ 'hg_email.preview.title'|trans }}"></iframe>
+                </div>
+                <pre id="hg-preview-text" hidden></pre>
+                <p class="help-block">{{ 'hg_email.preview.sample_hint'|trans }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ asset('bundles/hgabkaemail/js/mail_preview.js') }}"></script>

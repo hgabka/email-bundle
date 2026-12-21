@@ -64,6 +64,7 @@ class EmailLayoutAdmin extends AbstractAdmin
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
         $collection->remove('export');
+        $collection->add('preview', 'preview', [], [], [], '', [], ['POST']);
     }
 
     protected function configureListFields(ListMapper $list): void

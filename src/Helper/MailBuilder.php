@@ -179,22 +179,7 @@ class MailBuilder
         $paramArray = $parameters;
         $templateType->setParameters($paramArray);
 
-        if (!empty($sendParams['from'])) {
-            $paramFrom = $sendParams['from'];
-        } else {
-            if (!$templateType->isSenderEditable()) {
-                if (empty($templateType->getDefaultFromEmail())) {
-                    throw new InvalidArgumentException('The template type ' . $templateType::class . ' has no sender set. Provide sender for the email or return a default email in the getDefaultFromName method of the type.');
-                }
-
-                $paramFrom = empty($templateType->getDefaultFromName())
-                    ? $templateType->getDefaultFromEmail()
-                    : [$templateType->getDefaultFromEmail() => $templateType->getDefaultFromName()]
-                ;
-            } else {
-                $paramFrom = $this->getFromFromTemplate($template, $this->hgabkaUtils->getCurrentLocale($locale));
-            }
-        }
+        $paramFrom = !empty($sendParams['from']) ? $sendParams['from'] : $this->getTemplateSender($templateType, $template, $locale);
 
         $paramTos = $this->recipientManager->getTemplateParamTos($sendParams, $template, $locale, $this->getDefaultTo());
 
@@ -335,13 +320,53 @@ class MailBuilder
     }
 
     /**
+     * The sender of a template: the default of the type, or (editable sender) the one set on the template.
+     *
+     * @throws InvalidArgumentException when the type has no sender
+     *
+     * @return array<string, string>|string|Address
+     */
+    public function getTemplateSender(EmailTemplateTypeInterface $templateType, ?EmailTemplate $template, ?string $locale = null): array|string|Address
+    {
+        if ($templateType->isSenderEditable()) {
+            return $this->getFromFromTemplate($template, $this->hgabkaUtils->getCurrentLocale($locale));
+        }
+
+        if (empty($templateType->getDefaultFromEmail())) {
+            throw new InvalidArgumentException('The template type ' . $templateType::class . ' has no sender set. Provide sender for the email or return a default email in the getDefaultFromName method of the type.');
+        }
+
+        return empty($templateType->getDefaultFromName())
+            ? $templateType->getDefaultFromEmail()
+            : [$templateType->getDefaultFromEmail() => $templateType->getDefaultFromName()]
+        ;
+    }
+
+    /**
+     * The variables of the sender and the recipient of a mail (the ones every template has).
+     *
+     * @param Address|array<int|string, null|Address|string>|string $from
+     * @param Address|array<int|string, null|Address|string>|string $to
+     *
+     * @return array<string, string>
+     */
+    public function createFromToParams(Address|array|string $from, Address|array|string $to): array
+    {
+        $params = [];
+        $this->addDefaultParams($from, $to, $params);
+
+        return $params;
+    }
+
+    /**
      * Renders the subject, the bodies and the layout of a template into the mail: the one place that knows how a
      * template becomes a mail, so a preview shows exactly what the recipient gets.
      *
      * @param array<string, mixed> $params     the normalized variables, with the sender and recipient ones (see addDefaultParams())
      * @param array<string, mixed> $sendParams passed on to the layout
+     * @param bool                 $preview    true for a preview in the admin (the event listeners get to know it)
      *
-     * @return array{subject: null|string, html: null|string, text: null|string}
+     * @return array{subject: string, html: null|string, text: null|string}
      */
     public function renderTemplate(
         EmailTemplate $template,
@@ -351,8 +376,10 @@ class MailBuilder
         Email $mail,
         array $sendParams = [],
         bool $embedImages = true,
+        bool $preview = false,
     ): array {
-        $subject = $this->paramSubstituter->substituteParams($template->translate($locale)->getSubject(), $params, true);
+        // an empty subject is an empty string, not null (Email::subject() takes a string)
+        $subject = (string) $this->paramSubstituter->substituteParams($template->translate($locale)->getSubject(), $params, true);
 
         $mail->subject($subject);
 
@@ -366,6 +393,7 @@ class MailBuilder
             ->setLocale($locale)
             ->setParams($params)
             ->setParamSubstituter($this->paramSubstituter)
+            ->setPreview($preview)
         ;
         $this->eventDispatcher->dispatch($event, MailBuilderEvents::BUILD_TEMPLATE_MAIL);
         if (!empty($event->getBody())) {

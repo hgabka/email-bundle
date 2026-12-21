@@ -10,6 +10,24 @@ breadcrumb:
     link_email_layout_list: Levélsablonok
 
 hg_email:
+    preview:
+        button: Preview
+        title: Preview
+        close: Close
+        loading: Loading…
+        error: The preview cannot be made
+        subject: Subject
+        from: From
+        to: To
+        html: HTML
+        text: Text
+        locale: Language
+        desktop: Desktop
+        mobile: Mobile
+        sample_hint: The «highlighted» parts are the places of the variables, shown with sample data or the name of the variable.
+        recipient_name: Sample Recipient
+        layout_subject: The subject of the mail
+        layout_body: '<h2>Sample heading</h2><p>This is a sample text: this is how the content of the mail looks in the layout.</p><p><a href="#">Sample link</a></p>'
     layout_var:
         content: Message content
         subject: Message subject

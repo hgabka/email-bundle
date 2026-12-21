@@ -1,0 +1,165 @@
+<?php
+
+namespace Hgabka\EmailBundle\Tests\Helper;
+
+use Doctrine\Bundle\DoctrineBundle\Registry;
+use Hgabka\EmailBundle\Event\BuildTemplateMailEvent;
+use Hgabka\EmailBundle\Event\MailBuilderEvents;
+use Hgabka\EmailBundle\Helper\TemplatePreview;
+use Hgabka\EmailBundle\Helper\TemplateSampleValues;
+use Hgabka\EmailBundle\Helper\TemplateTypeManager;
+use Hgabka\EmailBundle\Tests\Fixtures\WelcomeEmailTemplateType;
+use Hgabka\EmailBundle\Helper\LayoutManager;
+use Hgabka\EmailBundle\Model\AbstractLayoutVar;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Part\DataPart;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Twig\Environment;
+
+class TemplatePreviewTest extends TestCase
+{
+    use BuildsMailBuilder;
+
+    public static function setUpBeforeClass(): void
+    {
+        if (!class_exists(Registry::class)) {
+            self::markTestSkipped('doctrine/doctrine-bundle is not installed in the bundle itself.');
+        }
+    }
+
+    private function preview(): TemplatePreview
+    {
+        $builder = $this->builder($this->template());
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static fn (string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string => match ($id) {
+            'hg_email.preview.layout_body' => '<p>SAMPLE BODY</p>',
+            'hg_email.preview.recipient_name' => 'Sample Recipient',
+            default => $id,
+        });
+
+        return new TemplatePreview($builder, $this->typeManager, new TemplateSampleValues($translator), $this->substituter, $this->layouts, $this->utils, $translator);
+    }
+
+    public function testTheTemplateIsBuiltFromThePostedValuesOnly(): void
+    {
+        $template = $this->preview()->createTemplate(WelcomeEmailTemplateType::class, $this->layout(), [
+            'hu' => ['subject' => 'Tárgy', 'contentHtml' => '<p>X</p>', 'fromName' => 'Cég', 'secret' => 'ignored', 'contentText' => ['not a string']],
+            'xx' => ['subject' => 'a locale that is not enabled'],
+            3 => ['subject' => 'not a locale'],
+            'en' => 'not an array',
+        ]);
+
+        $this->assertSame(WelcomeEmailTemplateType::class, $template->getType());
+        $this->assertNotNull($template->getLayout());
+        $this->assertNull($template->getId(), 'never persisted');
+        $this->assertSame('Tárgy', $template->translate('hu')->getSubject());
+        $this->assertSame('<p>X</p>', $template->translate('hu')->getContentHtml());
+        $this->assertSame('Cég', $template->translate('hu')->getFromName());
+        $this->assertCount(1, $template->getTranslations(), 'only the enabled locale with an array');
+    }
+
+    public function testTheMailIsRenderedWithSampleDataAndTheLayout(): void
+    {
+        $preview = $this->preview();
+        $template = $preview->createTemplate(WelcomeEmailTemplateType::class, $this->layout(), [
+            'hu' => ['subject' => 'Üdv %%name%%! (%%order_number%%)', 'contentHtml' => '<p>Szia %%name%%</p><p>%%intro%%</p>', 'contentText' => 'Szia %%name%%'],
+        ]);
+
+        $result = $preview->previewTemplate($template, 'hu');
+
+        $this->assertSame('hu', $result['locale']);
+        $this->assertSame('Üdv «Recipient name»! («mail_template.welcome.variable.order_number»)', $result['subject']);
+        $this->assertSame('Szia «Recipient name»', $result['text']);
+        $this->assertStringStartsWith('<html><title>Üdv «Recipient name»! («mail_template.welcome.variable.order_number»)</title><body><p>Szia «Recipient name»</p><div>«mail_template.welcome.variable.intro»</div>', $result['html']);
+        $this->assertSame('"Sample Recipient" <sample@example.com>', $result['to']);
+        $this->assertSame('info@example.test', $this->extractAddress($result['from']));
+    }
+
+    public function testTheListenersKnowItIsAPreview(): void
+    {
+        $preview = $this->preview();
+        $previews = [];
+        $this->dispatcher->addListener(MailBuilderEvents::BUILD_TEMPLATE_MAIL, static function (BuildTemplateMailEvent $event) use (&$previews): void {
+            $previews[] = $event->isPreview();
+        });
+
+        $preview->previewTemplate($preview->createTemplate(WelcomeEmailTemplateType::class, null, ['hu' => ['subject' => 'x', 'contentHtml' => '<p>x</p>']]), 'hu');
+
+        $this->assertSame([true], $previews);
+    }
+
+    public function testAnUnknownTypeIsAnError(): void
+    {
+        $typeManager = $this->createStub(TemplateTypeManager::class);
+        $typeManager->method('getTemplateType')->willReturn(null);
+        $preview = new TemplatePreview($this->builder($this->template()), $typeManager, new TemplateSampleValues($this->createStub(TranslatorInterface::class)), $this->substituter, $this->layouts, $this->utils, $this->createStub(TranslatorInterface::class));
+
+        $this->expectException(InvalidArgumentException::class);
+        $preview->previewTemplate($preview->createTemplate('No\\Such\\Type', null, []), 'hu');
+    }
+
+    public function testAnEmptyTemplateGivesAnEmptyMailNotAnError(): void
+    {
+        $preview = $this->preview();
+
+        $result = $preview->previewTemplate($preview->createTemplate(WelcomeEmailTemplateType::class, null, []), 'hu');
+
+        $this->assertSame(['', '', ''], [$result['subject'], $result['html'], $result['text']]);
+    }
+
+    public function testTheLayoutIsShownAroundASampleText(): void
+    {
+        $preview = $this->preview();
+        $layout = $preview->createLayout([
+            'hu' => ['contentHtml' => '<html><title>%%title%%</title><body>%%content%%</body></html>'],
+            'xx' => ['contentHtml' => 'ignored'],
+        ]);
+
+        $result = $preview->previewLayout($layout, 'hu');
+
+        $this->assertSame('<html><title>hg_email.preview.layout_subject</title><body><p>SAMPLE BODY</p></body></html>', $result['html']);
+    }
+
+    public function testTheImagesEmbeddedByALayoutVarAreShownInline(): void
+    {
+        $builder = $this->builder($this->template());
+        // a layout variable like a project's header image: embeds a part into the mail and returns its cid
+        $var = new class() extends AbstractLayoutVar {
+            public function getKey(): string
+            {
+                return 'logo';
+            }
+
+            public function getValue(?string $layoutHtml, ?string $bodyHtml, ?Email $mail, ?array $params, ?string $locale, bool $webversion = false): ?string
+            {
+                $part = new DataPart('PNGDATA', 'logo.png', 'image/png');
+                $mail->addPart($part->asInline());
+
+                return '<img src="cid:' . $part->getContentId() . '">';
+            }
+
+            public function isEnabled(?string $layoutHtml, ?string $bodyHtml, ?Email $mail, ?array $params, ?string $locale, bool $webversion = false): bool
+            {
+                return true;
+            }
+        };
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnArgument(0);
+        $var->setTranslator($translator);
+        $layouts = new LayoutManager($this->utils, $this->substituter, $this->createStub(Environment::class), false, [$var]);
+        $withLogo = new TemplatePreview($builder, $this->typeManager, new TemplateSampleValues($translator), $this->substituter, $layouts, $this->utils, $translator);
+        $layout = $withLogo->createLayout(['hu' => ['contentHtml' => '<html><body>%%logo%% X</body></html>']]);
+
+        $html = $withLogo->previewLayout($layout, 'hu')['html'];
+
+        $this->assertStringContainsString('<img src="data:image/png;base64,' . base64_encode('PNGDATA') . '"> X', $html);
+        $this->assertStringNotContainsString('cid:', $html);
+    }
+
+    private function extractAddress(string $address): string
+    {
+        return preg_match('/<([^>]+)>/', $address, $m) ? $m[1] : $address;
+    }
+}

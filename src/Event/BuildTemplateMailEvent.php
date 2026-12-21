@@ -22,6 +22,8 @@ class BuildTemplateMailEvent extends Event
 
     protected ?string $locale = null;
 
+    protected bool $preview = false;
+
     /**
      * @var null|array<string, mixed>
      */
@@ -113,6 +115,22 @@ class BuildTemplateMailEvent extends Event
     public function setParamSubstituter(?ParamSubstituter $paramSubstituter): static
     {
         $this->paramSubstituter = $paramSubstituter;
+
+        return $this;
+    }
+
+    /**
+     * True when the mail is rendered for a preview in the admin (with sample data, and it is never sent): a listener
+     * that needs the real data of the template type, or has side effects, should skip it.
+     */
+    public function isPreview(): bool
+    {
+        return $this->preview;
+    }
+
+    public function setPreview(bool $preview): static
+    {
+        $this->preview = $preview;
 
         return $this;
     }

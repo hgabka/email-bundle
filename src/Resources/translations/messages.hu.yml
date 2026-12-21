@@ -13,6 +13,24 @@ breadcrumb:
     link_email_layout_list: Levélsablonok
 
 hg_email:
+    preview:
+        button: Előnézet
+        title: Előnézet
+        close: Bezárás
+        loading: Betöltés…
+        error: Az előnézet nem készíthető el
+        subject: Tárgy
+        from: Feladó
+        to: Címzett
+        html: HTML
+        text: Szöveg
+        locale: Nyelv
+        desktop: Asztali
+        mobile: Mobil
+        sample_hint: A «kiemelt» részek a változók helyei, az előnézetben mintaadatokkal vagy a változó nevével.
+        recipient_name: Minta Címzett
+        layout_subject: A levél tárgya
+        layout_body: '<h2>Minta cím</h2><p>Ez egy minta szöveg: így néz ki a levél tartalma a keretben.</p><p><a href="#">Minta hivatkozás</a></p>'
     layout_var:
         content: Az üzenet szövege
         subject: A levél tárgya

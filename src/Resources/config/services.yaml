@@ -332,6 +332,9 @@ services:
     Hgabka\EmailBundle\Helper\TemplateSampleValues:
         autowire: true
 
+    Hgabka\EmailBundle\Helper\TemplatePreview:
+        autowire: true
+
     Hgabka\EmailBundle\Controller\MessageController:
         autowire: true
         autoconfigure: true
