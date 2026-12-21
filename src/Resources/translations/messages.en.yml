@@ -210,3 +210,5 @@ hg_email:
         send_data: '( %recipient% recipient(s), %success% message(s) sent, %fail% message(s) failed )'
         immidiately: At once
         send_date: 'Send at: %date%'
+hg_email.cron.send_emails: 'Sends the emails in the queue'
+hg_email.cron.send_messages: 'Sends the messages (newsletters) in the queue'

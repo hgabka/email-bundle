@@ -235,3 +235,5 @@ form:
     group_hg_email_form_block_bcc_data: Titkos másolat címzettek
     group_hg_email_form_block_from_data_static: Feladó
     group_hg_email_admin_subscriber_label: Feliratkozott adatai
+hg_email.cron.send_emails: 'A sorban álló e-mailek küldése'
+hg_email.cron.send_messages: 'A sorban álló körlevelek (hírlevelek) küldése'
