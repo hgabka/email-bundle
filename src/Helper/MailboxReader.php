@@ -9,6 +9,7 @@ use stdClass;
 use function count;
 use function is_int;
 
+use const FT_PREFETCHTEXT;
 use const PATHINFO_BASENAME;
 
 readonly class MailboxReader
