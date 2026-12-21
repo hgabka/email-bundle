@@ -34,6 +34,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function is_array;
 use function is_string;
 
+use const FILTER_VALIDATE_URL;
+
 class MailBuilder
 {
     /**
@@ -326,7 +328,7 @@ class MailBuilder
      *
      * @throws InvalidArgumentException when the type has no sender
      *
-     * @return array<string, string>|string|Address
+     * @return Address|array<string, string>|string
      */
     public function getTemplateSender(EmailTemplateTypeInterface $templateType, ?EmailTemplate $template, ?string $locale = null): array|string|Address
     {

@@ -24,6 +24,34 @@ class EmailLayoutAdminController extends CRUDController
     {
     }
 
+    /**
+     * The layout as the editor has it on the screen (the posted values, nothing is saved), around a sample text.
+     *
+     * Body: {"locale": "hu", "translations": {"hu": {"contentHtml": "..."}}}
+     */
+    public function previewAction(Request $request, TemplatePreview $preview, HgabkaUtils $utils): JsonResponse
+    {
+        if (!$request->isXmlHttpRequest()) {
+            throw $this->createNotFoundException();
+        }
+        $this->admin->checkAccess('edit');
+
+        $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            throw new BadRequestHttpException('Invalid JSON');
+        }
+
+        $locales = $utils->getAvailableLocales();
+        $locale = is_string($data['locale'] ?? null) && in_array($data['locale'], $locales, true) ? $data['locale'] : $utils->getDefaultLocale();
+
+        $layout = $preview->createLayout(is_array($data['translations'] ?? null) ? $data['translations'] : []);
+
+        $response = new JsonResponse($preview->previewLayout($layout, $locale) + ['locales' => $locales, 'localeNames' => $preview->localeNames($locales, $request->getLocale())]);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
+    }
+
     protected function preList(Request $request): ?Response
     {
         if (!$this->mailBuilder->layoutsEditable()) {
@@ -67,33 +95,5 @@ class EmailLayoutAdminController extends CRUDController
         }
 
         return null;
-    }
-
-    /**
-     * The layout as the editor has it on the screen (the posted values, nothing is saved), around a sample text.
-     *
-     * Body: {"locale": "hu", "translations": {"hu": {"contentHtml": "..."}}}
-     */
-    public function previewAction(Request $request, TemplatePreview $preview, HgabkaUtils $utils): JsonResponse
-    {
-        if (!$request->isXmlHttpRequest()) {
-            throw $this->createNotFoundException();
-        }
-        $this->admin->checkAccess('edit');
-
-        $data = json_decode($request->getContent(), true);
-        if (!is_array($data)) {
-            throw new BadRequestHttpException('Invalid JSON');
-        }
-
-        $locales = $utils->getAvailableLocales();
-        $locale = is_string($data['locale'] ?? null) && in_array($data['locale'], $locales, true) ? $data['locale'] : $utils->getDefaultLocale();
-
-        $layout = $preview->createLayout(is_array($data['translations'] ?? null) ? $data['translations'] : []);
-
-        $response = new JsonResponse($preview->previewLayout($layout, $locale) + ['locales' => $locales, 'localeNames' => $preview->localeNames($locales, $request->getLocale())]);
-        $response->headers->set('Cache-Control', 'private, no-store');
-
-        return $response;
     }
 }
