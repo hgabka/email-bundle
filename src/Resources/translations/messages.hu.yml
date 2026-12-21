@@ -27,6 +27,7 @@ hg_email:
         locale: Nyelv
         desktop: Asztali
         mobile: Mobil
+        mobile_title: A keret 375 pixel széles; a levél „eszköz-szélesség” (max-device-width) szabályai is a keret szélességére vonatkoznak, mint egy telefonon
         sample_hint: A «kiemelt» részek a változók helyei, az előnézetben mintaadatokkal vagy a változó nevével.
         recipient_name: Minta Címzett
         layout_subject: A levél tárgya

@@ -24,6 +24,7 @@ hg_email:
         locale: Language
         desktop: Desktop
         mobile: Mobile
+        mobile_title: The frame is 375 pixels wide; the "device width" (max-device-width) rules of the mail apply to the width of the frame, as on a phone
         sample_hint: The «highlighted» parts are the places of the variables, shown with sample data or the name of the variable.
         recipient_name: Sample Recipient
         layout_subject: The subject of the mail

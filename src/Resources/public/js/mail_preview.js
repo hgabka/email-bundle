@@ -8,7 +8,7 @@
     // the page of the web version of a message: the mail is already in the frame, only the marks and the width are ours
     var staticFrame = document.querySelector('iframe[data-hg-static]');
     if (staticFrame) {
-        staticFrame.srcdoc = highlight(staticFrame.getAttribute('srcdoc') || '');
+        staticFrame.srcdoc = highlight(deviceWidthToFrame(staticFrame.getAttribute('srcdoc') || ''));
         bindWidth(document, staticFrame);
     }
 
@@ -64,6 +64,13 @@
         }
 
         return data;
+    }
+
+    // The mail clients on a phone answer the "device width" queries with the width of the phone; a frame in a desktop
+    // browser would answer with the width of the monitor, and a narrow frame would never show the mobile layout of
+    // the mail. In the frame the device is the frame.
+    function deviceWidthToFrame(html) {
+        return html.replace(/\(\s*(min|max)-device-(width|height)\b/gi, '($1-$2');
     }
 
     // «variable» places are shown marked, in the text only (not in tags or attributes)
@@ -139,7 +146,7 @@
             document.getElementById('hg-preview-subject').textContent = result.subject;
             textBox.textContent = result.text;
         }
-        frame.srcdoc = highlight(result.html);
+        frame.srcdoc = highlight(deviceWidthToFrame(result.html));
     }
 
     function load(locale) {
