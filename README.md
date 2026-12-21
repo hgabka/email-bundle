@@ -269,7 +269,7 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 - Javítás: **`MessageTranslation::setContentText()` a `contentHtml`-t írta felül** (elgépelés). A szöveges rész ezért sosem mentődött el (a szerkesztő űrlapon a `contentText` a `contentHtml` előtt jön, így a HTML megmaradt, a szöveges rész viszont üres): a kampány szöveges részét a `auto_create_text_parts` (alapból bekapcsolva) a HTML-ből állította elő. A javítás után a beírt szöveges rész mentődik, és ha nem üres, az megy ki. A meglévő, üres szöveges részű üzenetek változatlanok. A kikapcsolt `auto_create_text_parts`-szal futó projekteknél eddig szöveges rész nélkül mentek a levelek.
 - Javítás: a `List-Unsubscribe` fejléc csak érvényes címmel kerül a levélbe (a `#` mintaérték nem).
 
-## 8.12.1 (kiadatlan)
+## 8.12.1
 
 - Javítás: az előnézet és a webverzió nyelvválasztóján a „HU” és „EN” helyett a nyelv neve áll, a Symfony Intl szerint, az admin nyelvén és nagy kezdőbetűvel („Magyar”, „Angol”; angol admin mellett „Hungarian”, „English”). Ahol a nyelvnek nincs neve, a kód marad. A JSON válaszok új `localeNames` kulcsot kaptak (`TemplatePreview::localeNames()`), a `locales` változatlan.
 - Javítás: az előnézet kerete (modal és webverzió-oldal) a méretét a saját `style` attribútumából kapja, nem a `template_edit.css`-ből, így a böngésző gyorsítótárában maradt régi CSS mellett sem lesz 300×150 pixeles (a CSS-nek nincs verziószáma: bundle-frissítés után egyszeri Ctrl+F5 az egyéb új szabályokhoz kell).
