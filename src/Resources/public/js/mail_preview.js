@@ -114,13 +114,13 @@
         errorBox.hidden = false;
     }
 
-    function renderLocales(locales, active) {
+    function renderLocales(locales, active, names) {
         localeBox.innerHTML = '';
         (locales || []).forEach(function (locale) {
             var button = document.createElement('button');
             button.type = 'button';
             button.className = 'btn btn-default' + (locale === active ? ' active' : '');
-            button.textContent = locale.toUpperCase();
+            button.textContent = (names && names[locale]) || locale.toUpperCase();
             button.addEventListener('click', function () {
                 load(locale);
             });
@@ -131,7 +131,7 @@
     function render(result) {
         errorBox.hidden = true;
         currentLocale = result.locale;
-        renderLocales(result.locales, result.locale);
+        renderLocales(result.locales, result.locale, result.localeNames);
 
         if (kind === 'template') {
             document.getElementById('hg-preview-from').textContent = result.from;

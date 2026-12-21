@@ -39,7 +39,7 @@
             <div class="hg-preview-toolbar">
                 <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'hg_email.preview.locale'|trans }}">
                     {% for locale in locales %}
-                        <a class="btn btn-default{% if locale == preview.locale %} active{% endif %}" href="{{ admin.generateObjectUrl('webversion', object, {locale: locale}) }}">{{ locale|upper }}</a>
+                        <a class="btn btn-default{% if locale == preview.locale %} active{% endif %}" href="{{ admin.generateObjectUrl('webversion', object, {locale: locale}) }}">{{ localeNames[locale]|default(locale|upper) }}</a>
                     {% endfor %}
                 </div>
                 <div class="btn-group btn-group-sm pull-right" role="group">
@@ -56,7 +56,7 @@
 
             <div class="hg-preview-frame-wrap">
                 {# the mail is shown, not run: no scripts, forms or navigation #}
-                <iframe id="hg-preview-frame" data-hg-static sandbox="" title="{{ 'hg_email.label.webversion'|trans }}" srcdoc="{{ preview.html }}"></iframe>
+                <iframe id="hg-preview-frame" data-hg-static sandbox="" style="width: 100%; height: 55vh; border: 0; background: #fff" title="{{ 'hg_email.label.webversion'|trans }}" srcdoc="{{ preview.html }}"></iframe>
             </div>
 
             <p class="help-block">

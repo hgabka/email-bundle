@@ -167,6 +167,20 @@ class TemplatePreviewTest extends TestCase
         $this->assertStringContainsString('info@example.test', $result['from']);
     }
 
+    public function testTheLanguagesOfTheSwitchHaveTheirNamesInTheLanguageOfTheAdmin(): void
+    {
+        $preview = $this->preview();
+
+        $this->assertSame(['hu' => 'Magyar', 'en' => 'Angol', 'de' => 'Német'], $preview->localeNames(['hu', 'en', 'de'], 'hu'));
+        $this->assertSame(['hu' => 'Hungarian', 'en' => 'English'], $preview->localeNames(['hu', 'en'], 'en'));
+        $this->assertSame(['pt_BR' => 'Portugál (Brazília)'], $preview->localeNames(['pt_BR'], 'hu'), 'a locale with a region');
+    }
+
+    public function testALanguageWithoutANameIsShownByItsCode(): void
+    {
+        $this->assertSame(['xx' => 'XX', 'hu' => 'Magyar'], $this->preview()->localeNames(['xx', 'hu'], 'hu'));
+    }
+
     public function testAnUnknownTypeIsAnError(): void
     {
         $typeManager = $this->createStub(TemplateTypeManager::class);

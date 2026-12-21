@@ -9,6 +9,8 @@ use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
 use Hgabka\EmailBundle\Recipient\DefaultMessageRecipientType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use InvalidArgumentException;
+use Symfony\Component\Intl\Exception\MissingResourceException;
+use Symfony\Component\Intl\Locales;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -133,6 +135,29 @@ class TemplatePreview
         $mail->getHeaders()->addTextHeader('X-Hgabka-Test-Mail', '1');
 
         return $mail;
+    }
+
+    /**
+     * The names of the languages for the language switch of a preview, as the Intl component knows them, in the
+     * language of the admin ("Magyar", "Angol"); the code in capitals where the name is not known.
+     *
+     * @param list<string> $locales
+     *
+     * @return array<string, string> locale => name
+     */
+    public function localeNames(array $locales, string $displayLocale): array
+    {
+        $names = [];
+        foreach ($locales as $locale) {
+            try {
+                $name = Locales::getName($locale, $displayLocale);
+            } catch (MissingResourceException) {
+                $name = strtoupper($locale);
+            }
+            $names[$locale] = mb_strtoupper(mb_substr($name, 0, 1)) . mb_substr($name, 1);
+        }
+
+        return $names;
     }
 
     /**

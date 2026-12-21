@@ -280,6 +280,7 @@ class MessageAdminController extends CRUDController
             'action' => 'webversion',
             'preview' => $result,
             'locales' => $locales,
+            'localeNames' => $preview->localeNames($locales, $request->getLocale()),
         ]);
     }
 

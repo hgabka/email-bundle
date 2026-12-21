@@ -91,7 +91,7 @@ class EmailLayoutAdminController extends CRUDController
 
         $layout = $preview->createLayout(is_array($data['translations'] ?? null) ? $data['translations'] : []);
 
-        $response = new JsonResponse($preview->previewLayout($layout, $locale) + ['locales' => $locales]);
+        $response = new JsonResponse($preview->previewLayout($layout, $locale) + ['locales' => $locales, 'localeNames' => $preview->localeNames($locales, $request->getLocale())]);
         $response->headers->set('Cache-Control', 'private, no-store');
 
         return $response;

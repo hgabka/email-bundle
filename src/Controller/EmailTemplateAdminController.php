@@ -101,7 +101,9 @@ class EmailTemplateAdminController extends CRUDController
             return $this->noStore(new JsonResponse(['error' => $e->getMessage()], 422));
         }
 
-        return $this->noStore(new JsonResponse($result + ['locales' => $utils->getAvailableLocales()]));
+        $locales = $utils->getAvailableLocales();
+
+        return $this->noStore(new JsonResponse($result + ['locales' => $locales, 'localeNames' => $preview->localeNames($locales, $request->getLocale())]));
     }
 
     /**
