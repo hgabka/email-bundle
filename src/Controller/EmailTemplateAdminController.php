@@ -15,9 +15,13 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use InvalidArgumentException;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
+use Throwable;
 
 /**
  * @extends CRUDController<EmailTemplate>
@@ -89,6 +93,56 @@ class EmailTemplateAdminController extends CRUDController
      */
     public function previewAction(Request $request, TemplatePreview $preview, HgabkaUtils $utils, int|string $id): JsonResponse
     {
+        [$transient, $locale] = $this->postedTemplate($request, $preview, $utils, $id);
+
+        try {
+            $result = $preview->previewTemplate($transient, $locale);
+        } catch (InvalidArgumentException $e) {
+            return $this->noStore(new JsonResponse(['error' => $e->getMessage()], 422));
+        }
+
+        return $this->noStore(new JsonResponse($result + ['locales' => $utils->getAvailableLocales()]));
+    }
+
+    /**
+     * Sends the mail of the template, with sample data, to one address (a test of the look in a real mail client).
+     *
+     * Body: like the preview, plus {"email": "editor@example.com"}
+     */
+    public function previewTestmailAction(Request $request, TemplatePreview $preview, HgabkaUtils $utils, MailerInterface $mailer, LoggerInterface $logger, int|string $id): JsonResponse
+    {
+        [$transient, $locale, $data] = $this->postedTemplate($request, $preview, $utils, $id);
+
+        $email = is_string($data['email'] ?? null) ? trim($data['email']) : '';
+        if (false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->noStore(new JsonResponse(['error' => $this->trans('hg_email.preview.invalid_email')], 422));
+        }
+
+        try {
+            $mail = $preview->createTestMail($transient, $locale, new Address($email), $this->trans('hg_email.preview.test_prefix', [], null, $locale));
+        } catch (InvalidArgumentException $e) {
+            return $this->noStore(new JsonResponse(['error' => $e->getMessage()], 422));
+        }
+
+        try {
+            $mailer->send($mail);
+        } catch (Throwable $e) {
+            // the transport, or the message bus around it: the editor gets a short message, the log the cause
+            $logger->error('The test mail of an email template could not be sent: ' . $e->getMessage());
+
+            return $this->noStore(new JsonResponse(['error' => $this->trans('hg_email.messages.testmail_error')], 502));
+        }
+
+        return $this->noStore(new JsonResponse(['sent' => true, 'message' => $this->trans('hg_email.preview.test_sent', ['%email%' => $email])]));
+    }
+
+    /**
+     * The template (not persisted) of the posted values, the locale and the whole body of a preview request.
+     *
+     * @return array{EmailTemplate, string, array<mixed>}
+     */
+    private function postedTemplate(Request $request, TemplatePreview $preview, HgabkaUtils $utils, int|string $id): array
+    {
         if (!$request->isXmlHttpRequest()) {
             throw $this->createNotFoundException();
         }
@@ -104,21 +158,14 @@ class EmailTemplateAdminController extends CRUDController
             throw new BadRequestHttpException('Invalid JSON');
         }
 
-        $locales = $utils->getAvailableLocales();
-        $locale = is_string($data['locale'] ?? null) && in_array($data['locale'], $locales, true) ? $data['locale'] : $utils->getDefaultLocale();
+        $locale = is_string($data['locale'] ?? null) && in_array($data['locale'], $utils->getAvailableLocales(), true) ? $data['locale'] : $utils->getDefaultLocale();
 
         $layoutId = $data['layout'] ?? null;
         $layout = is_scalar($layoutId) && '' !== (string) $layoutId ? $this->doctrine->getRepository(EmailLayout::class)->find((int) $layoutId) : null;
 
         $transient = $preview->createTemplate((string) $template->getType(), $layout, is_array($data['translations'] ?? null) ? $data['translations'] : []);
 
-        try {
-            $result = $preview->previewTemplate($transient, $locale);
-        } catch (InvalidArgumentException $e) {
-            return $this->noStore(new JsonResponse(['error' => $e->getMessage()], 422));
-        }
-
-        return $this->noStore(new JsonResponse($result + ['locales' => $locales]));
+        return [$transient, $locale, $data];
     }
 
     private function noStore(JsonResponse $response): JsonResponse

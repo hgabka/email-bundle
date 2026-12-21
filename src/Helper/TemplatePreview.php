@@ -4,6 +4,7 @@ namespace Hgabka\EmailBundle\Helper;
 
 use Hgabka\EmailBundle\Entity\EmailLayout;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
+use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use InvalidArgumentException;
 use Symfony\Component\Mime\Address;
@@ -82,32 +83,53 @@ class TemplatePreview
      */
     public function previewTemplate(EmailTemplate $template, string $locale): array
     {
-        $type = $this->templateTypeManager->getTemplateType((string) $template->getType());
-        if (null === $type) {
-            throw new InvalidArgumentException('Unknown template type: ' . $template->getType());
-        }
-
-        $type->setLocale($locale);
-
-        $from = $this->builder->getTemplateSender($type, $template, $locale);
         $to = new Address('sample@example.com', $this->translator->trans('hg_email.preview.recipient_name', [], null, $locale));
-
-        $params = array_merge(
-            $this->paramSubstituter->normalizeParams($this->sampleValues->resolve($type, $locale)),
-            $this->builder->createFromToParams($from, $to),
-        );
+        ['type' => $type, 'from' => $from, 'params' => $params] = $this->context($template, $locale, $to);
 
         $mail = new Email();
         $parts = $this->builder->renderTemplate($template, $type, $params, $locale, $mail, [], false, true);
 
         return [
             'locale' => $locale,
-            'subject' => (string) $parts['subject'],
+            'subject' => $parts['subject'],
             'html' => $this->inlineImages((string) $parts['html'], $mail),
             'text' => (string) $parts['text'],
             'from' => $this->builder->translateEmailAddress($from)->toString(),
             'to' => $to->toString(),
         ];
+    }
+
+    /**
+     * The mail of the template for a test send: the same as the real one (embedded images too), with the sample
+     * data, from the sender of the template to the given address, and "[TEST]" in front of the subject.
+     *
+     * It has no attachments of the template and the template type does not alter it (alterEmail() needs the real
+     * data), and the listeners know it is a preview. Never put it into the queue of the real mails.
+     *
+     * @throws InvalidArgumentException when the template has no (known) type, or no content in the language
+     */
+    public function createTestMail(EmailTemplate $template, string $locale, Address $to, string $subjectPrefix): Email
+    {
+        ['type' => $type, 'from' => $from, 'params' => $params] = $this->context($template, $locale, $to);
+
+        $mail = new Email();
+        $parts = $this->builder->renderTemplate($template, $type, $params, $locale, $mail, [], true, true);
+
+        // a mail needs a part to show (the template is empty in this language)
+        if ('' === trim((string) $parts['html']) && '' === trim((string) $parts['text'])) {
+            throw new InvalidArgumentException($this->translator->trans('hg_email.preview.empty_template', [], null, $locale));
+        }
+
+        $sender = $this->builder->translateEmailAddress($from);
+        $mail
+            ->subject(trim($subjectPrefix . ' ' . $parts['subject']))
+            ->from($sender)
+            ->to($to)
+            ->returnPath($sender)
+        ;
+        $mail->getHeaders()->addTextHeader('X-Hgabka-Test-Mail', '1');
+
+        return $mail;
     }
 
     /**
@@ -129,6 +151,31 @@ class TemplatePreview
         $html = $this->layoutManager->applyLayout($body, $layout, $mail, $locale, $params, null);
 
         return ['locale' => $locale, 'html' => $this->inlineImages((string) $html, $mail)];
+    }
+
+    /**
+     * The template type, the sender and the variables (sample values, the sender and the recipient) of a mail.
+     *
+     * @throws InvalidArgumentException when the template has no (known) type
+     *
+     * @return array{type: EmailTemplateTypeInterface, from: Address|array<string, string>|string, params: array<string, mixed>}
+     */
+    private function context(EmailTemplate $template, string $locale, Address $to): array
+    {
+        $type = $this->templateTypeManager->getTemplateType((string) $template->getType());
+        if (null === $type) {
+            throw new InvalidArgumentException('Unknown template type: ' . $template->getType());
+        }
+
+        $type->setLocale($locale);
+
+        $from = $this->builder->getTemplateSender($type, $template, $locale);
+        $params = array_merge(
+            $this->paramSubstituter->normalizeParams($this->sampleValues->resolve($type, $locale)),
+            $this->builder->createFromToParams($from, $to),
+        );
+
+        return ['type' => $type, 'from' => $from, 'params' => $params];
     }
 
     /**

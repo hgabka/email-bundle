@@ -177,6 +177,51 @@
         });
     });
 
+    // test mail: the mail with the sample data to one address (templates only)
+    var testUrl = root.getAttribute('data-test-url');
+    var testButton = document.getElementById('hg-preview-test-send');
+    if (testUrl && testButton) {
+        var testInput = document.getElementById('hg-preview-test-email');
+        var testStatus = document.getElementById('hg-preview-test-status');
+        var sendLabel = testButton.textContent;
+
+        var showStatus = function (message, success) {
+            testStatus.textContent = message;
+            testStatus.className = 'help-block ' + (success ? 'text-success' : 'text-danger');
+            testStatus.hidden = false;
+        };
+
+        testButton.addEventListener('click', function () {
+            var data = collect(currentLocale);
+            data.email = testInput.value.trim();
+            testStatus.hidden = true;
+            testButton.disabled = true;
+            testButton.textContent = testButton.getAttribute('data-sending');
+
+            fetch(testUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+                body: JSON.stringify(data)
+            }).then(function (response) {
+                return response.json().then(function (body) {
+                    return {ok: response.ok, body: body};
+                });
+            }).then(function (answer) {
+                if (answer.ok) {
+                    showStatus(answer.body.message, true);
+                } else {
+                    showStatus(answer.body && answer.body.error ? answer.body.error : root.getAttribute('data-error'), false);
+                }
+            }).catch(function () {
+                showStatus(root.getAttribute('data-error'), false);
+            }).then(function () {
+                testButton.disabled = false;
+                testButton.textContent = sendLabel;
+            });
+        });
+    }
+
     // the button goes next to the save buttons
     function addButton() {
         var actions = document.querySelector('.sonata-ba-form-actions');

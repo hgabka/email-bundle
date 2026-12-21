@@ -13,6 +13,7 @@ use Hgabka\EmailBundle\Helper\LayoutManager;
 use Hgabka\EmailBundle\Model\AbstractLayoutVar;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -88,6 +89,53 @@ class TemplatePreviewTest extends TestCase
         $preview->previewTemplate($preview->createTemplate(WelcomeEmailTemplateType::class, null, ['hu' => ['subject' => 'x', 'contentHtml' => '<p>x</p>']]), 'hu');
 
         $this->assertSame([true], $previews);
+    }
+
+    public function testTheTestMailIsTheRealMailWithSampleData(): void
+    {
+        $preview = $this->preview();
+        $previews = [];
+        $this->dispatcher->addListener(MailBuilderEvents::BUILD_TEMPLATE_MAIL, static function (BuildTemplateMailEvent $event) use (&$previews): void {
+            $previews[] = $event->isPreview();
+        });
+        $template = $preview->createTemplate(WelcomeEmailTemplateType::class, $this->layout(), [
+            'hu' => ['subject' => 'Üdv %%name%%!', 'contentHtml' => '<p>Szia %%name%%</p>', 'contentText' => 'Szia %%name%%'],
+        ]);
+
+        $mail = $preview->createTestMail($template, 'hu', new Address('editor@example.test', 'Szerkesztő'), '[TESZT]');
+
+        $this->assertSame('[TESZT] Üdv «Recipient name»!', $mail->getSubject());
+        $this->assertSame('editor@example.test', $mail->getTo()[0]->getAddress(), 'to the given address only');
+        $this->assertCount(1, $mail->getTo());
+        $this->assertSame([], $mail->getCc() + $mail->getBcc());
+        $this->assertSame('info@example.test', $mail->getFrom()[0]->getAddress());
+        $this->assertSame('info@example.test', $mail->getReturnPath()->getAddress());
+        $this->assertSame('Szia «Recipient name»', $mail->getTextBody());
+        $this->assertStringStartsWith('<html><title>Üdv «Recipient name»!</title><body><p>Szia «Recipient name»</p>', $mail->getHtmlBody());
+        $this->assertTrue($mail->getHeaders()->has('X-Hgabka-Test-Mail'), 'a marked mail');
+        $this->assertSame([true], $previews);
+    }
+
+    public function testTheVariablesOfTheRecipientAreTheRealRecipientOfTheTestMail(): void
+    {
+        $preview = $this->preview();
+        // the variable of the recipient's email address (the first of the sender and recipient variables)
+        $toEmail = array_key_first($this->builder($this->template())->createFromToParams('from@example.test', 'to@example.test'));
+        $template = $preview->createTemplate(WelcomeEmailTemplateType::class, null, ['hu' => ['subject' => 's', 'contentHtml' => '<p>%%' . $toEmail . '%%</p>']]);
+
+        $mail = $preview->createTestMail($template, 'hu', new Address('editor@example.test', 'Szerkesztő'), '[TESZT]');
+
+        $this->assertSame('<p>editor@example.test</p>', $mail->getHtmlBody());
+    }
+
+    public function testATemplateWithoutContentCannotBeSentAsATestMail(): void
+    {
+        $preview = $this->preview();
+        $template = $preview->createTemplate(WelcomeEmailTemplateType::class, null, ['hu' => ['subject' => 'Only a subject']]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('hg_email.preview.empty_template');
+        $preview->createTestMail($template, 'hu', new Address('editor@example.test'), '[TESZT]');
     }
 
     public function testAnUnknownTypeIsAnError(): void

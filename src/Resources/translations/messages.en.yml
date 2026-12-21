@@ -28,6 +28,14 @@ hg_email:
         recipient_name: Sample Recipient
         layout_subject: The subject of the mail
         layout_body: '<h2>Sample heading</h2><p>This is a sample text: this is how the content of the mail looks in the layout.</p><p><a href="#">Sample link</a></p>'
+        test_prefix: '[TEST]'
+        test_label: Send a test mail
+        test_email: Email address of the recipient
+        test_send: Send
+        test_sending: Sending…
+        test_sent: 'The test mail was sent to %email%'
+        invalid_email: Enter a valid email address
+        empty_template: The template has no content in this language (neither HTML nor text)
     layout_var:
         content: Message content
         subject: Message subject

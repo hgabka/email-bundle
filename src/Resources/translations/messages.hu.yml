@@ -31,6 +31,14 @@ hg_email:
         recipient_name: Minta Címzett
         layout_subject: A levél tárgya
         layout_body: '<h2>Minta cím</h2><p>Ez egy minta szöveg: így néz ki a levél tartalma a keretben.</p><p><a href="#">Minta hivatkozás</a></p>'
+        test_prefix: '[TESZT]'
+        test_label: Teszt-levél küldése
+        test_email: A címzett email címe
+        test_send: Küldés
+        test_sending: Küldés…
+        test_sent: 'A teszt-levél elment: %email%'
+        invalid_email: Adj meg egy érvényes email címet
+        empty_template: Ebben a nyelven a sablonnak nincs tartalma (se HTML, se szöveg)
     layout_var:
         content: Az üzenet szövege
         subject: A levél tárgya

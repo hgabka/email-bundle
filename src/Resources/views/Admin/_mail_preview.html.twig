@@ -4,6 +4,8 @@
     them to the preview route; nothing is saved.
 
     kind: "template" or "layout"; url: the preview route
+    test_url, test_email: the route that sends the mail with the sample data to one address (templates only), and the
+    address it starts with (the editor's own)
 #}
 <div id="hg-email-preview"
      hidden
@@ -13,6 +15,7 @@
      data-loading="{{ 'hg_email.preview.loading'|trans }}"
      data-error="{{ 'hg_email.preview.error'|trans }}"
      data-locale="{{ app.request.locale }}"
+     {% if test_url|default(null) %}data-test-url="{{ test_url }}" data-test-email="{{ test_email|default('') }}"{% endif %}
 ></div>
 
 <div class="modal fade" id="hg-email-preview-modal" tabindex="-1" role="dialog" aria-hidden="true">
@@ -47,6 +50,18 @@
                 <pre id="hg-preview-text" hidden></pre>
                 <p class="help-block">{{ 'hg_email.preview.sample_hint'|trans }}</p>
             </div>
+            {% if test_url|default(null) %}
+                <div class="modal-footer hg-preview-test" style="text-align: left">
+                    <label for="hg-preview-test-email">{{ 'hg_email.preview.test_label'|trans }}</label>
+                    <div class="input-group">
+                        <input type="email" class="form-control" id="hg-preview-test-email" placeholder="{{ 'hg_email.preview.test_email'|trans }}" value="{{ test_email|default('') }}">
+                        <span class="input-group-btn">
+                            <button type="button" class="btn btn-primary" id="hg-preview-test-send" data-sending="{{ 'hg_email.preview.test_sending'|trans }}">{{ 'hg_email.preview.test_send'|trans }}</button>
+                        </span>
+                    </div>
+                    <p class="help-block" id="hg-preview-test-status" hidden></p>
+                </div>
+            {% endif %}
         </div>
     </div>
 </div>
