@@ -9,6 +9,7 @@ use Hgabka\EmailBundle\Helper\TemplatePreview;
 use Hgabka\EmailBundle\Helper\TemplateSampleValues;
 use Hgabka\EmailBundle\Helper\TemplateTypeManager;
 use Hgabka\EmailBundle\Tests\Fixtures\WelcomeEmailTemplateType;
+use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Helper\LayoutManager;
 use Hgabka\EmailBundle\Model\AbstractLayoutVar;
 use InvalidArgumentException;
@@ -136,6 +137,34 @@ class TemplatePreviewTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('hg_email.preview.empty_template');
         $preview->createTestMail($template, 'hu', new Address('editor@example.test'), '[TESZT]');
+    }
+
+    public function testTheMessageLocalesAreTheOnesWithContentAndNothingIsAdded(): void
+    {
+        $message = new Message();
+        $message->translate('hu')->setSubject('Hírlevél')->setContentHtml('<p>Szia</p>');
+        $message->translate('en')->setSubject('');
+        $before = count($message->getTranslations());
+
+        $locales = $this->preview()->getMessageLocales($message);
+
+        $this->assertSame(['hu'], $locales);
+        $this->assertCount($before, $message->getTranslations(), 'a translation that was not there is not created');
+    }
+
+    public function testTheWebVersionOfAMessageIsRenderedWithASampleRecipient(): void
+    {
+        $message = new Message();
+        $message->translate('hu')->setSubject('Hírlevél')->setContentHtml('<p>Szia</p>')->setContentText('Szia');
+
+        $result = $this->preview()->previewMessage($message, 'hu');
+
+        $this->assertSame('hu', $result['locale']);
+        $this->assertSame('Hírlevél', $result['subject']);
+        $this->assertSame('<p>Szia</p>', $result['html']);
+        $this->assertSame('Szia', $result['text']);
+        $this->assertSame('"Sample Recipient" <sample@example.com>', $result['to']);
+        $this->assertStringContainsString('info@example.test', $result['from']);
     }
 
     public function testAnUnknownTypeIsAnError(): void

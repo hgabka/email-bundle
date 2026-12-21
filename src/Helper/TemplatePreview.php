@@ -4,7 +4,9 @@ namespace Hgabka\EmailBundle\Helper;
 
 use Hgabka\EmailBundle\Entity\EmailLayout;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
+use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
+use Hgabka\EmailBundle\Recipient\DefaultMessageRecipientType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use InvalidArgumentException;
 use Symfony\Component\Mime\Address;
@@ -32,6 +34,7 @@ class TemplatePreview
         private readonly LayoutManager $layoutManager,
         private readonly HgabkaUtils $hgabkaUtils,
         private readonly TranslatorInterface $translator,
+        private readonly ?RecipientManager $recipientManager = null,
     ) {
     }
 
@@ -130,6 +133,59 @@ class TemplatePreview
         $mail->getHeaders()->addTextHeader('X-Hgabka-Test-Mail', '1');
 
         return $mail;
+    }
+
+    /**
+     * The languages a message has content in (a subject or a body): the ones worth previewing. It does not add an
+     * empty translation to the message, which translate() would do.
+     *
+     * @return list<string>
+     */
+    public function getMessageLocales(Message $message): array
+    {
+        $locales = [];
+        foreach ($this->hgabkaUtils->getAvailableLocales() as $locale) {
+            $translation = $message->getTranslations()->get($locale);
+            if (null !== $translation && '' !== trim($translation->getSubject() . $translation->getContentHtml() . $translation->getContentText())) {
+                $locales[] = $locale;
+            }
+        }
+
+        return $locales;
+    }
+
+    /**
+     * The web version of a message as an editor sees it in the admin: the mail with a sample recipient, the variables
+     * made of the queue (the unsubscribe address) with samples and the others shown as their labels.
+     *
+     * @return array{locale: string, subject: string, html: string, text: string, from: string, to: string}
+     */
+    public function previewMessage(Message $message, string $locale): array
+    {
+        $to = new Address('sample@example.com', $this->translator->trans('hg_email.preview.recipient_name', [], null, $locale));
+
+        $recipientType = $this->recipientManager?->getMessageRecipientType(DefaultMessageRecipientType::class);
+        $recipientType?->setParams([]);
+
+        ['bodyHtml' => $html, 'mail' => $mail] = $this->builder->createMessageMail(
+            $message,
+            $to,
+            $locale,
+            false,
+            ['vars' => [], 'final_vars' => $this->builder->getMessagePreviewVars($message, $locale)],
+            $recipientType,
+            false,
+            true,
+        );
+
+        return [
+            'locale' => $locale,
+            'subject' => (string) $mail->getSubject(),
+            'html' => $this->inlineImages((string) $html, $mail),
+            'text' => (string) $mail->getTextBody(),
+            'from' => $mail->getFrom()[0]->toString(),
+            'to' => $to->toString(),
+        ];
     }
 
     /**

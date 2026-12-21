@@ -5,6 +5,13 @@
 (function () {
     'use strict';
 
+    // the page of the web version of a message: the mail is already in the frame, only the marks and the width are ours
+    var staticFrame = document.querySelector('iframe[data-hg-static]');
+    if (staticFrame) {
+        staticFrame.srcdoc = highlight(staticFrame.getAttribute('srcdoc') || '');
+        bindWidth(document, staticFrame);
+    }
+
     var root = document.getElementById('hg-email-preview');
     var modal = document.getElementById('hg-email-preview-modal');
     if (!root || !modal) {
@@ -89,6 +96,19 @@
         return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
     }
 
+    // the buttons with a data-hg-width set the width of the frame
+    function bindWidth(scope, target) {
+        var buttons = scope.querySelectorAll('[data-hg-width]');
+        Array.prototype.forEach.call(buttons, function (button) {
+            button.addEventListener('click', function () {
+                Array.prototype.forEach.call(buttons, function (other) {
+                    other.classList.toggle('active', other === button);
+                });
+                target.style.width = button.getAttribute('data-hg-width');
+            });
+        });
+    }
+
     function showError(message) {
         errorBox.textContent = message;
         errorBox.hidden = false;
@@ -155,14 +175,7 @@
     }
 
     // the width of the mail: desktop or mobile
-    Array.prototype.forEach.call(modal.querySelectorAll('[data-hg-width]'), function (button) {
-        button.addEventListener('click', function () {
-            Array.prototype.forEach.call(modal.querySelectorAll('[data-hg-width]'), function (other) {
-                other.classList.toggle('active', other === button);
-            });
-            frame.style.width = button.getAttribute('data-hg-width');
-        });
-    });
+    bindWidth(modal, frame);
 
     // html or text part
     Array.prototype.forEach.call(modal.querySelectorAll('[data-hg-tab]'), function (link) {

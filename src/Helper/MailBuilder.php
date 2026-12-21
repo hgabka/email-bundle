@@ -15,6 +15,8 @@ use Hgabka\EmailBundle\Event\BuildTemplateMailEvent;
 use Hgabka\EmailBundle\Event\MailBuilderEvents;
 use Hgabka\EmailBundle\Event\MailRecipientEvent;
 use Hgabka\EmailBundle\Event\MailSenderEvent;
+use Hgabka\EmailBundle\Message\UnsubscribeLinkMessageVar;
+use Hgabka\EmailBundle\Message\UnsubscribeUrlMessageVar;
 use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
 use Hgabka\EmailBundle\Model\MessageRecipientTypeInterface;
 use Hgabka\EmailBundle\Model\MessageVarInterface;
@@ -474,6 +476,12 @@ class MailBuilder
             }
         }
 
+        // the variables that win over the ones of the message (a preview has no queue, so the variables made of it
+        // are empty: the caller gives their sample)
+        foreach ($parameters['final_vars'] ?? [] as $key => $value) {
+            $params[$key] = $value;
+        }
+
         $subject = $this->paramSubstituter->substituteParams($message->translate($locale)->getSubject(), $params);
         $mail = new Email();
         $mail->subject($subject);
@@ -538,7 +546,8 @@ class MailBuilder
         if (!empty($params['unsubscribe_url'])) {
             $url = is_string($params['unsubscribe_url']) ? $params['unsubscribe_url'] : ($params['unsubscribe_url']['value'] ?? '');
 
-            if (!empty($url)) {
+            // an address only (a preview has "#")
+            if (!empty($url) && false !== filter_var($url, FILTER_VALIDATE_URL)) {
                 $mail->getHeaders()->addTextHeader('List-Unsubscribe', '<' . $url . '>');
             }
         }
@@ -554,6 +563,47 @@ class MailBuilder
     public function getMediaContent(Media $media): ?string
     {
         return $this->mediaManager->getMediaContent($media);
+    }
+
+    /**
+     * The variables of a message for a preview, where there is no queue (no recipient, no unsubscribe token): the
+     * variables that are made of a queue get a sample ("#" for the unsubscribe address), the others that would be
+     * empty and the variables of the recipient types are shown as their labels ("«Name»"). Pass the result as
+     * $parameters['final_vars'] of createMessageMail().
+     *
+     * @return array<int|string, array<string, string>|string>
+     */
+    public function getMessagePreviewVars(Message $message, string $locale): array
+    {
+        $this->loadMessageVars();
+
+        $vars = [];
+        foreach ($this->getMessageVariablesByToData($message->getToData()) as $placeholder => $varData) {
+            $vars[$placeholder] = '«' . $this->translator->trans((string) ($varData['label'] ?? $placeholder), [], null, $locale) . '»';
+        }
+
+        foreach ($this->messageVars as $messageVar) {
+            if (!$messageVar->isEnabled($message)) {
+                continue;
+            }
+
+            if ($messageVar instanceof UnsubscribeLinkMessageVar) {
+                $value = '<a href="#">' . $this->translator->trans('hg_email.title.unsubscribe', [], 'messages', $locale) . '</a>';
+            } elseif ($messageVar instanceof UnsubscribeUrlMessageVar) {
+                $value = '#';
+            } else {
+                $value = $messageVar->getValue($message, null, null, $locale);
+                if ('' === $value) {
+                    $value = '«' . $messageVar->getLabel() . '»';
+                }
+            }
+
+            if (null !== $value) {
+                $vars[$messageVar->getPlaceholder()] = ['type' => $messageVar->getType(), 'value' => $value];
+            }
+        }
+
+        return $vars;
     }
 
     /**

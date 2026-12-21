@@ -1,0 +1,68 @@
+{% extends '@SonataAdmin/CRUD/base_edit.html.twig' %}
+
+{% block title %}
+    {{ 'hg_email.preview.webversion_title'|trans({'%message%': object.name}) }}
+{% endblock %}
+
+{% block breadcrumb %}
+    <div class="hidden-xs">
+        <ol class="nav navbar-top-links breadcrumb">
+            <li>
+                <a href="{{ path('sonata_admin_dashboard') }}">{{ 'link_breadcrumb_dashboard' | trans({}, 'SonataAdminBundle') | raw }}</a>
+            </li>
+            <li class="active"><span>{{ block('title') }}</span></li>
+        </ol>
+    </div>
+{% endblock %}
+
+{% block navbar_title %}
+    {{- block('title') -}}
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('bundles/hgabkaemail/css/template_edit.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('bundles/hgabkaemail/js/mail_preview.js') }}"></script>
+{% endblock %}
+
+{% block form %}
+    <div class="box box-primary hg-preview-page">
+        <div class="box-body">
+            {% if locales is empty %}
+                <p class="text-muted">{{ 'hg_email.preview.no_content'|trans }}</p>
+            {% endif %}
+
+            <div class="hg-preview-toolbar">
+                <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'hg_email.preview.locale'|trans }}">
+                    {% for locale in locales %}
+                        <a class="btn btn-default{% if locale == preview.locale %} active{% endif %}" href="{{ admin.generateObjectUrl('webversion', object, {locale: locale}) }}">{{ locale|upper }}</a>
+                    {% endfor %}
+                </div>
+                <div class="btn-group btn-group-sm pull-right" role="group">
+                    <button type="button" class="btn btn-default active" data-hg-width="100%">{{ 'hg_email.preview.desktop'|trans }}</button>
+                    <button type="button" class="btn btn-default" data-hg-width="375px">{{ 'hg_email.preview.mobile'|trans }}</button>
+                </div>
+            </div>
+
+            <dl class="dl-horizontal hg-preview-head">
+                <dt>{{ 'hg_email.preview.from'|trans }}</dt><dd>{{ preview.from }}</dd>
+                <dt>{{ 'hg_email.preview.to'|trans }}</dt><dd>{{ preview.to }}</dd>
+                <dt>{{ 'hg_email.preview.subject'|trans }}</dt><dd>{{ preview.subject }}</dd>
+            </dl>
+
+            <div class="hg-preview-frame-wrap">
+                {# the mail is shown, not run: no scripts, forms or navigation #}
+                <iframe id="hg-preview-frame" data-hg-static sandbox="" title="{{ 'hg_email.label.webversion'|trans }}" srcdoc="{{ preview.html }}"></iframe>
+            </div>
+
+            <p class="help-block">
+                {{ 'hg_email.preview.sample_hint'|trans }}
+                <a href="{{ admin.generateObjectUrl('webversion', object, {locale: preview.locale, raw: 1}) }}" target="_blank">{{ 'hg_email.preview.webversion_raw'|trans }}</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

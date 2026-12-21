@@ -14,6 +14,7 @@ use Hgabka\EmailBundle\Helper\TemplateTypeManager;
 use Hgabka\EmailBundle\Layout\ContentLayoutVar;
 use Hgabka\EmailBundle\Layout\SubjectLayoutVar;
 use Hgabka\EmailBundle\Model\AbstractLayoutVar;
+use Hgabka\EmailBundle\Model\MessageVarInterface;
 use Hgabka\EmailBundle\Repository\AttachmentRepository;
 use Hgabka\EmailBundle\Tests\Fixtures\WelcomeEmailTemplateType;
 use Hgabka\MediaBundle\Helper\MediaManager;
@@ -41,6 +42,8 @@ trait BuildsMailBuilder
 
     private HgabkaUtils $utils;
 
+    private RecipientManager $recipients;
+
     private function template(?EmailLayout $layout = null): EmailTemplate
     {
         $template = new EmailTemplate();
@@ -64,7 +67,10 @@ trait BuildsMailBuilder
         return $layout;
     }
 
-    private function builder(EmailTemplate $template, bool $autoText = false, bool $withRecipients = true): MailBuilder
+    /**
+     * @param iterable<MessageVarInterface> $messageVars
+     */
+    private function builder(EmailTemplate $template, bool $autoText = false, bool $withRecipients = true, iterable $messageVars = [], ?RecipientManager $recipientManager = null): MailBuilder
     {
         $utils = $this->createStub(HgabkaUtils::class);
         $utils->method('getCurrentLocale')->willReturnCallback(static fn (?string $locale = null): string => $locale ?? 'hu');
@@ -87,7 +93,8 @@ trait BuildsMailBuilder
         $this->substituter = $substituter;
         $this->utils = $utils;
 
-        $recipients = $this->createStub(RecipientManager::class);
+        $recipients = $recipientManager ?? $this->createStub(RecipientManager::class);
+        $this->recipients = $recipients;
         $recipients->method('translateEmailAddress')->willReturnCallback($mailHelper->translateEmailAddress(...));
         $recipients->method('getTemplateParamTos')->willReturn($withRecipients ? [
             ['to' => new Address('anna@example.test', 'Anna'), 'locale' => 'hu'],
@@ -96,6 +103,7 @@ trait BuildsMailBuilder
 
         $repository = $this->createStub(AttachmentRepository::class);
         $repository->method('getByTemplate')->willReturn([]);
+        $repository->method('getByMessage')->willReturn([]);
         $doctrine = $this->createStub(Registry::class);
         $doctrine->method('getRepository')->willReturn($repository);
 
@@ -103,7 +111,7 @@ trait BuildsMailBuilder
         $layouts = new LayoutManager($utils, $substituter, $this->createStub(Environment::class), false, [$this->layoutVar(new ContentLayoutVar(), $translator), $this->layoutVar(new SubjectLayoutVar(), $translator)]);
         $this->layouts = $layouts;
 
-        $builder = new MailBuilder($doctrine, new RequestStack(), $substituter, $translator, $utils, $router, $this->createStub(MediaManager::class), $recipients, $this->dispatcher, $typeManager, $layouts, $mailHelper);
+        $builder = new MailBuilder($doctrine, new RequestStack(), $substituter, $translator, $utils, $router, $this->createStub(MediaManager::class), $recipients, $this->dispatcher, $typeManager, $layouts, $mailHelper, $messageVars);
         $builder->setConfig([
             'auto_create_text_parts' => $autoText,
             'default_sender' => ['email' => 'info@example.test', 'name' => 'Acme'],

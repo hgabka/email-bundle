@@ -38,6 +38,9 @@ hg_email:
         test_sending: Küldés…
         test_sent: 'A teszt-levél elment: %email%'
         invalid_email: Adj meg egy érvényes email címet
+        webversion_title: 'Webverzió: %message%'
+        webversion_raw: A levél önmagában
+        no_content: Az üzenetnek még nincs tartalma egyik nyelven sem
         empty_template: Ebben a nyelven a sablonnak nincs tartalma (se HTML, se szöveg)
     layout_var:
         content: Az üzenet szövege

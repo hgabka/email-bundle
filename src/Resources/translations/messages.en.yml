@@ -35,6 +35,9 @@ hg_email:
         test_sending: Sending…
         test_sent: 'The test mail was sent to %email%'
         invalid_email: Enter a valid email address
+        webversion_title: 'Web version: %message%'
+        webversion_raw: The mail alone
+        no_content: The message has no content in any language yet
         empty_template: The template has no content in this language (neither HTML nor text)
     layout_var:
         content: Message content
