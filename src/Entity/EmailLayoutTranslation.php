@@ -23,10 +23,10 @@ class EmailLayoutTranslation implements TranslationInterface
      * @Hgabka\Translatable(targetEntity="Hgabka\EmailBundle\Entity\EmailLayout")
      */
     #[Hgabka\Translatable(targetEntity: EmailLayout::class)]
-    protected ?EmailLayout $translatable;
+    protected ?EmailLayout $translatable = null;
 
     #[ORM\Column(name: 'name', type: 'string', length: 255)]
-    protected ?string $name;
+    protected ?string $name = null;
 
     #[ORM\Column(name: 'content_html', type: 'text')]
     protected ?string $contentHtml = '';

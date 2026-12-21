@@ -243,46 +243,8 @@ class MailBuilder
             $paramTo = $paramToRow['to'];
             $this->addDefaultParams($paramFrom, $paramTo, $params);
 
-            $subject = $this->paramSubstituter->substituteParams($template->translate($locale)->getSubject(), $params, true);
-
             $mail = new Email();
-            $mail->subject($subject);
-
-            $bodyText = $this->paramSubstituter->substituteParams($template->translate($locale)->getContentText(), $params, true);
-            $bodyHtml = $this->paramSubstituter->prepareHtml($mail, $template->translate($locale)->getContentHtml(), $params, true, $embedImages);
-            $event = new BuildTemplateMailEvent();
-            $event
-                ->setBuilder($this)
-                ->setTemplateType($templateType)
-                ->setBody($bodyHtml)
-                ->setLocale($locale)
-                ->setParams($params)
-                ->setParamSubstituter($this->paramSubstituter)
-            ;
-            $this->eventDispatcher->dispatch($event, MailBuilderEvents::BUILD_TEMPLATE_MAIL);
-            if (!empty($event->getBody())) {
-                $bodyHtml = $event->getBody();
-            }
-
-            if ($this->config['auto_create_text_parts'] && !empty(trim((string) $bodyHtml)) && empty(trim((string) $bodyText))) {
-                $bodyText = $this->hgabkaUtils->convertHtml($bodyHtml);
-            }
-
-            $layout = $template->getLayout();
-
-            $layoutParams = array_merge($params, [
-                'subject' => $subject,
-                'send_params' => $sendParams,
-            ]);
-            $bodyHtml = $this->layoutManager->applyLayout($bodyHtml, $layout, $mail, $locale, $layoutParams, $sendParams['layout_file'] ?? null);
-
-            if ('' !== $bodyText) {
-                $mail->text($bodyText);
-            }
-
-            if ('' !== $bodyHtml) {
-                $mail->html($bodyHtml);
-            }
+            $this->renderTemplate($template, $templateType, $params, $locale, $mail, $sendParams, $embedImages);
 
             $attachments = $this->doctrine->getRepository(Attachment::class)->getByTemplate($template, $locale);
 
@@ -370,6 +332,67 @@ class MailBuilder
         }
 
         return $messages;
+    }
+
+    /**
+     * Renders the subject, the bodies and the layout of a template into the mail: the one place that knows how a
+     * template becomes a mail, so a preview shows exactly what the recipient gets.
+     *
+     * @param array<string, mixed> $params     the normalized variables, with the sender and recipient ones (see addDefaultParams())
+     * @param array<string, mixed> $sendParams passed on to the layout
+     *
+     * @return array{subject: null|string, html: null|string, text: null|string}
+     */
+    public function renderTemplate(
+        EmailTemplate $template,
+        EmailTemplateTypeInterface $templateType,
+        array $params,
+        string $locale,
+        Email $mail,
+        array $sendParams = [],
+        bool $embedImages = true,
+    ): array {
+        $subject = $this->paramSubstituter->substituteParams($template->translate($locale)->getSubject(), $params, true);
+
+        $mail->subject($subject);
+
+        $bodyText = $this->paramSubstituter->substituteParams($template->translate($locale)->getContentText(), $params, true);
+        $bodyHtml = $this->paramSubstituter->prepareHtml($mail, $template->translate($locale)->getContentHtml(), $params, true, $embedImages);
+        $event = new BuildTemplateMailEvent();
+        $event
+            ->setBuilder($this)
+            ->setTemplateType($templateType)
+            ->setBody($bodyHtml)
+            ->setLocale($locale)
+            ->setParams($params)
+            ->setParamSubstituter($this->paramSubstituter)
+        ;
+        $this->eventDispatcher->dispatch($event, MailBuilderEvents::BUILD_TEMPLATE_MAIL);
+        if (!empty($event->getBody())) {
+            $bodyHtml = $event->getBody();
+        }
+
+        if ($this->config['auto_create_text_parts'] && !empty(trim((string) $bodyHtml)) && empty(trim((string) $bodyText))) {
+            $bodyText = $this->hgabkaUtils->convertHtml($bodyHtml);
+        }
+
+        $layout = $template->getLayout();
+
+        $layoutParams = array_merge($params, [
+            'subject' => $subject,
+            'send_params' => $sendParams,
+        ]);
+        $bodyHtml = $this->layoutManager->applyLayout($bodyHtml, $layout, $mail, $locale, $layoutParams, $sendParams['layout_file'] ?? null);
+
+        if ('' !== $bodyText) {
+            $mail->text($bodyText);
+        }
+
+        if ('' !== $bodyHtml) {
+            $mail->html($bodyHtml);
+        }
+
+        return ['subject' => $subject, 'html' => $bodyHtml, 'text' => $bodyText];
     }
 
     public function layoutsEditable(): bool
