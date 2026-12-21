@@ -12,9 +12,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * A variable gets, in this order: the value of EmailTemplateTypeInterface::getSampleValues(), the "sample" of its
  * TemplateVar, or its label between guillemets ("«Order number»"), which shows where it stands in the mail.
  */
-class TemplateSampleValues
+readonly class TemplateSampleValues
 {
-    public function __construct(private readonly TranslatorInterface $translator)
+    public function __construct(private TranslatorInterface $translator)
     {
     }
 

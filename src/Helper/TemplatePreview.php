@@ -26,17 +26,17 @@ use function is_string;
  * entity manager), so a preview cannot change the database. The mail is rendered by MailBuilder::renderTemplate(),
  * the code that renders the real mails, with sample values instead of real data (see TemplateSampleValues).
  */
-class TemplatePreview
+readonly class TemplatePreview
 {
     public function __construct(
-        private readonly MailBuilder $builder,
-        private readonly TemplateTypeManager $templateTypeManager,
-        private readonly TemplateSampleValues $sampleValues,
-        private readonly ParamSubstituter $paramSubstituter,
-        private readonly LayoutManager $layoutManager,
-        private readonly HgabkaUtils $hgabkaUtils,
-        private readonly TranslatorInterface $translator,
-        private readonly ?RecipientManager $recipientManager = null,
+        private MailBuilder $builder,
+        private TemplateTypeManager $templateTypeManager,
+        private TemplateSampleValues $sampleValues,
+        private ParamSubstituter $paramSubstituter,
+        private LayoutManager $layoutManager,
+        private HgabkaUtils $hgabkaUtils,
+        private TranslatorInterface $translator,
+        private ?RecipientManager $recipientManager = null,
     ) {
     }
 
