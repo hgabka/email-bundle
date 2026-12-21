@@ -250,7 +250,7 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 
 - A fordítható entitások (`EmailLayout`, `EmailTemplate`, `Message`, `MessageList`) és fordításaik típusosak (`@implements TranslatableInterface<XTranslation>`, `TranslationInterface<X>`): a `$translations` `Collection`, a fordítások `$translatable` property-je a konkrét entitás típusú. A megszűnt `Hgabka\UtilsBundle\Entity\TranslatableTrait` helyett a `Traits\TranslatableTrait` használatos. A `MessageList` konstruktora inicializálja a fordításokat, és megkapta a hiányzó `getTranslationEntityClass()` metódust (a `translate()` eddig hibára futott rajta). Követelmény: `hgabka/utils-bundle` ^8.12.0.
 
-## 8.12.0 (kiadatlan)
+## 8.12.0
 
 - Új: `MailBuilder::renderTemplate()`: a sablon tárgyának, törzsének, szöveges részének és layoutjának összeállítása egy helyen. A `createTemplateMessage()` ezt hívja (a levél ugyanaz, mint eddig), és erre épülhet az előnézet is, ezért az előnézet nem térhet el a kiküldött levéltől.
 - Javítás: az `EmailLayoutTranslation` `$translatable` és `$name` property-jének nem volt alapértéke, ezért kódból új layout-fordítás létrehozása (`$layout->translate('hu')`) `Error`-ral elszállt.
