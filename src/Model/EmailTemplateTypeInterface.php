@@ -29,6 +29,15 @@ interface EmailTemplateTypeInterface
      */
     public function getVariableValues(): ?array;
 
+    /**
+     * The values of the variables in a preview, where there is no real data: placeholder => value (or
+     * ['value' => ...]). Only the variables to change are needed, the rest comes from the "sample" of the
+     * TemplateVar and, without that, is the label of the variable. Null: no custom values.
+     *
+     * @return null|array<string, array<string, mixed>|string>
+     */
+    public function getSampleValues(): ?array;
+
     public function getDefaultFromName(): ?string;
 
     public function getDefaultFromEmail(): ?string;

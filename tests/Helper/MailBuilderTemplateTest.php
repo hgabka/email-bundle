@@ -12,6 +12,7 @@ use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\EmailBundle\Helper\MailHelper;
 use Hgabka\EmailBundle\Helper\ParamSubstituter;
 use Hgabka\EmailBundle\Helper\RecipientManager;
+use Hgabka\EmailBundle\Helper\TemplateSampleValues;
 use Hgabka\EmailBundle\Helper\TemplateTypeManager;
 use Hgabka\EmailBundle\Repository\AttachmentRepository;
 use Hgabka\EmailBundle\Tests\Fixtures\WelcomeEmailTemplateType;
@@ -182,6 +183,20 @@ class MailBuilderTemplateTest extends TestCase
         $this->assertStringStartsWith('<html><title>Üdv Éva! (7)</title><body><p>Szia Éva</p>', $parts['html']);
         $this->assertSame($parts['html'], $mail->getHtmlBody());
         $this->assertSame($parts['text'], $mail->getTextBody());
+    }
+
+    public function testTheSampleValuesCanBeRenderedWithoutRealData(): void
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnArgument(0);
+        $type = new WelcomeEmailTemplateType();
+        $samples = new TemplateSampleValues($translator)->resolve($type, 'hu');
+
+        $parts = $this->builder($this->template())->renderTemplate($this->template(), $type, $samples, 'hu', new Email(), [], false);
+
+        $this->assertSame('Üdv «Recipient name»! («mail_template.welcome.variable.order_number»)', $parts['subject']);
+        $this->assertStringContainsString('<p>Szia «Recipient name»</p>', $parts['html']);
+        $this->assertStringContainsString('<div>«mail_template.welcome.variable.intro»</div>', $parts['html'], 'a block variable replaces its paragraph with a div, as in a real mail');
     }
 
     public function testWithoutRecipientThereIsNoMail(): void

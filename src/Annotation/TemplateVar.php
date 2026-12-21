@@ -12,7 +12,7 @@ use Doctrine\Common\Annotations\Annotation;
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_METHOD)]
 class TemplateVar
 {
-    public function __construct(public ?string $label = null, public ?string $placeholder = null, public ?string $type = null)
+    public function __construct(public ?string $label = null, public ?string $placeholder = null, public ?string $type = null, public ?string $sample = null)
     {
     }
 
@@ -48,6 +48,21 @@ class TemplateVar
     public function setType(?string $type): self
     {
         $this->type = $type;
+
+        return $this;
+    }
+
+    /**
+     * The value the variable has in a preview, when there is no real data (e.g. "ABC-1234" for an order number).
+     */
+    public function getSample(): ?string
+    {
+        return $this->sample;
+    }
+
+    public function setSample(?string $sample): self
+    {
+        $this->sample = $sample;
 
         return $this;
     }
