@@ -6,6 +6,9 @@ use Doctrine\Bundle\DoctrineBundle\Registry;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class TemplateTypeManager
@@ -43,6 +46,9 @@ class TemplateTypeManager
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     *
      * @return list<null|EmailTemplate>
      */
     public function getTemplateTypeEntities(bool $onlyPublic = false): array
@@ -79,6 +85,11 @@ class TemplateTypeManager
         return $type ? $type->getTitle() : '';
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     * @throws ServiceCircularReferenceException
+     */
     public function getTemplateEntity(EmailTemplateTypeInterface $templateType): ?EmailTemplate
     {
         if (empty($templateType->getEntity())) {

@@ -8,6 +8,7 @@ use Hgabka\MediaBundle\Form\Type\MediaSimpleType;
 use Hgabka\MediaBundle\Form\Type\MediaType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\Exception\AccessException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class AttachmentType extends AbstractType
@@ -50,6 +51,8 @@ class AttachmentType extends AbstractType
      * Sets the default options for this type.
      *
      * @param OptionsResolver $resolver the resolver for the options
+     *
+     * @throws AccessException
      */
     public function configureOptions(OptionsResolver $resolver): void
     {

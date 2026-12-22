@@ -3,9 +3,11 @@
 namespace Hgabka\EmailBundle\DependencyInjection;
 
 use LogicException;
+use RuntimeException;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 
 use function is_string;
 
@@ -17,6 +19,9 @@ readonly class Configuration implements ConfigurationInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @throws RuntimeException
+     * @throws LogicException
      */
     public function getConfigTreeBuilder(): TreeBuilder
     {
@@ -159,6 +164,10 @@ readonly class Configuration implements ConfigurationInterface
         return $treeBuilder;
     }
 
+    /**
+     * @throws LogicException
+     * @throws ParameterNotFoundException
+     */
     private function getStringParameter(string $name): string
     {
         $value = $this->container->getParameter($name);

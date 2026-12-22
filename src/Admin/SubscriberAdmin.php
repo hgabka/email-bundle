@@ -3,11 +3,14 @@
 namespace Hgabka\EmailBundle\Admin;
 
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\NonUniqueResultException;
 use Hgabka\EmailBundle\Entity\MessageList;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
 use Hgabka\EmailBundle\Helper\SubscriptionManager;
 use Hgabka\UtilsBundle\Form\Type\LocaleType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use LogicException;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
@@ -56,16 +59,27 @@ class SubscriberAdmin extends AbstractAdmin
         return $this;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function toString(object $object): string
     {
         return $this->getTranslator()->trans('hg_email.label.subscriber', ['%name%' => (string) $object->getName()]);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws NonUniqueResultException
+     */
     public function postPersist(object $object): void
     {
         $this->manager->updateListSubscriptions($object);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws NonUniqueResultException
+     */
     public function postUpdate(object $object): void
     {
         $this->manager->updateListSubscriptions($object);
@@ -76,6 +90,9 @@ class SubscriberAdmin extends AbstractAdmin
         return [];
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function configureListFields(ListMapper $list): void
     {
         if ($this->manager->isUseNames()) {
@@ -109,6 +126,9 @@ class SubscriberAdmin extends AbstractAdmin
         ;
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         if ($this->manager->isUseNames()) {
@@ -161,6 +181,10 @@ class SubscriberAdmin extends AbstractAdmin
         }
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws NonUniqueResultException
+     */
     protected function configureFormFields(FormMapper $form): void
     {
         if ($this->manager->isUseNames()) {

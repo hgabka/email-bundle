@@ -3,6 +3,8 @@
 namespace Hgabka\EmailBundle\Admin;
 
 use A2lix\TranslationFormBundle\Form\Type\TranslationsType;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\EmailBundle\Entity\Attachment;
 use Hgabka\EmailBundle\Entity\EmailLayout;
 use Hgabka\EmailBundle\Entity\Message;
@@ -12,6 +14,9 @@ use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\EmailBundle\Helper\RecipientManager;
 use Hgabka\UtilsBundle\Form\WysiwygType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use LogicException;
+use RuntimeException;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
 use Sonata\AdminBundle\Datagrid\ListMapper;
@@ -23,6 +28,9 @@ use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
 use Sonata\DoctrineORMAdminBundle\Model\ModelManager;
 use SortDirection;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Validator\Constraints\Email;
@@ -96,6 +104,10 @@ class MessageAdmin extends AbstractAdmin
         }
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function postPersist(object $object): void
     {
         /** @var ModelManager<Message> $modelManager */
@@ -113,6 +125,11 @@ class MessageAdmin extends AbstractAdmin
         $em->flush();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws RuntimeException
+     */
     public function toString(object $object): string
     {
         $name = $object->getName($this->utils->getCurrentLocale());
@@ -142,6 +159,9 @@ class MessageAdmin extends AbstractAdmin
         $collection->add('webversion', $this->getRouterIdParameter() . '/webversion');
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function configureListFields(ListMapper $list): void
     {
         $list
@@ -180,6 +200,10 @@ class MessageAdmin extends AbstractAdmin
         ;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     */
     protected function configureFormFields(FormMapper $form): void
     {
         $transFields = [
@@ -323,6 +347,10 @@ class MessageAdmin extends AbstractAdmin
 
     /**
      * @param ProxyQuery<Message> $query
+     *
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      *
      * @return ProxyQueryInterface<Message>
      */

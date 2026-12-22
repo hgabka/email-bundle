@@ -46,6 +46,9 @@ class EmailVoter extends Voter
         return true;
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         if (self::EDIT === $attribute) {

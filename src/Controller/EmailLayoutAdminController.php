@@ -6,11 +6,14 @@ use Hgabka\EmailBundle\Entity\EmailLayout;
 use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\EmailBundle\Helper\TemplatePreview;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use RuntimeException;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * @extends CRUDController<EmailLayout>
@@ -28,6 +31,11 @@ class EmailLayoutAdminController extends CRUDController
      * The layout as the editor has it on the screen (the posted values, nothing is saved), around a sample text.
      *
      * Body: {"locale": "hu", "translations": {"hu": {"contentHtml": "..."}}}
+     *
+     * @throws BadRequestHttpException
+     * @throws InvalidArgumentException
+     * @throws NotFoundHttpException
+     * @throws RuntimeException
      */
     public function previewAction(Request $request, TemplatePreview $preview, HgabkaUtils $utils): JsonResponse
     {

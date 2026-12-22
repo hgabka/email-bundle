@@ -4,12 +4,16 @@ namespace Hgabka\EmailBundle\Form;
 
 use Hgabka\EmailBundle\Helper\RecipientManager;
 use Hgabka\EmailBundle\Model\MessageRecipientTypeInterface;
+use InvalidArgumentException;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Exception\LogicException;
+use Symfony\Component\Form\Exception\UnexpectedTypeException;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\Exception\AccessException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 use function count;
@@ -64,6 +68,9 @@ class MessageRecipientsType extends AbstractType
         ;
     }
 
+    /**
+     * @throws AccessException
+     */
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver
@@ -89,6 +96,10 @@ class MessageRecipientsType extends AbstractType
 
     /**
      * @param null|array<string, mixed> $params
+     *
+     * @throws LogicException
+     * @throws UnexpectedTypeException
+     * @throws InvalidArgumentException
      */
     protected function addRecipientType(int|string|null $name, FormInterface $form, ?string $type, ?array $params = null): void
     {

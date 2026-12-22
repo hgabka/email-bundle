@@ -2,15 +2,20 @@
 
 namespace Hgabka\EmailBundle\Model;
 
+use Exception;
 use Hgabka\EmailBundle\Annotation\TemplateVar;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Helper\MessageSender;
+use ReflectionException;
 use ReflectionMethod;
 use ReflectionObject;
 use ReflectionProperty;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\PropertyAccess\Exception\AccessException;
+use Symfony\Component\PropertyAccess\Exception\InvalidArgumentException;
+use Symfony\Component\PropertyAccess\Exception\UnexpectedTypeException;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -112,6 +117,8 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
     }
 
     /**
+     * @throws ReflectionException
+     *
      * @return null|array<string, array<string, mixed>>
      */
     public function getVariables(): ?array
@@ -173,6 +180,11 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
     }
 
     /**
+     * @throws AccessException
+     * @throws InvalidArgumentException
+     * @throws UnexpectedTypeException
+     * @throws ReflectionException
+     *
      * @return null|array<string, array<string, mixed>>
      */
     public function getVariableValues(): ?array
@@ -246,6 +258,9 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
         return [];
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function getTitle(): string
     {
         return $this->translator->trans('mail_template.' . $this->getKey() . '.title');
@@ -323,6 +338,10 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 
     /**
      * @param null|array<string, mixed> $paramArray
+     *
+     * @throws AccessException
+     * @throws InvalidArgumentException
+     * @throws UnexpectedTypeException
      */
     public function setParameters(?array $paramArray): self
     {
@@ -343,6 +362,8 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
     /**
      * @param array<string, mixed> $paramArray
      * @param array<string, mixed> $sendParams
+     *
+     * @throws Exception
      */
     public function send(array $paramArray = [], array $sendParams = [], ?string $locale = null): int|false
     {
@@ -408,6 +429,8 @@ class AbstractEmailTemplateType implements EmailTemplateTypeInterface
 
     /**
      * @param array<string, mixed> $params
+     *
+     * @throws \InvalidArgumentException
      */
     protected function trans(string $id, array $params = [], string $domain = 'messages'): string
     {

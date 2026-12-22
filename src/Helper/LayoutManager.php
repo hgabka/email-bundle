@@ -5,7 +5,11 @@ namespace Hgabka\EmailBundle\Helper;
 use Hgabka\EmailBundle\Entity\EmailLayout;
 use Hgabka\EmailBundle\Model\LayoutVarInterface;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\Config\FileLocator;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\Mime\Email;
 use Throwable;
 use Twig\Environment;
@@ -51,6 +55,9 @@ class LayoutManager
         });
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function getDefaultLayoutPath(): string
     {
         $locator = new FileLocator(__DIR__ . '/../Resources/layout');
@@ -60,6 +67,9 @@ class LayoutManager
 
     /**
      * @param null|array<string, mixed> $params
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      */
     public function applyLayout(
         ?string $bodyHtml,
@@ -121,6 +131,9 @@ class LayoutManager
     /**
      * @param null|array<string, mixed> $params
      *
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     *
      * @return array<string, mixed>
      */
     public function getLayoutParams(
@@ -148,6 +161,9 @@ class LayoutManager
 
     /**
      * @param null|array<string, mixed> $params
+     *
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      */
     protected function finalizeLayout(
         ?string $layoutHtml,

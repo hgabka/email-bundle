@@ -13,6 +13,7 @@ use Hgabka\EmailBundle\Repository\MessageRepository;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
 use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\Validator\Constraints as Assert;
 
 use function in_array;
@@ -135,6 +136,9 @@ class Message implements TranslatableInterface
         return $this->status;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function setType(?string $status): static
     {
         if (!in_array($status, MessageStatusEnum::getAvailableStatuses(), true)) {
@@ -377,6 +381,9 @@ class Message implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getSubject(?string $locale = null): ?string
     {
         return $this->translate($locale)->getSubject();
@@ -396,16 +403,25 @@ class Message implements TranslatableInterface
         return $choices[$this->getStatus()] ?? '';
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getName(?string $locale = null): ?string
     {
         return $this->translate($locale)->getName();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getFromName(?string $locale = null): ?string
     {
         return $this->translate($locale)->getFromName();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getFromEmail(?string $locale = null): ?string
     {
         return $this->translate($locale)->getFromEmail();

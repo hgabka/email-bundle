@@ -6,9 +6,11 @@ use Hgabka\EmailBundle\Helper\MessageSender;
 use Hgabka\UtilsBundle\Attribute\AsCronJob;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Exception\InvalidArgumentException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 #[AsCommand(name: 'hgabka:email:send-emails', description: 'Sends emails in queue', hidden: false)]
 // Off by default: the projects handle the queues differently (a timer of their own, a worker). The project turns it on.
@@ -20,6 +22,9 @@ class SendEmailsCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     protected function configure(): void
     {
         $this
@@ -34,6 +39,11 @@ class SendEmailsCommand extends Command
         ;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws TransportExceptionInterface
+     * @throws \InvalidArgumentException
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $time_start = microtime(true);
@@ -50,6 +60,10 @@ class SendEmailsCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * @throws TransportExceptionInterface
+     * @throws \InvalidArgumentException
+     */
     protected function send(?int $limit, OutputInterface $output): void
     {
         $output->writeln('Sending messages...');

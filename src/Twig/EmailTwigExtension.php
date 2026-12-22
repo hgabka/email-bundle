@@ -11,6 +11,8 @@ use Hgabka\EmailBundle\Helper\ParamSubstituter;
 use Hgabka\EmailBundle\Helper\RecipientManager;
 use Hgabka\EmailBundle\Helper\SubscriptionManager;
 use Hgabka\EmailBundle\Helper\TemplateTypeManager;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Error\LoaderError;
@@ -84,6 +86,7 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
      * @throws LoaderError
      * @throws RuntimeError
      * @throws SyntaxError
+     * @throws InvalidArgumentException
      */
     public function renderTemplateUsableVars(Environment $environment, EmailTemplate $template): string
     {
@@ -108,6 +111,7 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
      * @throws LoaderError
      * @throws RuntimeError
      * @throws SyntaxError
+     * @throws InvalidArgumentException
      */
     public function renderMessageUsableVars(Environment $environment, ?Message $message = null): string
     {
@@ -132,6 +136,9 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
         return $environment->render('@HgabkaEmail/Admin/EmailLayout/_usable_vars.html.twig', ['vars' => $vars]);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function renderTemplateRecipientSelector(string $id): string
     {
         $choices = $this->recipientManager->getTemplateRecipientTypeChoices();
@@ -146,6 +153,9 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
         return $html;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function renderMessageRecipientSelector(string $id): string
     {
         $choices = $this->recipientManager->getMessageRecipientTypeChoices();
@@ -160,6 +170,9 @@ class EmailTwigExtension extends AbstractExtension implements GlobalsInterface
         return $html;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function renderSubscriberLists(MessageSubscriber $subscriber): string
     {
         $lists = $this->subscriptionManager->getListsForSubscriber($subscriber);

@@ -13,6 +13,7 @@ use InvalidArgumentException;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function array_key_exists;
@@ -95,6 +96,9 @@ class RecipientManager
         return !empty($type) ? ($this->messageRecipientTypes[$type] ?? null) : null;
     }
 
+    /**
+     * @throws InvalidOptionsException
+     */
     public function createTemplateRecipientTypeFormBuilder(string $name, string $type, bool $removable = true, ?string $label = null): ?FormBuilderInterface
     {
         $recipientType = $this->getTemplateRecipientType($type);
@@ -117,6 +121,10 @@ class RecipientManager
         return $builder;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws InvalidOptionsException
+     */
     public function createMessageRecipientTypeFormBuilder(string $name, string $type): FormBuilderInterface
     {
         $recipientType = $this->getMessageRecipientType($type);
@@ -138,6 +146,8 @@ class RecipientManager
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return array<string, string>
      */
     public function getTemplateRecipientTypeChoices(): array
@@ -158,6 +168,8 @@ class RecipientManager
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return array<string, string>
      */
     public function getMessageRecipientTypeChoices(): array
@@ -285,6 +297,8 @@ class RecipientManager
     /**
      * @param array<string, mixed> $defaultTo
      * @param array<string, mixed> $sendParams
+     *
+     * @throws InvalidArgumentException
      *
      * @return array<int|string, mixed>
      */

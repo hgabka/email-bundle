@@ -2,7 +2,7 @@
 
 namespace Hgabka\EmailBundle\Event;
 
-class MailSenderEvents
+readonly class MailSenderEvents
 {
     public const string EXCEPTION = 'hg_email.sender.exception';
 }

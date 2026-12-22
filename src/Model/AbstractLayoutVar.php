@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Model;
 
+use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -33,6 +34,9 @@ abstract class AbstractLayoutVar implements LayoutVarInterface
         return $placeholder;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function getLabel(): string
     {
         $label = $this->label;

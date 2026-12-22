@@ -5,6 +5,7 @@ namespace Hgabka\EmailBundle\Repository;
 use DateMalformedStringException;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\NonUniqueResultException;
 use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageQueue;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
@@ -116,6 +117,9 @@ class MessageQueueRepository extends EntityRepository
         return $q->getQuery()->getResult();
     }
 
+    /**
+     * @throws NonUniqueResultException
+     */
     public function getForMessageAndEmail(Message $message, string $email): ?MessageQueue
     {
         return

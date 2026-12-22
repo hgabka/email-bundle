@@ -7,6 +7,7 @@ use Hgabka\EmailBundle\Entity\EmailQueue;
 use Hgabka\EmailBundle\Entity\MessageQueue;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 use Hgabka\EmailBundle\Exception\MailboxException;
+use InvalidArgumentException;
 
 class BounceChecker
 {
@@ -42,6 +43,7 @@ class BounceChecker
 
     /**
      * @throws MailboxException
+     * @throws InvalidArgumentException
      */
     public function checkBounces(): int
     {

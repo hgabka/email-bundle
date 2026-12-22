@@ -9,6 +9,9 @@ use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
 use Hgabka\EmailBundle\Recipient\DefaultMessageRecipientType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use InvalidArgumentException;
+use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Symfony\Component\Intl\Exception\MissingResourceException;
 use Symfony\Component\Intl\Locales;
 use Symfony\Component\Mime\Address;
@@ -45,6 +48,9 @@ readonly class TemplatePreview
      * fromEmail]. Other fields and the locales that are not enabled are ignored.
      *
      * @param array<mixed> $translations
+     *
+     * @throws RuntimeException
+     * @throws ParameterNotFoundException
      */
     public function createTemplate(string $type, ?EmailLayout $layout, array $translations): EmailTemplate
     {
@@ -67,6 +73,9 @@ readonly class TemplatePreview
      * An EmailLayout (not persisted) of the posted values: locale => [contentHtml].
      *
      * @param array<mixed> $translations
+     *
+     * @throws RuntimeException
+     * @throws ParameterNotFoundException
      */
     public function createLayout(array $translations): EmailLayout
     {
@@ -83,6 +92,7 @@ readonly class TemplatePreview
 
     /**
      * @throws InvalidArgumentException when the template has no (known) type
+     * @throws RuntimeException
      *
      * @return array{locale: string, subject: string, html: string, text: string, from: string, to: string}
      */
@@ -112,6 +122,7 @@ readonly class TemplatePreview
      * data), and the listeners know it is a preview. Never put it into the queue of the real mails.
      *
      * @throws InvalidArgumentException when the template has no (known) type, or no content in the language
+     * @throws RuntimeException
      */
     public function createTestMail(EmailTemplate $template, string $locale, Address $to, string $subjectPrefix): Email
     {
@@ -164,6 +175,8 @@ readonly class TemplatePreview
      * The languages a message has content in (a subject or a body): the ones worth previewing. It does not add an
      * empty translation to the message, which translate() would do.
      *
+     * @throws ParameterNotFoundException
+     *
      * @return list<string>
      */
     public function getMessageLocales(Message $message): array
@@ -182,6 +195,9 @@ readonly class TemplatePreview
     /**
      * The web version of a message as an editor sees it in the admin: the mail with a sample recipient, the variables
      * made of the queue (the unsubscribe address) with samples and the others shown as their labels.
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      *
      * @return array{locale: string, subject: string, html: string, text: string, from: string, to: string}
      */
@@ -216,6 +232,9 @@ readonly class TemplatePreview
     /**
      * The layout around a sample text, with the variables of the layout shown as their labels.
      *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     *
      * @return array{locale: string, html: string}
      */
     public function previewLayout(EmailLayout $layout, string $locale): array
@@ -237,7 +256,9 @@ readonly class TemplatePreview
     /**
      * The template type, the sender and the variables (sample values, the sender and the recipient) of a mail.
      *
-     * @throws InvalidArgumentException when the template has no (known) type
+     * @throws InvalidArgumentException          when the template has no (known) type
+     * @throws ServiceCircularReferenceException
+     * @throws RuntimeException
      *
      * @return array{type: EmailTemplateTypeInterface, from: Address|array<string, string>|string, params: array<string, mixed>}
      */
@@ -281,6 +302,8 @@ readonly class TemplatePreview
 
     /**
      * @param array<mixed> $translations
+     *
+     * @throws ParameterNotFoundException
      *
      * @return array<string, array<mixed>> only the enabled locales, with array values
      */

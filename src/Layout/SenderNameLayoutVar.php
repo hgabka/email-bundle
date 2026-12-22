@@ -4,6 +4,7 @@ namespace Hgabka\EmailBundle\Layout;
 
 use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\EmailBundle\Model\AbstractLayoutVar;
+use InvalidArgumentException;
 
 class SenderNameLayoutVar extends AbstractLayoutVar
 {
@@ -11,6 +12,9 @@ class SenderNameLayoutVar extends AbstractLayoutVar
     {
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function getPlaceholder(): string
     {
         return $this->mailBuilder->translateDefaultVariable('hg_email.variables.from') . '_' . $this->mailBuilder->translateDefaultVariable('hg_email.variables.name');

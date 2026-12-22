@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Logger;
 
+use InvalidArgumentException;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
 use Psr\Log\LoggerInterface;
@@ -10,6 +11,9 @@ class MessageLogger
 {
     protected Logger|LoggerInterface|null $logger = null;
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function __construct(?string $path)
     {
         $this->logger = new Logger('message_logger');

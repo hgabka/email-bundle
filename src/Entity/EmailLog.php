@@ -6,6 +6,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Hgabka\EmailBundle\Helper\MailHelper;
 use Hgabka\EmailBundle\Repository\EmailLogRepository;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
+use RuntimeException;
 use Symfony\Component\Mime\Email;
 
 #[ORM\Table(name: 'hg_email_email_log')]
@@ -166,6 +167,9 @@ class EmailLog
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function fromMessage(Email $message, MailHelper $mailHelper): void
     {
         $this->setFrom($mailHelper->displayAddresses($message->getFrom()));

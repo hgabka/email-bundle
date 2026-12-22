@@ -2,8 +2,10 @@
 
 namespace Hgabka\EmailBundle\Helper;
 
+use DateMalformedStringException;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use Doctrine\ORM\NonUniqueResultException;
 use Exception;
 use Hgabka\EmailBundle\Entity\AbstractQueue;
 use Hgabka\EmailBundle\Entity\Attachment;
@@ -15,7 +17,10 @@ use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 use Hgabka\EmailBundle\Logger\MessageLogger;
 use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use JsonException;
 use ReflectionProperty;
+use RuntimeException;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
@@ -94,6 +99,7 @@ class QueueManager
 
     /**
      * @throws TransportExceptionInterface
+     * @throws InvalidArgumentException
      */
     public function sendEmailQueue(EmailQueue $queue): bool
     {
@@ -189,6 +195,7 @@ class QueueManager
 
     /**
      * @throws TransportExceptionInterface
+     * @throws InvalidArgumentException
      */
     public function sendMessageQueue(MessageQueue $queue): bool
     {
@@ -288,6 +295,11 @@ class QueueManager
         }
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws NonUniqueResultException
+     */
     public function addMessageToQueue(Message $message): bool
     {
         $this->deleteMessageFromQueue($message);
@@ -347,6 +359,9 @@ class QueueManager
     /**
      * @param iterable<Attachment> $attachments
      * @param array<string, mixed> $headers
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      */
     public function addEmailMessageToQueue(?Email $message, iterable $attachments, array $headers = [], ?DateTimeImmutable $sendAt = null, bool|EmailCampaign $campaign = false): ?Email
     {
@@ -415,6 +430,9 @@ class QueueManager
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws TransportExceptionInterface
+     *
      * @return array{total: int, sent: int, fail: int}
      */
     public function sendEmails(?int $limit = null): array
@@ -486,6 +504,9 @@ class QueueManager
     }
 
     /**
+     * @throws TransportExceptionInterface
+     * @throws InvalidArgumentException
+     *
      * @return array{total: int, sent: int, fail: int}
      */
     public function sendMessages(?int $limit = null): array
@@ -553,6 +574,9 @@ class QueueManager
         $this->doctrine->getRepository(MessageQueue::class)->deleteEmailFromQueue($email);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function deleteEmailFromEmailQueue(string $email, ?EmailCampaign $campaign = null, bool $withFlush = true): void
     {
         $em = $this->doctrine->getManager();
@@ -569,6 +593,9 @@ class QueueManager
         }
     }
 
+    /**
+     * @throws DateMalformedStringException
+     */
     public function clearMessageQueue(): int
     {
         return $this->doctrine->getRepository(MessageQueue::class)->clearQueue($this->deleteSentMessagesAfter);

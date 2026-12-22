@@ -13,7 +13,7 @@ use function is_array;
 use function is_resource;
 use function is_string;
 
-class MailHelper
+readonly class MailHelper
 {
     /**
      * @param null|Address|array<int|string, null|Address|string>|string $addresses
@@ -98,6 +98,8 @@ class MailHelper
      * A Symfony Email a szöveges és a HTML törzset stringként vagy stream resource-ként adja vissza.
      *
      * @param null|resource|string $body
+     *
+     * @throws RuntimeException
      */
     public static function bodyToString($body): ?string
     {

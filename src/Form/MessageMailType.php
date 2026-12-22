@@ -4,6 +4,7 @@ namespace Hgabka\EmailBundle\Form;
 
 use Hgabka\UtilsBundle\Form\Type\LocaleType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -21,6 +22,9 @@ class MessageMailType extends AbstractType
     {
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('email', EmailType::class, [

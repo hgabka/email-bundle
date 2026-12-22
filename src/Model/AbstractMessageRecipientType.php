@@ -2,6 +2,9 @@
 
 namespace Hgabka\EmailBundle\Model;
 
+use Symfony\Component\PropertyAccess\Exception\AccessException;
+use Symfony\Component\PropertyAccess\Exception\InvalidArgumentException;
+use Symfony\Component\PropertyAccess\Exception\UnexpectedTypeException;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
 use function call_user_func;
@@ -27,6 +30,10 @@ abstract class AbstractMessageRecipientType extends AbstractRecipientType implem
 
     /**
      * @param array<string, mixed> $params
+     *
+     * @throws AccessException
+     * @throws InvalidArgumentException
+     * @throws UnexpectedTypeException
      *
      * @return array<string, mixed>
      */

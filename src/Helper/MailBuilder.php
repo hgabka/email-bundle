@@ -5,6 +5,7 @@ namespace Hgabka\EmailBundle\Helper;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\Persistence\ObjectRepository;
 use Exception;
+use Gaufrette\Exception\FileNotFound;
 use Hgabka\EmailBundle\Entity\Attachment;
 use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Entity\Message;
@@ -24,6 +25,8 @@ use Hgabka\MediaBundle\Entity\Media;
 use Hgabka\MediaBundle\Helper\MediaManager;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use InvalidArgumentException;
+use RuntimeException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
@@ -326,7 +329,9 @@ class MailBuilder
     /**
      * The sender of a template: the default of the type, or (editable sender) the one set on the template.
      *
-     * @throws InvalidArgumentException when the type has no sender
+     * @throws InvalidArgumentException          when the type has no sender
+     * @throws ServiceCircularReferenceException
+     * @throws RuntimeException
      *
      * @return Address|array<string, string>|string
      */
@@ -352,6 +357,8 @@ class MailBuilder
      * @param Address|array<int|string, null|Address|string>|string $from
      * @param Address|array<int|string, null|Address|string>|string $to
      *
+     * @throws InvalidArgumentException
+     *
      * @return array<string, string>
      */
     public function createFromToParams(Address|array|string $from, Address|array|string $to): array
@@ -369,6 +376,9 @@ class MailBuilder
      * @param array<string, mixed> $params     the normalized variables, with the sender and recipient ones (see addDefaultParams())
      * @param array<string, mixed> $sendParams passed on to the layout
      * @param bool                 $preview    true for a preview in the admin (the event listeners get to know it)
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      *
      * @return array{subject: string, html: null|string, text: null|string}
      */
@@ -440,6 +450,10 @@ class MailBuilder
     /**
      * @param array<string, mixed>                                  $parameters
      * @param Address|array<int|string, null|Address|string>|string $to
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     * @throws ServiceCircularReferenceException
      *
      * @return array<int|string, mixed>
      */
@@ -562,6 +576,10 @@ class MailBuilder
         return ['bodyHtml' => $bodyHtml, 'mail' => $mail];
     }
 
+    /**
+     * @throws FileNotFound
+     * @throws InvalidArgumentException
+     */
     public function getMediaContent(Media $media): ?string
     {
         return $this->mediaManager->getMediaContent($media);
@@ -572,6 +590,8 @@ class MailBuilder
      * variables that are made of a queue get a sample ("#" for the unsubscribe address), the others that would be
      * empty and the variables of the recipient types are shown as their labels ("«Name»"). Pass the result as
      * $parameters['final_vars'] of createMessageMail().
+     *
+     * @throws InvalidArgumentException
      *
      * @return array<int|string, array<string, string>|string>
      */
@@ -609,6 +629,8 @@ class MailBuilder
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return array<int|string, mixed>
      */
     public function getMessageVars(?Message $message = null): array
@@ -656,6 +678,8 @@ class MailBuilder
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return array<string, string>
      */
     public function getFromToParams(): array
@@ -684,6 +708,9 @@ class MailBuilder
         return $this->config['message_with_bcc'] ?? false;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getFromFromMessage(Message $message, ?string $locale = null): Address
     {
         $defaultName = $this->getDefaultFromName();
@@ -694,11 +721,18 @@ class MailBuilder
         return empty($name) ? new Address($email) : new Address($email, $name);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function translateDefaultVariable(string $code): string
     {
         return $this->translator->trans($code, [], 'messages', $this->hgabkaUtils->getDefaultLocale());
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function getTemplatetypeEntity(EmailTemplateTypeInterface|string $typeOrClass): ?EmailTemplate
     {
         if (is_string($typeOrClass)) {
@@ -752,6 +786,9 @@ class MailBuilder
         $mail->{$method}($this->translateEmailAddress($paramCc));
     }
 
+    /**
+     * @throws RuntimeException
+     */
     protected function getFromFromTemplate(?EmailTemplate $template = null, ?string $locale = null): Address
     {
         $defaultName = $this->getDefaultFromName();
@@ -774,6 +811,8 @@ class MailBuilder
      * @param Address|array<int|string, null|Address|string>|string $paramFrom
      * @param Address|array<int|string, null|Address|string>|string $paramTo
      * @param array<string, mixed>                                  $params
+     *
+     * @throws InvalidArgumentException
      */
     protected function addDefaultParams(Address|array|string $paramFrom, Address|array|string $paramTo, array &$params): void
     {

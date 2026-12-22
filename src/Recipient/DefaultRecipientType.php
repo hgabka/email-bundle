@@ -4,6 +4,7 @@ namespace Hgabka\EmailBundle\Recipient;
 
 use Hgabka\EmailBundle\Model\AbstractRecipientType;
 use Hgabka\UtilsBundle\Form\Type\StaticControlType;
+use InvalidArgumentException;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Mime\Address;
 
@@ -14,11 +15,17 @@ abstract class DefaultRecipientType extends AbstractRecipientType
         return 'hg_email.recipient_type.default.name';
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function getTitle(): string
     {
         return $this->translator->trans('hg_email.recipient_type.default.title', ['%count%' => $this->getRecipientCount()]);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function addFormFields(FormBuilderInterface $formBuilder): void
     {
         $html = $this->getRecipientCount() > 0 ? '<ul>' : '';

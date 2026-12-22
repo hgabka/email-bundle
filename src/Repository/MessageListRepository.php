@@ -3,6 +3,7 @@
 namespace Hgabka\EmailBundle\Repository;
 
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\NonUniqueResultException;
 use Hgabka\EmailBundle\Entity\MessageList;
 
 /**
@@ -10,6 +11,9 @@ use Hgabka\EmailBundle\Entity\MessageList;
  */
 class MessageListRepository extends EntityRepository
 {
+    /**
+     * @throws NonUniqueResultException
+     */
     public function getDefaultList(): ?MessageList
     {
         return $this

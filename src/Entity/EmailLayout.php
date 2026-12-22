@@ -10,6 +10,7 @@ use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\EmailBundle\Repository\EmailLayoutRepository;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
+use RuntimeException;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -66,6 +67,9 @@ class EmailLayout implements TranslatableInterface
         $this->messages = new ArrayCollection();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function __toString(): string
     {
         return (string) $this->getName();
@@ -83,11 +87,17 @@ class EmailLayout implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getName(?string $locale = null): ?string
     {
         return $this->translate($locale)->getName();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function setName(?string $name, ?string $locale = null): self
     {
         $this->translate($locale)->setName($name);

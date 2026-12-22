@@ -3,14 +3,17 @@
 namespace Hgabka\EmailBundle\EventListener;
 
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\EmailBundle\Entity\EmailQueue;
 use Hgabka\EmailBundle\Entity\MessageQueue;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
 use Hgabka\EmailBundle\Helper\SubscriptionManager;
+use InvalidArgumentException;
 
 #[AsDoctrineListener(event: Events::postUpdate)]
 #[AsDoctrineListener(event: Events::postPersist)]
@@ -24,6 +27,11 @@ readonly class SubscriberListener
     {
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws InvalidArgumentException
+     */
     public function postPersist(PostPersistEventArgs $args): void
     {
         $object = $args->getObject();
@@ -36,6 +44,11 @@ readonly class SubscriberListener
         $args->getObjectManager()->flush();
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     * @throws InvalidArgumentException
+     */
     public function postUpdate(PostUpdateEventArgs $args): void
     {
         $object = $args->getObject();
@@ -48,6 +61,10 @@ readonly class SubscriberListener
         $args->getObjectManager()->flush();
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function preRemove(PreRemoveEventArgs $args): void
     {
         $object = $args->getObject();

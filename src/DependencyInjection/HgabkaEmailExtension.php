@@ -11,6 +11,7 @@ use Hgabka\EmailBundle\Model\MessageRecipientTypeInterface;
 use Hgabka\EmailBundle\Model\MessageVarInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\BadMethodCallException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
@@ -114,6 +115,8 @@ class HgabkaEmailExtension extends Extension implements PrependExtensionInterfac
 
     /**
      * {@inheritdoc}
+     *
+     * @throws BadMethodCallException
      */
     public function prepend(ContainerBuilder $container): void
     {

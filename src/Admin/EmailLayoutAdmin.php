@@ -7,6 +7,9 @@ use Hgabka\EmailBundle\Entity\EmailLayout;
 use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\UtilsBundle\Form\Type\StaticControlType;
 use Hgabka\UtilsBundle\Form\WysiwygType;
+use InvalidArgumentException;
+use LogicException;
+use RuntimeException;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
 use Sonata\AdminBundle\Datagrid\ListMapper;
@@ -38,6 +41,10 @@ class EmailLayoutAdmin extends AbstractAdmin
         return 'email-layout';
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function toString(object $object): string
     {
         return $this->getTranslator()->trans('hg_email.label.message_list', ['%name%' => (string) $object->getName()]);
@@ -67,6 +74,9 @@ class EmailLayoutAdmin extends AbstractAdmin
         $collection->add('preview', 'preview', [], [], [], '', [], ['POST']);
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function configureListFields(ListMapper $list): void
     {
         $list
@@ -84,6 +94,9 @@ class EmailLayoutAdmin extends AbstractAdmin
         ;
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function configureFormFields(FormMapper $form): void
     {
         $form

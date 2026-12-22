@@ -11,7 +11,7 @@ use Hgabka\EmailBundle\Entity\EmailTemplate;
 use Hgabka\EmailBundle\Entity\Message;
 
 #[AsDoctrineListener(event: Events::preRemove)]
-class EmailListener
+readonly class EmailListener
 {
     public function preRemove(PreRemoveEventArgs $args): void
     {

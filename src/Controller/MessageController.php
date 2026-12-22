@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Controller;
 
+use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\EmailBundle\Entity\MessageList;
 use Hgabka\EmailBundle\Entity\MessageListSubscription;
@@ -9,9 +10,13 @@ use Hgabka\EmailBundle\Entity\MessageQueue;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
 use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\EmailBundle\Helper\RecipientManager;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -19,6 +24,10 @@ class MessageController extends AbstractController
 {
     /**
      * The webversion action.
+     *
+     * @throws InvalidArgumentException
+     * @throws NotFoundHttpException
+     * @throws RuntimeException
      */
     #[Route('/{id}/webversion/{hash}', name: 'hgabka_email_message_webversion', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function webversionAction(MailBuilder $mailBuilder, RecipientManager $recipientManager, ManagerRegistry $doctrine, int $id, string $hash): Response
@@ -53,6 +62,10 @@ class MessageController extends AbstractController
 
     /**
      * The unsubscribe action.
+     *
+     * @throws BadRequestException
+     * @throws NotFoundHttpException
+     * @throws NonUniqueResultException
      */
     #[Route('/unsubscribe/{token}', name: 'hgabka_email_message_unsubscribe')]
     public function unsubscribeAction(Request $request, ManagerRegistry $doctrine, string $token): Response

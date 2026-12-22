@@ -5,6 +5,8 @@ namespace Hgabka\EmailBundle\Recipient;
 use Hgabka\EmailBundle\Model\AbstractRecipientType;
 use Hgabka\UtilsBundle\Form\Type\LocaleType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -27,11 +29,17 @@ abstract class GeneralRecipientType extends AbstractRecipientType
         return 'hg_email.recipient_type.general.name';
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function getTitle(): string
     {
         return $this->translator->trans('hg_email.recipient_type.general.title', ['%recipient%' => $this->getRecipientDisplay($this->getRecipient())]);
     }
 
+    /**
+     * @throws ParameterNotFoundException
+     */
     public function addFormFields(FormBuilderInterface $formBuilder): void
     {
         $formBuilder

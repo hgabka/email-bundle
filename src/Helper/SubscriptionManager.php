@@ -4,11 +4,16 @@ namespace Hgabka\EmailBundle\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\NonUniqueResultException;
 use Hgabka\EmailBundle\Entity\MessageList;
 use Hgabka\EmailBundle\Entity\MessageListSubscription;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
 use Hgabka\UtilsBundle\Doctrine\Hydrator\KeyValueHydrator;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 
 use function is_array;
 
@@ -30,6 +35,9 @@ class SubscriptionManager
 
     /**
      * @param null|array<int|string, int|MessageList|string>|Collection<int, MessageList>|int|MessageList|string $lists
+     *
+     * @throws InvalidArgumentException
+     * @throws NonUniqueResultException
      */
     public function addSubscriberToLists(MessageSubscriber $subscriber, Collection|array|MessageList|int|string|null $lists = null, bool $withFlush = true): void
     {
@@ -53,6 +61,10 @@ class SubscriptionManager
         }
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws NonUniqueResultException
+     */
     public function updateListSubscriptions(MessageSubscriber $subscriber, bool $withFlush = true): void
     {
         $lists = $subscriber->getLists();
@@ -105,6 +117,10 @@ class SubscriptionManager
 
     /**
      * @param null|array<int|string, int|MessageList|string>|Collection<int, MessageList>|int|MessageList|string $lists
+     *
+     * @throws InvalidArgumentException
+     * @throws NonUniqueResultException
+     * @throws ServiceCircularReferenceException
      */
     public function createSubscription(string $email, ?string $name = null, ?string $locale = null, Collection|array|MessageList|int|string|null $lists = null): void
     {
@@ -126,6 +142,9 @@ class SubscriptionManager
 
     /**
      * @param null|array<int|string, int|MessageList|string>|Collection<int, MessageList>|int|MessageList|string $lists
+     *
+     * @throws InvalidArgumentException
+     * @throws NonUniqueResultException
      */
     public function deleteSubscription(string $email, Collection|array|MessageList|int|string|null $lists = null): void
     {
@@ -154,6 +173,9 @@ class SubscriptionManager
         $em->flush();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function generateSubscriberToken(MessageSubscriber $subscriber): void
     {
         if (!empty($subscriber->getToken())) {
@@ -187,6 +209,10 @@ class SubscriptionManager
     }
 
     /**
+     * @throws ParameterNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     *
      * @return array<string, int|string>
      */
     public function getListChoices(): array
@@ -207,6 +233,8 @@ class SubscriptionManager
 
     /**
      * @param null|array<int|string, int|string>|Collection<int, int|string>|int|string $listIds
+     *
+     * @throws NonUniqueResultException
      *
      * @return list<MessageSubscriber>
      */
@@ -241,6 +269,10 @@ class SubscriptionManager
         return $this->doctrine->getRepository(MessageSubscriber::class)->find($id);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws NonUniqueResultException
+     */
     public function getDefaultList(): ?MessageList
     {
         $em = $this->doctrine->getManager();
@@ -251,6 +283,9 @@ class SubscriptionManager
 
     /**
      * @param null|array<int|string, int|MessageList|string>|Collection<int, mixed>|int|MessageList|string $lists
+     *
+     * @throws InvalidArgumentException
+     * @throws NonUniqueResultException
      *
      * @return array<int|string, MessageList>|Collection<int, MessageList>
      */

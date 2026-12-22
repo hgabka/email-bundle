@@ -4,6 +4,8 @@ namespace Hgabka\EmailBundle\EventListener;
 
 use Hgabka\EmailBundle\Event\MailerEvent;
 use Hgabka\EmailBundle\Logger\EmailLogger;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class MailerSubscriber implements EventSubscriberInterface
@@ -29,6 +31,10 @@ class MailerSubscriber implements EventSubscriberInterface
         ];
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function onMailSent(MailerEvent $event): void
     {
         $this->logger->logMessage($event);

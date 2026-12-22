@@ -3,6 +3,7 @@
 namespace Hgabka\EmailBundle\Model;
 
 use Hgabka\EmailBundle\Entity\Message;
+use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -25,6 +26,9 @@ abstract class AbstractMessageVar implements MessageVarInterface
         $this->translator = $translator;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function getLabel(): string
     {
         $label = $this->label;

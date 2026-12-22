@@ -3,6 +3,7 @@
 namespace Hgabka\EmailBundle\Helper;
 
 use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
+use InvalidArgumentException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -19,6 +20,8 @@ readonly class TemplateSampleValues
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return array<string, array{value: string, type?: string}> placeholder => value, like getVariableValues()
      */
     public function resolve(EmailTemplateTypeInterface $templateType, ?string $locale = null): array

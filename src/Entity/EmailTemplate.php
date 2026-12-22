@@ -10,6 +10,7 @@ use Hgabka\Doctrine\Translatable\TranslatableInterface;
 use Hgabka\EmailBundle\Repository\EmailTemplateRepository;
 use Hgabka\UtilsBundle\Traits\TimestampableEntity;
 use Hgabka\UtilsBundle\Traits\TranslatableTrait;
+use RuntimeException;
 
 /**
  * @implements TranslatableInterface<EmailTemplateTranslation>
@@ -88,11 +89,17 @@ class EmailTemplate implements TranslatableInterface
         return $this;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getComment(?string $locale = null): ?string
     {
         return $this->translate($locale)->getComment();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function setComment(?string $comment, ?string $locale = null): self
     {
         $this->translate($locale)->setComment($comment);
@@ -134,11 +141,17 @@ class EmailTemplate implements TranslatableInterface
         return EmailTemplateTranslation::class;
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getFromName(?string $lang = null): ?string
     {
         return $this->translate($lang)->getFromName();
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function getFromEmail(?string $lang = null): ?string
     {
         return $this->translate($lang)->getFromEmail();

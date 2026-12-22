@@ -6,6 +6,8 @@ use Doctrine\Bundle\DoctrineBundle\Registry;
 use Hgabka\EmailBundle\Entity\EmailLog;
 use Hgabka\EmailBundle\Event\MailerEvent;
 use Hgabka\EmailBundle\Helper\MailHelper;
+use InvalidArgumentException;
+use RuntimeException;
 
 readonly class EmailLogger
 {
@@ -21,6 +23,9 @@ readonly class EmailLogger
 
     /**
      * Log message to DB.
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      */
     public function logMessage(MailerEvent $event): void
     {

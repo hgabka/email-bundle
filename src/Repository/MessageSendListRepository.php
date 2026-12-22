@@ -3,6 +3,7 @@
 namespace Hgabka\EmailBundle\Repository;
 
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\NonUniqueResultException;
 use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageList;
 use Hgabka\EmailBundle\Entity\MessageSendList;
@@ -24,6 +25,9 @@ class MessageSendListRepository extends EntityRepository
         ;
     }
 
+    /**
+     * @throws NonUniqueResultException
+     */
     public function findForMessageAndList(Message $message, MessageList $list): ?MessageSendList
     {
         return $this

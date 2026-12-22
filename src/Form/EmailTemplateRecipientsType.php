@@ -7,11 +7,15 @@ use Hgabka\EmailBundle\Helper\TemplateTypeManager;
 use Hgabka\EmailBundle\Model\EmailTemplateRecipientTypeInterface;
 use Hgabka\EmailBundle\Recipient\DefaultEmailTemplateRecipientType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Exception\LogicException;
+use Symfony\Component\Form\Exception\UnexpectedTypeException;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\Exception\AccessException;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 use function array_key_exists;
@@ -135,6 +139,9 @@ class EmailTemplateRecipientsType extends AbstractType
         ;
     }
 
+    /**
+     * @throws AccessException
+     */
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver
@@ -166,6 +173,10 @@ class EmailTemplateRecipientsType extends AbstractType
 
     /**
      * @param null|array<string, mixed> $params
+     *
+     * @throws LogicException
+     * @throws UnexpectedTypeException
+     * @throws InvalidOptionsException
      */
     protected function addRecipientType(int|string|null $name, FormInterface $form, ?string $type, ?array $params = null, bool $removable = true, ?string $label = null): void
     {

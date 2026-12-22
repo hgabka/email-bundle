@@ -11,7 +11,7 @@ use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Entity\MessageTranslation;
 use ReflectionException;
 
-class EntityLoadListener
+readonly class EntityLoadListener
 {
     /**
      * @throws ReflectionException

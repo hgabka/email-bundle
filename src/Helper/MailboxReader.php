@@ -16,6 +16,9 @@ readonly class MailboxReader
 {
     protected Connection $handle;
 
+    /**
+     * @throws MailboxException
+     */
     public function __construct(
         protected EmailParser $parser,
         string $host,
@@ -213,6 +216,9 @@ readonly class MailboxReader
         return $this->getMessages('UNSEEN');
     }
 
+    /**
+     * @throws MailboxException
+     */
     public function isBouncing(int $message): bool
     {
         $headers = $this->parseHeaders($this->fetchHeader($message));
@@ -351,6 +357,8 @@ readonly class MailboxReader
     }
 
     /**
+     * @throws MailboxException
+     *
      * @return array<int|string, mixed>
      */
     public function getAttachmentsData(int $message): array
@@ -402,6 +410,9 @@ readonly class MailboxReader
         return $attachments;
     }
 
+    /**
+     * @throws MailboxException
+     */
     public function saveAttachments(int $message, string $dir, int $chmod = 0o664): void
     {
         if (!is_dir($dir) || !is_writable($dir)) {

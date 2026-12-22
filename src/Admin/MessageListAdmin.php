@@ -5,6 +5,9 @@ namespace Hgabka\EmailBundle\Admin;
 use A2lix\TranslationFormBundle\Form\Type\TranslationsType;
 use Hgabka\EmailBundle\Entity\MessageList;
 use Hgabka\EmailBundle\Helper\SubscriptionManager;
+use InvalidArgumentException;
+use LogicException;
+use RuntimeException;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
 use Sonata\AdminBundle\Datagrid\ListMapper;
@@ -36,6 +39,10 @@ class MessageListAdmin extends AbstractAdmin
         return 'message-list';
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function toString(object $object): string
     {
         return $this->getTranslator()->trans('hg_email.label.message_list', ['%name%' => (string) $object->getName()]);
@@ -64,6 +71,9 @@ class MessageListAdmin extends AbstractAdmin
         $collection->remove('export');
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function configureListFields(ListMapper $list): void
     {
         $list

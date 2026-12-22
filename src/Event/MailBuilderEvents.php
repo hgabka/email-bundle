@@ -2,7 +2,7 @@
 
 namespace Hgabka\EmailBundle\Event;
 
-class MailBuilderEvents
+readonly class MailBuilderEvents
 {
     public const string SET_DEFAULT_SENDER = 'hg_email.builder.set_default_sender';
     public const string SET_DEFAULT_RECIPIENT = 'hg_email.builder.set_default_recipient';

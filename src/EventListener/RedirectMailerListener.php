@@ -4,7 +4,10 @@ namespace Hgabka\EmailBundle\EventListener;
 
 use Hgabka\EmailBundle\Helper\MailHelper;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mime\Email;
 
@@ -24,6 +27,11 @@ readonly class RedirectMailerListener
     ) {
     }
 
+    /**
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws SuspiciousOperationException
+     */
     public function __invoke(MessageEvent $event): void
     {
         if (!$this->isEnabled()) {
@@ -64,6 +72,11 @@ readonly class RedirectMailerListener
         $message->getHeaders()->remove('Bcc');
     }
 
+    /**
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws SuspiciousOperationException
+     */
     protected function checkHost(): bool
     {
         if ($this->debug) {
@@ -87,6 +100,11 @@ readonly class RedirectMailerListener
         return $hostEnabled;
     }
 
+    /**
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws SuspiciousOperationException
+     */
     protected function isEnabled(): bool
     {
         return $this->redirectConfig['enable'] && $this->checkHost();

@@ -12,14 +12,19 @@ use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Sonata\AdminBundle\Controller\CRUDController;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\Form\Exception\OutOfBoundsException;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Contracts\Service\Attribute\Required;
 use Throwable;
 
@@ -50,6 +55,13 @@ class EmailTemplateAdminController extends CRUDController
         return $this;
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws InvalidArgumentException
+     * @throws InvalidOptionsException
+     * @throws OutOfBoundsException
+     * @throws \Symfony\Component\Form\Exception\InvalidArgumentException
+     */
     public function addRecipientAction(Request $request, RecipientManager $recipientManager): NotFoundHttpException|JsonResponse
     {
         if (!$request->isXmlHttpRequest()) {
@@ -92,6 +104,11 @@ class EmailTemplateAdminController extends CRUDController
      * The mail of the template as the editor has it on the screen (the posted values, nothing is saved).
      *
      * Body: {"locale": "hu", "layout": 3, "translations": {"hu": {"subject": "...", "contentHtml": "..."}}}
+     *
+     * @throws InvalidArgumentException
+     * @throws BadRequestHttpException
+     * @throws NotFoundHttpException
+     * @throws RuntimeException
      */
     public function previewAction(Request $request, TemplatePreview $preview, HgabkaUtils $utils, int|string $id): JsonResponse
     {
@@ -112,6 +129,11 @@ class EmailTemplateAdminController extends CRUDController
      * Sends the mail of the template, with sample data, to one address (a test of the look in a real mail client).
      *
      * Body: like the preview, plus {"email": "editor@example.com"}
+     *
+     * @throws InvalidArgumentException
+     * @throws BadRequestHttpException
+     * @throws NotFoundHttpException
+     * @throws RuntimeException
      */
     public function previewTestmailAction(Request $request, TemplatePreview $preview, HgabkaUtils $utils, MailerInterface $mailer, LoggerInterface $logger, int|string $id): JsonResponse
     {
@@ -142,6 +164,11 @@ class EmailTemplateAdminController extends CRUDController
 
     /**
      * The template (not persisted) of the posted values, the locale and the whole body of a preview request.
+     *
+     * @throws BadRequestHttpException
+     * @throws NotFoundHttpException
+     * @throws ParameterNotFoundException
+     * @throws RuntimeException
      *
      * @return array{EmailTemplate, string, array<mixed>}
      */

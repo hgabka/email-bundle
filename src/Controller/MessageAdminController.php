@@ -2,6 +2,7 @@
 
 namespace Hgabka\EmailBundle\Controller;
 
+use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\EmailBundle\Entity\Attachment;
 use Hgabka\EmailBundle\Entity\Message;
@@ -16,8 +17,15 @@ use Hgabka\EmailBundle\Helper\TemplatePreview;
 use Hgabka\EmailBundle\Recipient\GeneralMessageRecipientType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use Hgabka\UtilsBundle\Helper\RequestHelper;
+use JsonException;
+use LogicException;
 use Sonata\AdminBundle\Controller\CRUDController;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\Form\Exception\InvalidArgumentException;
+use Symfony\Component\Form\Exception\OutOfBoundsException;
+use Symfony\Component\Form\Exception\RuntimeException;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +34,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -64,6 +73,14 @@ class MessageAdminController extends CRUDController
         return $this;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws InvalidOptionsException
+     * @throws NotFoundHttpException
+     * @throws OutOfBoundsException
+     * @throws \InvalidArgumentException
+     * @throws BadRequestException
+     */
     public function addRecipientAction(Request $request, RecipientManager $recipientManager): JsonResponse
     {
         if (!$request->isXmlHttpRequest()) {
@@ -100,6 +117,9 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
+    /**
+     * @throws BadRequestException
+     */
     public function renderUsableVarsAction(Request $request): NotFoundHttpException|Response
     {
         if (!$request->isXmlHttpRequest()) {
@@ -116,6 +136,13 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
+    /**
+     * @throws LogicException
+     * @throws NotFoundHttpException
+     * @throws \Symfony\Component\Form\Exception\LogicException
+     * @throws JsonException
+     * @throws NonUniqueResultException
+     */
     public function prepareAction(Request $request, MessageSender $sender, int|string $id): Response
     {
         $existingObject = $this->admin->getObject($id);
@@ -165,6 +192,10 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
+    /**
+     * @throws LogicException
+     * @throws NotFoundHttpException
+     */
     public function unprepareAction(MessageSender $sender, int|string $id): RedirectResponse
     {
         $existingObject = $this->admin->getObject($id);
@@ -197,6 +228,11 @@ class MessageAdminController extends CRUDController
      * @param mixed $id
      *
      * @throws TransportExceptionInterface
+     * @throws LogicException
+     * @throws NotFoundHttpException
+     * @throws RuntimeException
+     * @throws \Symfony\Component\Form\Exception\LogicException
+     * @throws \RuntimeException
      */
     public function testmailAction(Request $request, MailBuilder $mailBuilder, RecipientManager $recipientManager, HgabkaUtils $hgabkaUtils, MailerInterface $mailer, $id): Response
     {
@@ -252,6 +288,12 @@ class MessageAdminController extends CRUDController
     /**
      * The web version of the message in the admin: the mail around a toolbar with a language switch and the
      * header of the mail. "?locale=" is the language, "?raw=1" is the mail alone (as the action was before).
+     *
+     * @throws BadRequestException
+     * @throws NotFoundHttpException
+     * @throws \InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws \RuntimeException
      */
     public function webversionAction(Request $request, HgabkaUtils $utils, TemplatePreview $preview, int|string $id): Response
     {
@@ -284,6 +326,13 @@ class MessageAdminController extends CRUDController
         ]);
     }
 
+    /**
+     * @throws LogicException
+     * @throws NotFoundHttpException
+     * @throws \InvalidArgumentException
+     * @throws ServiceCircularReferenceException
+     * @throws \RuntimeException
+     */
     public function copyAction(HgabkaUtils $utils, int|string $id): RedirectResponse
     {
         /** @var null|Message $existingObject */
@@ -349,6 +398,8 @@ class MessageAdminController extends CRUDController
 
     /**
      * Redirect the user depend on this choice.
+     *
+     * @throws BadRequestException
      */
     protected function redirectTo(Request $request, object $object): RedirectResponse
     {
@@ -359,6 +410,9 @@ class MessageAdminController extends CRUDController
         return parent::redirectTo($request, $object);
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function preEdit(Request $request, object $object): ?Response
     {
         if (!$object->isPrepareable()) {

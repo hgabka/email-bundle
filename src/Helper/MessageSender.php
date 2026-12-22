@@ -4,6 +4,7 @@ namespace Hgabka\EmailBundle\Helper;
 
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use Doctrine\ORM\NonUniqueResultException;
 use Exception;
 use Hgabka\EmailBundle\Entity\Attachment;
 use Hgabka\EmailBundle\Entity\EmailCampaign;
@@ -19,6 +20,8 @@ use Hgabka\EmailBundle\Repository\EmailQueueRepository;
 use Hgabka\EmailBundle\Repository\MessageQueueRepository;
 use Hgabka\EmailBundle\Repository\MessageRepository;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use JsonException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
@@ -84,6 +87,11 @@ class MessageSender
         $this->queueManager->deleteMessageFromQueue($message);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws NonUniqueResultException
+     */
     public function addMessageToQueue(Message $message): void
     {
         $this->queueManager->addMessageToQueue($message);
@@ -96,6 +104,11 @@ class MessageSender
         $this->queueManager->log($message, $this->forceLog);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws NonUniqueResultException
+     */
     public function prepareMessage(Message $message): void
     {
         $sendAt = $message->getSendAt();
@@ -108,6 +121,9 @@ class MessageSender
         }
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function updateMessageSendData(Message $message): void
     {
         if (MessageStatusEnum::STATUS_FOLYAMATBAN !== $message->getStatus()) {
@@ -135,6 +151,11 @@ class MessageSender
         $em->flush();
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws NonUniqueResultException
+     */
     public function prepareMessages(): void
     {
         $messages = $this->getMessageRepository()->getMessagesToQueue();
@@ -144,6 +165,9 @@ class MessageSender
         }
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function updateMessages(): void
     {
         $messages = $this->getMessageRepository()->getMessagesToUpdate();
@@ -154,6 +178,9 @@ class MessageSender
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws TransportExceptionInterface
+     *
      * @return array{total: int, sent: int, fail: int}
      */
     public function sendEmailQueue(?int $limit = null): array
@@ -162,6 +189,11 @@ class MessageSender
     }
 
     /**
+     * @throws TransportExceptionInterface
+     * @throws InvalidArgumentException
+     * @throws JsonException
+     * @throws NonUniqueResultException
+     *
      * @return array{total: int, sent: int, fail: int}
      */
     public function sendMessageQueue(?int $limit = null): array
@@ -175,6 +207,9 @@ class MessageSender
         return $result;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function unPrepareMessage(Message $message): void
     {
         $this->deleteMessageFromQueue($message);
@@ -190,6 +225,8 @@ class MessageSender
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return array<string, string>
      */
     public function getDefinedRecipientListChoices(): array

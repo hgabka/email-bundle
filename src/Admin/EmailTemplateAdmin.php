@@ -14,6 +14,9 @@ use Hgabka\EmailBundle\Helper\RecipientManager;
 use Hgabka\EmailBundle\Helper\TemplateTypeManager;
 use Hgabka\UtilsBundle\Form\Type\StaticControlType;
 use Hgabka\UtilsBundle\Form\WysiwygType;
+use InvalidArgumentException;
+use LogicException;
+use RuntimeException;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
@@ -95,6 +98,9 @@ class EmailTemplateAdmin extends AbstractAdmin
         }
     }
 
+    /**
+     * @throws RuntimeException
+     */
     public function toString(object $object): string
     {
         $type = $object->getType();
@@ -109,6 +115,9 @@ class EmailTemplateAdmin extends AbstractAdmin
 
     /**
      * @param ProxyQuery<EmailTemplate> $query
+     *
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      */
     protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface
     {
@@ -140,6 +149,9 @@ class EmailTemplateAdmin extends AbstractAdmin
         $collection->add('preview_testmail', $this->getRouterIdParameter() . '/preview-testmail', [], [], [], '', [], ['POST']);
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function configureListFields(ListMapper $list): void
     {
         $list
@@ -155,6 +167,10 @@ class EmailTemplateAdmin extends AbstractAdmin
         ;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     */
     protected function configureFormFields(FormMapper $form): void
     {
         $type = $this->templateTypeManager->getTemplateType($this->getSubject()->getType());

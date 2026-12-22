@@ -2,16 +2,25 @@
 
 namespace Hgabka\EmailBundle\Recipient;
 
+use Doctrine\ORM\NonUniqueResultException;
 use Hgabka\EmailBundle\Entity\MessageSubscriber;
 use Hgabka\EmailBundle\Helper\SubscriptionManager;
 use Hgabka\EmailBundle\Model\AbstractMessageRecipientType;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\PropertyAccess\Exception\AccessException;
+use Symfony\Component\PropertyAccess\Exception\UnexpectedTypeException;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Polyfill\Intl\Icu\Exception\MethodNotImplementedException;
 
 use function array_key_exists;
 use function is_array;
@@ -34,11 +43,19 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
         return 'hg_email.recipient_type.subscribers.name';
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function getTitle(): string
     {
         return $this->translator->trans('hg_email.recipient_type.subscribers.title', ['%count%' => $this->getRecipientCount()]);
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws MethodNotImplementedException
+     * @throws ServiceCircularReferenceException
+     */
     public function addFormFields(FormBuilderInterface $formBuilder): void
     {
         if ($this->subscriptionManager->isEditableLists()) {
@@ -97,6 +114,8 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
     }
 
     /**
+     * @throws InvalidArgumentException
+     *
      * @return array<int|string, mixed>
      */
     public function getParamDefaults(): array
@@ -114,6 +133,8 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
 
     /**
      * @param array<string, mixed> $params
+     *
+     * @throws InvalidArgumentException
      */
     public function alterHtmlBody(string $html, array $params, ?string $locale): string
     {
@@ -133,6 +154,14 @@ class SubscribersMessageRecipientType extends AbstractMessageRecipientType imple
     }
 
     /**
+     * @throws InvalidArgumentException
+     * @throws InvalidParameterException
+     * @throws MissingMandatoryParametersException
+     * @throws RouteNotFoundException
+     * @throws AccessException
+     * @throws UnexpectedTypeException
+     * @throws NonUniqueResultException
+     *
      * @return array<int|string, mixed>
      */
     protected function computeRecipients(): array
