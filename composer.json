@@ -94,7 +94,8 @@
         "symfony/security-acl": "^7.1|^8.0",
         "symfony/translation": "^8.0",
         "symfony/validator": "^8.0",
-        "symfony/yaml": "^7.0|^8.0"
+        "symfony/yaml": "^7.0|^8.0",
+        "symfony/rate-limiter": "^7.3|^8.0"
     },
     "autoload": {
         "psr-4": {

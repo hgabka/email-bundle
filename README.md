@@ -278,3 +278,36 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 ## 8.13.0
 
 - Új: a levélsor parancsai (`hgabka:email:send-emails`, `hgabka:email:send-messages`) `#[AsCronJob]` jelölést kaptak (`* * * * *`), a `hgabka/cron-bundle` futtathatja őket. **Alapból ki vannak kapcsolva**: a projektek különbözőképp kezelik a sort (saját timer, worker), és egy második küldő minden levelet kétszer küldene el. A projekt a cron-bundle konfigurációjában kapcsolja be (`hgabka_cron: jobs: { 'hgabka:email:send-emails': true }`). A jelölések leírása fordítási kulcs (`hg_email.cron.send_emails`, `hg_email.cron.send_messages`), magyar és angol fordítással. A cron-bundle nélkül a jelölés nem csinál semmit. Követelmény: `hgabka/utils-bundle` ^8.15.0.
+
+## Headless JSON API
+
+Opt-in: az útvonalakat a kívánt prefixszel kell importálni.
+
+```yaml
+hgabka_email_api:
+    resource: '@HgabkaEmailBundle/Resources/config/routing_api.yaml'
+    prefix: /api/v1
+```
+
+| Végpont | Válasz |
+| --- | --- |
+| `GET /newsletter/lists/{locale}` | a publikus listák: `{locale, lists: [{id, name, default}]}` |
+| `POST /newsletter/subscribe` | JSON: `{email, name?, locale?, lists?, website?}`, válasz 202 |
+| `POST /newsletter/unsubscribe` | JSON: `{token, list?}`, válasz 202 |
+
+```bash
+composer require symfony/rate-limiter   # az író végpontokhoz kötelező
+```
+
+```yaml
+hgabka_email:
+    api:
+        rate_limit: {limit: 5, interval: '1 hour'}   # IP címenként, ez az alapérték
+```
+
+- A `website` mező csapda a robotoknak: az űrlapon rejtett és üres.
+- A `lists` csak `editable_lists: true` mellett számít, egyébként az alapértelmezett lista.
+- **Nincs megerősítő e-mail (double opt-in)**: bárki feliratkoztathat bármilyen címet, a korlát csak a tömeges visszaélést fékezi.
+- Proxy vagy frontend szerver mögött a `framework.trusted_proxies` beállítása kell, különben minden látogató egy IP címnek látszik.
+
+Ha a node-bundle (8.24) is telepítve van, a végpontok bekerülnek a `GET /openapi.json` leírásba, a hibák JSON-ok és a válaszok sütimentesek.

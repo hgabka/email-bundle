@@ -1,0 +1,8 @@
+# Opt-in headless JSON API of the newsletters:
+#
+# hgabka_email_api:
+#     resource: '@HgabkaEmailBundle/Resources/config/routing_api.yaml'
+#     prefix: /api/v1
+hgabka_email_api:
+    resource: '@HgabkaEmailBundle/Controller/NewsletterApiController.php'
+    type: attribute

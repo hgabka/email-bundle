@@ -3,6 +3,8 @@
 namespace Hgabka\EmailBundle\DependencyInjection;
 
 use Exception;
+use Hgabka\EmailBundle\Api\NewsletterApiDescription;
+use Hgabka\EmailBundle\Controller\NewsletterApiController;
 use Hgabka\EmailBundle\Helper\RecipientManager;
 use Hgabka\EmailBundle\Model\EmailTemplateRecipientTypeInterface;
 use Hgabka\EmailBundle\Model\EmailTemplateTypeInterface;
@@ -15,6 +17,9 @@ use Symfony\Component\DependencyInjection\Exception\BadMethodCallException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
+use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\CacheStorage;
 
 class HgabkaEmailExtension extends Extension implements PrependExtensionInterface
 {
@@ -30,6 +35,8 @@ class HgabkaEmailExtension extends Extension implements PrependExtensionInterfac
 
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('services.yaml');
+
+        $this->registerApi($container, $config['api']);
 
         $builderDefinition = $container->getDefinition('hg_email.mail_builder');
         $builderDefinition->addMethodCall('setConfig', [$config]);
@@ -129,6 +136,36 @@ class HgabkaEmailExtension extends Extension implements PrependExtensionInterfac
     {
         if ($container->hasExtension('twig')) {
             $container->prependExtensionConfig('twig', ['form_themes' => [$this->formTypeTemplate]]);
+        }
+    }
+
+    /**
+     * @param array{rate_limit: array{limit: int, interval: string}} $config
+     */
+    private function registerApi(ContainerBuilder $container, array $config): void
+    {
+        $limiter = null;
+        if (class_exists(RateLimiterFactory::class)) {
+            $container->register('hg_email.api.limiter_storage', CacheStorage::class)->addArgument(new Reference('cache.app'));
+            $container->register('hg_email.api.limiter', RateLimiterFactory::class)->setArguments([
+                ['id' => 'hgabka_email_api', 'policy' => 'sliding_window'] + $config['rate_limit'],
+                new Reference('hg_email.api.limiter_storage'),
+            ]);
+            $limiter = new Reference('hg_email.api.limiter');
+        }
+        $container->register(NewsletterApiController::class)
+            ->setArguments([
+                new Reference('hg_email.subscription_manager'),
+                new Reference('doctrine.orm.entity_manager'),
+                new Reference('hgabka_utils.hgabka_utils'),
+                '%hg_email.subscription_enabled%',
+                $limiter,
+            ])
+            ->addTag('controller.service_arguments');
+
+        // the endpoints in the OpenAPI description of the node bundle (8.23)
+        if (interface_exists('Hgabka\\NodeBundle\\Api\\OpenApi\\OpenApiProviderInterface')) {
+            $container->register(NewsletterApiDescription::class)->addTag('hgabka_node.openapi_provider');
         }
     }
 }
