@@ -6,6 +6,9 @@ use Hgabka\EmailBundle\Enum\MessageStatusEnum;
 use Hgabka\EmailBundle\Enum\QueueStatusEnum;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class StatusEnumTest extends TestCase
 {
     public function testMessageStatuses(): void

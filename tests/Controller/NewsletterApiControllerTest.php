@@ -15,6 +15,9 @@ use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 
+/**
+ * @coversNothing
+ */
 class NewsletterApiControllerTest extends TestCase
 {
     public function testSubscribing(): void

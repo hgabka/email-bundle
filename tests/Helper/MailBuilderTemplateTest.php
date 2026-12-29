@@ -14,17 +14,19 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * The mail of a template type: subject, body, text part and layout. These tests pin the output of
  * createTemplateMessage() (the real send path), so it can be built from reusable parts without a change.
+ *
+ * @coversNothing
  */
 class MailBuilderTemplateTest extends TestCase
 {
+    use BuildsMailBuilder;
+
     public static function setUpBeforeClass(): void
     {
         if (!class_exists(Registry::class)) {
             self::markTestSkipped('doctrine/doctrine-bundle is not installed in the bundle itself.');
         }
     }
-
-    use BuildsMailBuilder;
 
     public function testSubjectBodyAndTextAreSubstitutedForEveryRecipient(): void
     {

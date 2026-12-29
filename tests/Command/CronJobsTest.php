@@ -11,6 +11,8 @@ use ReflectionClass;
 /**
  * The queues are declared as jobs of the cron bundle but are not run unless the project turns them on: the
  * projects handle them in their own ways (a timer, a worker), and a second sender would send every mail twice.
+ *
+ * @coversNothing
  */
 class CronJobsTest extends TestCase
 {

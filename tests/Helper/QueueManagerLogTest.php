@@ -12,6 +12,9 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\RouterInterface;
 
+/**
+ * @coversNothing
+ */
 class QueueManagerLogTest extends TestCase
 {
     protected function setUp(): void
@@ -19,6 +22,24 @@ class QueueManagerLogTest extends TestCase
         if (!class_exists(Registry::class)) {
             $this->markTestSkipped('doctrine/doctrine-bundle is not installed in the bundle itself.');
         }
+    }
+
+    public function testEnabledLoggingWritesAndReportsSuccess(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('info')->with('sending');
+
+        $this->assertTrue($this->manager(true, $logger)->log('sending'));
+    }
+
+    public function testDisabledLoggingIsSkippedUnlessForced(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('info')->with('forced');
+        $manager = $this->manager(false, $logger);
+
+        $this->assertFalse($manager->log('skipped'));
+        $this->assertTrue($manager->log('forced', true));
     }
 
     private function manager(bool $loggingEnabled, LoggerInterface $logger): QueueManager
@@ -41,23 +62,5 @@ class QueueManagerLogTest extends TestCase
             null,
             null,
         );
-    }
-
-    public function testEnabledLoggingWritesAndReportsSuccess(): void
-    {
-        $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())->method('info')->with('sending');
-
-        $this->assertTrue($this->manager(true, $logger)->log('sending'));
-    }
-
-    public function testDisabledLoggingIsSkippedUnlessForced(): void
-    {
-        $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())->method('info')->with('forced');
-        $manager = $this->manager(false, $logger);
-
-        $this->assertFalse($manager->log('skipped'));
-        $this->assertTrue($manager->log('forced', true));
     }
 }

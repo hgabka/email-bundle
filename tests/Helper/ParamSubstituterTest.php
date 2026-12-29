@@ -3,17 +3,20 @@
 namespace Hgabka\EmailBundle\Tests\Helper;
 
 use FilesystemIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use Hgabka\EmailBundle\Helper\MailHelper;
 use Hgabka\EmailBundle\Helper\ParamSubstituter;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouterInterface;
 
+/**
+ * @coversNothing
+ */
 class ParamSubstituterTest extends TestCase
 {
     private string $projectDir;
@@ -21,8 +24,8 @@ class ParamSubstituterTest extends TestCase
     protected function setUp(): void
     {
         $this->projectDir = sys_get_temp_dir() . '/hg_email_' . bin2hex(random_bytes(4));
-        mkdir($this->projectDir . '/public/img', 0777, true);
-        file_put_contents($this->projectDir . '/public/img/logo.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEElEQVR4nGNgYGD4z4AGAAARAgEAf2cmSgAAAABJRU5ErkJggg=='));
+        mkdir($this->projectDir . '/public/img', 0o777, true);
+        file_put_contents($this->projectDir . '/public/img/logo.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEElEQVR4nGNgYGD4z4AGAAARAgEAf2cmSgAAAABJRU5ErkJggg==', true));
     }
 
     protected function tearDown(): void
@@ -31,18 +34,6 @@ class ParamSubstituterTest extends TestCase
             $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
         rmdir($this->projectDir);
-    }
-
-    private function substituter(array|string|null $varChars = '%%', ?Request $request = null): ParamSubstituter
-    {
-        $stack = new RequestStack();
-        if ($request) {
-            $stack->push($request);
-        }
-        $router = $this->createStub(RouterInterface::class);
-        $router->method('getContext')->willReturn(new RequestContext('', 'GET', 'example.test', 'https'));
-
-        return new ParamSubstituter($stack, $router, new MailHelper(), sys_get_temp_dir(), $this->projectDir, $varChars);
     }
 
     public function testVarCharsDefaults(): void
@@ -97,7 +88,7 @@ class ParamSubstituterTest extends TestCase
 
     public function testNormalizeParamsExpandsObjectsIntoDottedKeys(): void
     {
-        $user = new class() {
+        $user = new class {
             public string $Email = 'a@example.com';
 
             public function getName(): string
@@ -117,7 +108,7 @@ class ParamSubstituterTest extends TestCase
 
     public function testObjectParamsDoNotBreakSubstitution(): void
     {
-        $user = new class() {
+        $user = new class {
             public string $Email = 'a@example.com';
 
             public function getName(): string
@@ -172,7 +163,7 @@ class ParamSubstituterTest extends TestCase
     {
         $html = $this->substituter()->setAbsoluteImageUrls('<img alt="" src="img/logo.png"><img src="img/missing.png">');
 
-        $this->assertStringContainsString('src="https://example.test' . 'img/logo.png"', $html);
+        $this->assertStringContainsString('src="https://example.testimg/logo.png"', $html);
         $this->assertStringContainsString('src="img/missing.png"', $html);
     }
 
@@ -257,5 +248,17 @@ class ParamSubstituterTest extends TestCase
         $html = $this->substituter()->prepareHtml(new Email(), '<img src="img/logo.png">', [], false, false);
 
         $this->assertSame('<img src="img/logo.png">', $html);
+    }
+
+    private function substituter(array|string|null $varChars = '%%', ?Request $request = null): ParamSubstituter
+    {
+        $stack = new RequestStack();
+        if ($request) {
+            $stack->push($request);
+        }
+        $router = $this->createStub(RouterInterface::class);
+        $router->method('getContext')->willReturn(new RequestContext('', 'GET', 'example.test', 'https'));
+
+        return new ParamSubstituter($stack, $router, new MailHelper(), sys_get_temp_dir(), $this->projectDir, $varChars);
     }
 }

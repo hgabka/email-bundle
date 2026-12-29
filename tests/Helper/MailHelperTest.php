@@ -7,6 +7,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
+/**
+ * @coversNothing
+ */
 class MailHelperTest extends TestCase
 {
     private MailHelper $helper;
@@ -46,10 +49,10 @@ class MailHelperTest extends TestCase
 
         $this->assertSame($address, $this->helper->translateEmailAddress($address));
         $this->assertSame('a@example.com', $this->helper->translateEmailAddress('a@example.com')->getAddress());
-        $this->assertEquals(new Address('a@example.com', 'Ann'), $this->helper->translateEmailAddress(['email' => 'a@example.com', 'name' => 'Ann']));
-        $this->assertEquals(new Address('a@example.com'), $this->helper->translateEmailAddress(['email' => 'a@example.com', 'name' => '']));
-        $this->assertEquals(new Address('a@example.com', 'Ann'), $this->helper->translateEmailAddress(['a@example.com' => 'Ann']));
-        $this->assertEquals(new Address('a@example.com'), $this->helper->translateEmailAddress(['a@example.com' => '']));
+        $this->assertThat($this->helper->translateEmailAddress(['email' => 'a@example.com', 'name' => 'Ann']), $this->equalTo(new Address('a@example.com', 'Ann')));
+        $this->assertThat($this->helper->translateEmailAddress(['email' => 'a@example.com', 'name' => '']), $this->equalTo(new Address('a@example.com')));
+        $this->assertThat($this->helper->translateEmailAddress(['a@example.com' => 'Ann']), $this->equalTo(new Address('a@example.com', 'Ann')));
+        $this->assertThat($this->helper->translateEmailAddress(['a@example.com' => '']), $this->equalTo(new Address('a@example.com')));
         $this->assertSame($address, $this->helper->translateEmailAddress([$address]));
     }
 

@@ -7,9 +7,9 @@ use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Helper\MailBuilder;
 use Hgabka\EmailBundle\Helper\RecipientManager;
 use Hgabka\EmailBundle\Message\UnsubscribeLinkMessageVar;
+use Hgabka\EmailBundle\Message\UnsubscribeUrlMessageVar;
 use Hgabka\EmailBundle\Model\AbstractMessageRecipientType;
 use Hgabka\EmailBundle\Recipient\SubscriberRecipientTypeInterface;
-use Hgabka\EmailBundle\Message\UnsubscribeUrlMessageVar;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -17,6 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The mail of a message (a newsletter): subject, body, the variables of the message and of the sender and recipient.
+ *
+ * @coversNothing
  */
 class MailBuilderMessageTest extends TestCase
 {
@@ -27,67 +29,6 @@ class MailBuilderMessageTest extends TestCase
         if (!class_exists(Registry::class)) {
             self::markTestSkipped('doctrine/doctrine-bundle is not installed in the bundle itself.');
         }
-    }
-
-    private function message(): Message
-    {
-        $message = new Message();
-        $message->translate('hu')
-            ->setSubject('Hírlevél')
-            ->setContentHtml('<p>Szia</p><p><a href="%%unsubscribe_url%%">link</a> %%unsubscribe_link%%</p>')
-            ->setContentText('Szia %%unsubscribe_url%%')
-        ;
-
-        return $message;
-    }
-
-    /**
-     * @return list<UnsubscribeUrlMessageVar|UnsubscribeLinkMessageVar>
-     */
-    private function unsubscribeVars(RecipientManager $recipients): array
-    {
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnArgument(0);
-        $router = $this->createStub(UrlGeneratorInterface::class);
-
-        $vars = [new UnsubscribeUrlMessageVar($router, $recipients), new UnsubscribeLinkMessageVar($router, $recipients)];
-        foreach ($vars as $var) {
-            $var->setTranslator($translator);
-        }
-
-        return $vars;
-    }
-
-    /**
-     * @return array{MailBuilder, Message} a builder with the unsubscribe variables, and a message for subscribers
-     */
-    private function subscriberMessage(): array
-    {
-        $subscribers = new class() extends AbstractMessageRecipientType implements SubscriberRecipientTypeInterface {
-            public function getMessageVariables(): array
-            {
-                return ['subscriber_name' => ['label' => 'Subscriber name']];
-            }
-
-            public function getName(): string
-            {
-                return 'subscribers';
-            }
-
-            public function getTitle(): string
-            {
-                return 'Subscribers';
-            }
-
-            protected function computeRecipients(): array|string
-            {
-                return [];
-            }
-        };
-        $recipients = $this->createStub(RecipientManager::class);
-        $recipients->method('getMessageRecipientType')->willReturn($subscribers);
-
-        return [$this->builder($this->template(), messageVars: $this->unsubscribeVars($recipients), recipientManager: $recipients), $this->message()->setToData([['type' => 'subscribers']])];
     }
 
     public function testWithoutAQueueTheUnsubscribeVariablesAreEmptyEvenWhenTheCallerGivesThem(): void
@@ -147,5 +88,66 @@ class MailBuilderMessageTest extends TestCase
 
         $this->assertSame('<p>H</p>', $translation->getContentHtml());
         $this->assertSame('T', $translation->getContentText());
+    }
+
+    private function message(): Message
+    {
+        $message = new Message();
+        $message->translate('hu')
+            ->setSubject('Hírlevél')
+            ->setContentHtml('<p>Szia</p><p><a href="%%unsubscribe_url%%">link</a> %%unsubscribe_link%%</p>')
+            ->setContentText('Szia %%unsubscribe_url%%')
+        ;
+
+        return $message;
+    }
+
+    /**
+     * @return list<UnsubscribeLinkMessageVar|UnsubscribeUrlMessageVar>
+     */
+    private function unsubscribeVars(RecipientManager $recipients): array
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnArgument(0);
+        $router = $this->createStub(UrlGeneratorInterface::class);
+
+        $vars = [new UnsubscribeUrlMessageVar($router, $recipients), new UnsubscribeLinkMessageVar($router, $recipients)];
+        foreach ($vars as $var) {
+            $var->setTranslator($translator);
+        }
+
+        return $vars;
+    }
+
+    /**
+     * @return array{MailBuilder, Message} a builder with the unsubscribe variables, and a message for subscribers
+     */
+    private function subscriberMessage(): array
+    {
+        $subscribers = new class extends AbstractMessageRecipientType implements SubscriberRecipientTypeInterface {
+            public function getMessageVariables(): array
+            {
+                return ['subscriber_name' => ['label' => 'Subscriber name']];
+            }
+
+            public function getName(): string
+            {
+                return 'subscribers';
+            }
+
+            public function getTitle(): string
+            {
+                return 'Subscribers';
+            }
+
+            protected function computeRecipients(): array|string
+            {
+                return [];
+            }
+        };
+        $recipients = $this->createStub(RecipientManager::class);
+        $recipients->method('getMessageRecipientType')->willReturn($subscribers);
+
+        return [$this->builder($this->template(), messageVars: $this->unsubscribeVars($recipients), recipientManager: $recipients), $this->message()->setToData([['type' => 'subscribers']])];
     }
 }

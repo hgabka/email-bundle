@@ -3,15 +3,15 @@
 namespace Hgabka\EmailBundle\Tests\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use Hgabka\EmailBundle\Entity\Message;
 use Hgabka\EmailBundle\Event\BuildTemplateMailEvent;
 use Hgabka\EmailBundle\Event\MailBuilderEvents;
+use Hgabka\EmailBundle\Helper\LayoutManager;
 use Hgabka\EmailBundle\Helper\TemplatePreview;
 use Hgabka\EmailBundle\Helper\TemplateSampleValues;
 use Hgabka\EmailBundle\Helper\TemplateTypeManager;
-use Hgabka\EmailBundle\Tests\Fixtures\WelcomeEmailTemplateType;
-use Hgabka\EmailBundle\Entity\Message;
-use Hgabka\EmailBundle\Helper\LayoutManager;
 use Hgabka\EmailBundle\Model\AbstractLayoutVar;
+use Hgabka\EmailBundle\Tests\Fixtures\WelcomeEmailTemplateType;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mime\Address;
@@ -20,6 +20,9 @@ use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
+/**
+ * @coversNothing
+ */
 class TemplatePreviewTest extends TestCase
 {
     use BuildsMailBuilder;
@@ -29,19 +32,6 @@ class TemplatePreviewTest extends TestCase
         if (!class_exists(Registry::class)) {
             self::markTestSkipped('doctrine/doctrine-bundle is not installed in the bundle itself.');
         }
-    }
-
-    private function preview(): TemplatePreview
-    {
-        $builder = $this->builder($this->template());
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnCallback(static fn (string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string => match ($id) {
-            'hg_email.preview.layout_body' => '<p>SAMPLE BODY</p>',
-            'hg_email.preview.recipient_name' => 'Sample Recipient',
-            default => $id,
-        });
-
-        return new TemplatePreview($builder, $this->typeManager, new TemplateSampleValues($translator), $this->substituter, $this->layouts, $this->utils, $translator);
     }
 
     public function testTheTemplateIsBuiltFromThePostedValuesOnly(): void
@@ -217,7 +207,7 @@ class TemplatePreviewTest extends TestCase
     {
         $builder = $this->builder($this->template());
         // a layout variable like a project's header image: embeds a part into the mail and returns its cid
-        $var = new class() extends AbstractLayoutVar {
+        $var = new class extends AbstractLayoutVar {
             public function getKey(): string
             {
                 return 'logo';
@@ -247,6 +237,19 @@ class TemplatePreviewTest extends TestCase
 
         $this->assertStringContainsString('<img src="data:image/png;base64,' . base64_encode('PNGDATA') . '"> X', $html);
         $this->assertStringNotContainsString('cid:', $html);
+    }
+
+    private function preview(): TemplatePreview
+    {
+        $builder = $this->builder($this->template());
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static fn (string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string => match ($id) {
+            'hg_email.preview.layout_body' => '<p>SAMPLE BODY</p>',
+            'hg_email.preview.recipient_name' => 'Sample Recipient',
+            default => $id,
+        });
+
+        return new TemplatePreview($builder, $this->typeManager, new TemplateSampleValues($translator), $this->substituter, $this->layouts, $this->utils, $translator);
     }
 
     private function extractAddress(string $address): string

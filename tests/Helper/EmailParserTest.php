@@ -6,6 +6,9 @@ use Exception;
 use Hgabka\EmailBundle\Helper\EmailParser;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class EmailParserTest extends TestCase
 {
     private const string RAW = "From: Sender <sender@example.com>\r\nTo: a@example.com,b@example.com\r\nCc: c@example.com\r\nSubject: Hello\r\n there\r\nX-Custom:   padded\r\n\r\nBody line 1\r\nBody line 2\r\n";

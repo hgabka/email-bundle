@@ -9,16 +9,11 @@ use Hgabka\EmailBundle\Tests\Fixtures\WelcomeEmailTemplateType;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @coversNothing
+ */
 class TemplateSampleValuesTest extends TestCase
 {
-    private function resolver(): TemplateSampleValues
-    {
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnCallback(static fn (string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string => ($locale ?? '-') . ':' . $id);
-
-        return new TemplateSampleValues($translator);
-    }
-
     public function testTheSampleOfTheAttributeIsPartOfTheVariable(): void
     {
         $var = new TemplateVar('Label', 'placeholder', 'block', 'ABC');
@@ -66,5 +61,13 @@ class TemplateSampleValuesTest extends TestCase
         $this->assertSame('«en:Recipient name»', $values['name']['value']);
         $this->assertSame('«en:mail_template.welcome.variable.order_number»', $values['order_number']['value']);
         $this->assertNull(new WelcomeEmailTemplateType()->getSampleValues());
+    }
+
+    private function resolver(): TemplateSampleValues
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static fn (string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string => ($locale ?? '-') . ':' . $id);
+
+        return new TemplateSampleValues($translator);
     }
 }

@@ -13,23 +13,11 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
+/**
+ * @coversNothing
+ */
 class ConfigurationAndExtensionTest extends TestCase
 {
-    private function container(): ContainerBuilder
-    {
-        $container = new ContainerBuilder();
-        $container->setParameter('kernel.project_dir', '/project');
-        $container->setParameter('kernel.logs_dir', '/project/var/log');
-        $container->setParameter('kernel.cache_dir', '/project/var/cache');
-
-        return $container;
-    }
-
-    private function process(array $config = []): array
-    {
-        return new Processor()->processConfiguration(new Configuration($this->container()), [$config]);
-    }
-
     public function testDefaults(): void
     {
         $config = $this->process();
@@ -58,7 +46,7 @@ class ConfigurationAndExtensionTest extends TestCase
     {
         $config = $this->process(['add_headers' => ['Precedence' => ['value' => 'bulk'], 'Sender' => ['type' => 'mailBoxList', 'value' => 'a@example.com']]]);
 
-        $this->assertEquals(['type' => 'text', 'value' => 'bulk'], $config['add_headers']['Precedence']);
+        $this->assertThat($config['add_headers']['Precedence'], $this->equalTo(['type' => 'text', 'value' => 'bulk']));
         $this->assertSame('mailBoxList', $config['add_headers']['Sender']['type']);
     }
 
@@ -88,7 +76,7 @@ class ConfigurationAndExtensionTest extends TestCase
         new HgabkaEmailExtension()->load([['send_limit' => 10, 'editor_role' => 'ROLE_MAIL', 'editable_lists' => true, 'subscriptions' => ['use_names' => false], 'template_var_chars' => '#']], $container);
 
         $this->assertSame('ROLE_MAIL', $container->getParameter('hg_email.editor_role'));
-        $this->assertSame(false, $container->getParameter('hg_email.subscriptions.use_names'));
+        $this->assertFalse($container->getParameter('hg_email.subscriptions.use_names'));
         $this->assertSame('attribute', $container->getParameter('hg_email.template_var_reader_type'));
         $this->assertSame(10, $container->getDefinition('hg_email.queue_manager')->getArgument(8));
         $this->assertSame(['prefix' => '#', 'postfix' => '#'], $container->getDefinition('hg_email.param_substituter')->getArgument(5));
@@ -135,5 +123,20 @@ class ConfigurationAndExtensionTest extends TestCase
         foreach ($tags as $interface => $tag) {
             $this->assertArrayHasKey($tag, $container->getAutoconfiguredInstanceof()[$interface]->getTags(), $interface);
         }
+    }
+
+    private function container(): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.project_dir', '/project');
+        $container->setParameter('kernel.logs_dir', '/project/var/log');
+        $container->setParameter('kernel.cache_dir', '/project/var/cache');
+
+        return $container;
+    }
+
+    private function process(array $config = []): array
+    {
+        return new Processor()->processConfiguration(new Configuration($this->container()), [$config]);
     }
 }
