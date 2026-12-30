@@ -312,6 +312,10 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 
 - Headless API: hírlevél listák, feliratkozás és leiratkozás (lásd [Headless JSON API](#headless-json-api)).
 
+## 8.14.2
+
+- Az időzített feladatok rövid, fordítható címet kaptak, ezt mutatja a `hgabka/cron-bundle` adminja a parancsnév helyett. A `hgabka/utils-bundle` 8.23 vagy újabb kell.
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).

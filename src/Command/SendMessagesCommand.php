@@ -16,7 +16,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 #[AsCommand(name: 'hgabka:email:send-messages', description: 'Sends messages in queue', hidden: false)]
 // Off by default: the projects handle the queues differently (a timer of their own, a worker). The project turns it on.
-#[AsCronJob(schedule: '* * * * *', enabled: false, description: 'hg_email.cron.send_messages')]
+#[AsCronJob(schedule: '* * * * *', enabled: false, description: 'hg_email.cron.send_messages', title: 'hg_email.cron.send_messages_title')]
 class SendMessagesCommand extends Command
 {
     public function __construct(protected readonly MessageSender $messageSender)
