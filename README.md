@@ -217,67 +217,23 @@ composer install
 vendor/bin/phpunit
 ```
 
-## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
+## 8.14.2
 
-A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ezért a mezők `datetime_immutable` típusúak lettek (az SQL oszloptípus ugyanaz, migráció nem kell). A getter `\DateTimeImmutable`-t ad, a setter ilyet vár:
+- Az időzített feladatok rövid, fordítható címet kaptak, ezt mutatja a `hgabka/cron-bundle` adminja a parancsnév helyett. A `hgabka/utils-bundle` 8.23 vagy újabb kell.
 
-- `Entity\Message`: `getSendAt()`/`setSendAt()`, `getSentAt()`/`setSentAt()`;
-- `Entity\EmailQueue`: `getSendAt()`/`setSendAt()`;
-- a `createdAt`/`updatedAt` mezők a `hgabka/utils-bundle` `TimestampableEntity` trait-jéből jönnek (minden entitásnál).
+## 8.14.0
 
-A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
+- Headless API: hírlevél listák, feliratkozás és leiratkozás (lásd [Headless JSON API](#headless-json-api)).
 
-## 8.3.0: visszatérési típusok (a recipient-típus hierarchiában is)
+## 8.13.0
 
-- A korábban típus nélküli metódusok kb. fele natív visszatérési típust kapott (178 → 85 típus nélküli), köztük a `RecipientTypeInterface`, a `MessageRecipientTypeInterface`, az `AbstractRecipientType`, az `AbstractMessageRecipientType` és a bundle saját recipient-típusai (`GeneralRecipientType`, `DefaultRecipientType`, `SubscribersMessageRecipientType`). **Aki saját recipient-típust ír (az interfészeket implementálja vagy az absztrakt osztályokat örökli), annak a felülírt metódusoknak is kompatibilis visszatérési típust kell adnia:** `getName(): string`, `getTitle(): string`, `isPublic(): bool`, `addFormFields(): void`, `getParams(): ?array`, `getParamDefaults(): array`, `getStaticParams(): array`, `getStaticParam(): mixed`, `setStaticParams(): static`, `setParams(): void`, `setManager(): void`, `setPriority(): void`, `getPriority(): ?int`, `getRecipients(): array`, `getRecipientCount(): int`, `getFormTemplate(): ?string`, `computeRecipients(): array|string` (az absztrakt `computeRecipients()`), `getMessageVariables(): array`, `getVariableValues(): array`, `alterHtmlBody(): string`; `MessageVarInterface::setPriority(): static`. A hgabka projektekben (portfolio, bap-sf8, autowallis-sf8, tranzit-sf8) ezek a felülírások már típusosak voltak, tehát nem kellett módosítani őket.
-- `AbstractRecipientType::addFormFields()` már nem ad vissza értéket (korábban `return $formBuilder;`, amit senki sem használt).
-- A típusok a docblockokból és a kódból jönnek, de csak ahol a PHPStan (9-es szint, Doctrine-bővítménnyel), a bundle tesztjei és az öt projekt tesztjei nem találtak ellentmondást.
+- Új: a levélsor parancsai (`hgabka:email:send-emails`, `hgabka:email:send-messages`) `#[AsCronJob]` jelölést kaptak (`* * * * *`), a `hgabka/cron-bundle` futtathatja őket. **Alapból ki vannak kapcsolva**: a projektek különbözőképp kezelik a sort (saját timer, worker), és egy második küldő minden levelet kétszer küldene el. A projekt a cron-bundle konfigurációjában kapcsolja be (`hgabka_cron: jobs: { 'hgabka:email:send-emails': true }`). A jelölések leírása fordítási kulcs (`hg_email.cron.send_emails`, `hg_email.cron.send_messages`), magyar és angol fordítással. A cron-bundle nélkül a jelölés nem csinál semmit. Követelmény: `hgabka/utils-bundle` ^8.15.0.
 
-## 8.4.0: PHP 8.4 és típusos property-k
+## 8.12.1
 
-- Minimum PHP 8.4.
-- Az osztályok property-i natív típust kaptak (ahol a kód ezt megengedi), a konstruktorban csak értékül adott paraméterek konstruktor-promóciót.
-- BC: ha egy osztály felülír egy ilyen property-t, a felülíró deklarációnak ugyanazt a típust kell viselnie (a PHP property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.5.
-
-## 8.5.0: natív típusok a visszatérési értékeken, paramétereken, property-ken
-
-- Újabb natív visszatérési típusok (a kódból, PHPStan-nal levezetve), paramétertípusok (a nem felülírt metódusokon) és property-típusok.
-- BC: ha egy osztály felülír egy ilyen metódust vagy property-t, a deklarációnak kompatibilisnek kell lennie (a property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.6.
-
-## 8.6.0: paramétertípusok az öröklési családokon
-
-- A bundle-ek belső felülírási családjainak paraméterei egyszerre kaptak natív típust (a tagok docblockjából), néhány metódus visszatérési típusa is (`LayoutVarInterface::getValue(): ?string`, `getI18nPrefix(): string`).
-- BC: a felülíró osztályok paraméterei nem lehetnek szűkebbek a szülőnél. Minimum `hgabka/utils-bundle` ^8.7.
-
-## 8.7.0: típusos osztálykonstansok és további típusok
-
-- Minden literális értékű osztálykonstans natív típust kapott (`public const string X = ...`, PHP 8.3+).
-- További visszatérési, paraméter- és property-típusok (PHPStan-nal levezetve, a docblockokból és az alapértékekből).
-- BC: ha egy osztály felülír egy típusos konstanst, a típusnak egyeznie vagy szűkebbnek kell lennie; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.8.
-
-## 8.8.0: további típusok, hibajavítások
-
-- `MailboxReader`: az `imap_*` szignatúrák szerinti típusok; üres találatnál nem `null`-t ad vissza (`: array`), a kapcsolatot a tárolás előtt ellenőrzi.
-- **A `bounce_checking.account.*` beállítások (host, port, user, pass, type) mostantól ténylegesen eljutnak a `MailboxReader`-hez** (az extension eddig az `account` szint nélkül olvasta őket, így a pattogás-ellenőrzés sosem kapott adatot).
-- `RecipientManager`, `SubscriptionManager`: típusok; ismeretlen címzett-típusnál nem `clone null`, hanem kivétel; `sendTemplateMail()` a sorba állításnál az üzenetek számát adja (`int|false`); `webversionAction()` érvénytelen levélnél 404-et ad.
-- BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
-- BC: a `MessageSender` halott, működésképtelen metódusai törölve: `sendMessage()`, `sendMessages()`, `getRecipientsForMessage()`, `getListsForMessage()`, `getListRecipientsForMessage()`, `getDefinedListRecipients()`, `getDefinedRecipientLists()`, `getTos()` (a `Message::getTo()`/`getToType()` már nem létezett; az éles küldés a `sendMessageQueue()`/`QueueManager` úton megy).
-
-## 8.8.1
-
-- Több szolgáltatásosztály `readonly class` lett; `switch` helyett `match`/`if` (`EmailVoter`, twig prepend).
-
-## 8.9.4
-
-- Nincs funkcionális változás: a bundle-ök közös verziót kaptak. Minimum: `hgabka/utils-bundle` ^8.9.4, `hgabka/media-bundle` ^8.9.4.
-
-## 8.10.0
-
-- Kódkarbantartás: PHPStan 5-7. szint hibamentes, a Sonata `renderWithExtraParams()` helyett `render()`, importok, `new` zárójelek nélkül.
-
-## 8.11.0
-
-- A fordítható entitások (`EmailLayout`, `EmailTemplate`, `Message`, `MessageList`) és fordításaik típusosak (`@implements TranslatableInterface<XTranslation>`, `TranslationInterface<X>`): a `$translations` `Collection`, a fordítások `$translatable` property-je a konkrét entitás típusú. A megszűnt `Hgabka\UtilsBundle\Entity\TranslatableTrait` helyett a `Traits\TranslatableTrait` használatos. A `MessageList` konstruktora inicializálja a fordításokat, és megkapta a hiányzó `getTranslationEntityClass()` metódust (a `translate()` eddig hibára futott rajta). Követelmény: `hgabka/utils-bundle` ^8.12.0.
+- Javítás: az előnézet és a webverzió nyelvválasztóján a „HU” és „EN” helyett a nyelv neve áll, a Symfony Intl szerint, az admin nyelvén és nagy kezdőbetűvel („Magyar”, „Angol”; angol admin mellett „Hungarian”, „English”). Ahol a nyelvnek nincs neve, a kód marad. A JSON válaszok új `localeNames` kulcsot kaptak (`TemplatePreview::localeNames()`), a `locales` változatlan.
+- Javítás: az előnézet kerete (modal és webverzió-oldal) a méretét a saját `style` attribútumából kapja, nem a `template_edit.css`-ből, így a böngésző gyorsítótárában maradt régi CSS mellett sem lesz 300×150 pixeles (a CSS-nek nincs verziószáma: bundle-frissítés után egyszeri Ctrl+F5 az egyéb új szabályokhoz kell).
+- Javítás: a mobil nézet most valóban mobilnak mutatja a levelet. A levelezők telefonon az `(max-device-width: …)` szabályokra a telefon szélességével válaszolnak, egy asztali böngészőben viszont a keret erre a monitor szélességét adná, ezért a szűk keretben sosem érvényesült a levél összeugró (mobil) elrendezése. Az előnézet a keretben az eszköz-szélesség (`min/max-device-width`, `-height`) szabályokat a keret méretére értelmezi. A gomb `title`-je (`hg_email.preview.mobile_title`) ezt elmondja. A megjelenítés a levélben lévő szabályokat használja: ha a levél sablonja nem ad mobil elrendezést (nincs `@media`, rögzített `width` attribútumok), az előnézet is szűk kereten vágott vagy görgethető levelet mutat, mint egy valódi telefon.
 
 ## 8.12.0
 
@@ -298,23 +254,67 @@ A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 - Javítás: **`MessageTranslation::setContentText()` a `contentHtml`-t írta felül** (elgépelés). A szöveges rész ezért sosem mentődött el (a szerkesztő űrlapon a `contentText` a `contentHtml` előtt jön, így a HTML megmaradt, a szöveges rész viszont üres): a kampány szöveges részét a `auto_create_text_parts` (alapból bekapcsolva) a HTML-ből állította elő. A javítás után a beírt szöveges rész mentődik, és ha nem üres, az megy ki. A meglévő, üres szöveges részű üzenetek változatlanok. A kikapcsolt `auto_create_text_parts`-szal futó projekteknél eddig szöveges rész nélkül mentek a levelek.
 - Javítás: a `List-Unsubscribe` fejléc csak érvényes címmel kerül a levélbe (a `#` mintaérték nem).
 
-## 8.12.1
+## 8.11.0
 
-- Javítás: az előnézet és a webverzió nyelvválasztóján a „HU” és „EN” helyett a nyelv neve áll, a Symfony Intl szerint, az admin nyelvén és nagy kezdőbetűvel („Magyar”, „Angol”; angol admin mellett „Hungarian”, „English”). Ahol a nyelvnek nincs neve, a kód marad. A JSON válaszok új `localeNames` kulcsot kaptak (`TemplatePreview::localeNames()`), a `locales` változatlan.
-- Javítás: az előnézet kerete (modal és webverzió-oldal) a méretét a saját `style` attribútumából kapja, nem a `template_edit.css`-ből, így a böngésző gyorsítótárában maradt régi CSS mellett sem lesz 300×150 pixeles (a CSS-nek nincs verziószáma: bundle-frissítés után egyszeri Ctrl+F5 az egyéb új szabályokhoz kell).
-- Javítás: a mobil nézet most valóban mobilnak mutatja a levelet. A levelezők telefonon az `(max-device-width: …)` szabályokra a telefon szélességével válaszolnak, egy asztali böngészőben viszont a keret erre a monitor szélességét adná, ezért a szűk keretben sosem érvényesült a levél összeugró (mobil) elrendezése. Az előnézet a keretben az eszköz-szélesség (`min/max-device-width`, `-height`) szabályokat a keret méretére értelmezi. A gomb `title`-je (`hg_email.preview.mobile_title`) ezt elmondja. A megjelenítés a levélben lévő szabályokat használja: ha a levél sablonja nem ad mobil elrendezést (nincs `@media`, rögzített `width` attribútumok), az előnézet is szűk kereten vágott vagy görgethető levelet mutat, mint egy valódi telefon.
+- A fordítható entitások (`EmailLayout`, `EmailTemplate`, `Message`, `MessageList`) és fordításaik típusosak (`@implements TranslatableInterface<XTranslation>`, `TranslationInterface<X>`): a `$translations` `Collection`, a fordítások `$translatable` property-je a konkrét entitás típusú. A megszűnt `Hgabka\UtilsBundle\Entity\TranslatableTrait` helyett a `Traits\TranslatableTrait` használatos. A `MessageList` konstruktora inicializálja a fordításokat, és megkapta a hiányzó `getTranslationEntityClass()` metódust (a `translate()` eddig hibára futott rajta). Követelmény: `hgabka/utils-bundle` ^8.12.0.
 
-## 8.13.0
+## 8.10.0
 
-- Új: a levélsor parancsai (`hgabka:email:send-emails`, `hgabka:email:send-messages`) `#[AsCronJob]` jelölést kaptak (`* * * * *`), a `hgabka/cron-bundle` futtathatja őket. **Alapból ki vannak kapcsolva**: a projektek különbözőképp kezelik a sort (saját timer, worker), és egy második küldő minden levelet kétszer küldene el. A projekt a cron-bundle konfigurációjában kapcsolja be (`hgabka_cron: jobs: { 'hgabka:email:send-emails': true }`). A jelölések leírása fordítási kulcs (`hg_email.cron.send_emails`, `hg_email.cron.send_messages`), magyar és angol fordítással. A cron-bundle nélkül a jelölés nem csinál semmit. Követelmény: `hgabka/utils-bundle` ^8.15.0.
+- Kódkarbantartás: PHPStan 5-7. szint hibamentes, a Sonata `renderWithExtraParams()` helyett `render()`, importok, `new` zárójelek nélkül.
 
-## 8.14.0
+## 8.9.4
 
-- Headless API: hírlevél listák, feliratkozás és leiratkozás (lásd [Headless JSON API](#headless-json-api)).
+- Nincs funkcionális változás: a bundle-ök közös verziót kaptak. Minimum: `hgabka/utils-bundle` ^8.9.4, `hgabka/media-bundle` ^8.9.4.
 
-## 8.14.2
+## 8.8.1
 
-- Az időzített feladatok rövid, fordítható címet kaptak, ezt mutatja a `hgabka/cron-bundle` adminja a parancsnév helyett. A `hgabka/utils-bundle` 8.23 vagy újabb kell.
+- Több szolgáltatásosztály `readonly class` lett; `switch` helyett `match`/`if` (`EmailVoter`, twig prepend).
+
+## 8.8.0: további típusok, hibajavítások
+
+- `MailboxReader`: az `imap_*` szignatúrák szerinti típusok; üres találatnál nem `null`-t ad vissza (`: array`), a kapcsolatot a tárolás előtt ellenőrzi.
+- **A `bounce_checking.account.*` beállítások (host, port, user, pass, type) mostantól ténylegesen eljutnak a `MailboxReader`-hez** (az extension eddig az `account` szint nélkül olvasta őket, így a pattogás-ellenőrzés sosem kapott adatot).
+- `RecipientManager`, `SubscriptionManager`: típusok; ismeretlen címzett-típusnál nem `clone null`, hanem kivétel; `sendTemplateMail()` a sorba állításnál az üzenetek számát adja (`int|false`); `webversionAction()` érvénytelen levélnél 404-et ad.
+- BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.9.
+- BC: a `MessageSender` halott, működésképtelen metódusai törölve: `sendMessage()`, `sendMessages()`, `getRecipientsForMessage()`, `getListsForMessage()`, `getListRecipientsForMessage()`, `getDefinedListRecipients()`, `getDefinedRecipientLists()`, `getTos()` (a `Message::getTo()`/`getToType()` már nem létezett; az éles küldés a `sendMessageQueue()`/`QueueManager` úton megy).
+
+## 8.7.0: típusos osztálykonstansok és további típusok
+
+- Minden literális értékű osztálykonstans natív típust kapott (`public const string X = ...`, PHP 8.3+).
+- További visszatérési, paraméter- és property-típusok (PHPStan-nal levezetve, a docblockokból és az alapértékekből).
+- BC: ha egy osztály felülír egy típusos konstanst, a típusnak egyeznie vagy szűkebbnek kell lennie; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél. Minimum `hgabka/utils-bundle` ^8.8.
+
+## 8.6.0: paramétertípusok az öröklési családokon
+
+- A bundle-ek belső felülírási családjainak paraméterei egyszerre kaptak natív típust (a tagok docblockjából), néhány metódus visszatérési típusa is (`LayoutVarInterface::getValue(): ?string`, `getI18nPrefix(): string`).
+- BC: a felülíró osztályok paraméterei nem lehetnek szűkebbek a szülőnél. Minimum `hgabka/utils-bundle` ^8.7.
+
+## 8.5.0: natív típusok a visszatérési értékeken, paramétereken, property-ken
+
+- Újabb natív visszatérési típusok (a kódból, PHPStan-nal levezetve), paramétertípusok (a nem felülírt metódusokon) és property-típusok.
+- BC: ha egy osztály felülír egy ilyen metódust vagy property-t, a deklarációnak kompatibilisnek kell lennie (a property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.6.
+
+## 8.4.0: PHP 8.4 és típusos property-k
+
+- Minimum PHP 8.4.
+- Az osztályok property-i natív típust kaptak (ahol a kód ezt megengedi), a konstruktorban csak értékül adott paraméterek konstruktor-promóciót.
+- BC: ha egy osztály felülír egy ilyen property-t, a felülíró deklarációnak ugyanazt a típust kell viselnie (a PHP property-típusok invariánsak). Minimum `hgabka/utils-bundle` ^8.5.
+
+## 8.3.0: visszatérési típusok (a recipient-típus hierarchiában is)
+
+- A korábban típus nélküli metódusok kb. fele natív visszatérési típust kapott (178 → 85 típus nélküli), köztük a `RecipientTypeInterface`, a `MessageRecipientTypeInterface`, az `AbstractRecipientType`, az `AbstractMessageRecipientType` és a bundle saját recipient-típusai (`GeneralRecipientType`, `DefaultRecipientType`, `SubscribersMessageRecipientType`). **Aki saját recipient-típust ír (az interfészeket implementálja vagy az absztrakt osztályokat örökli), annak a felülírt metódusoknak is kompatibilis visszatérési típust kell adnia:** `getName(): string`, `getTitle(): string`, `isPublic(): bool`, `addFormFields(): void`, `getParams(): ?array`, `getParamDefaults(): array`, `getStaticParams(): array`, `getStaticParam(): mixed`, `setStaticParams(): static`, `setParams(): void`, `setManager(): void`, `setPriority(): void`, `getPriority(): ?int`, `getRecipients(): array`, `getRecipientCount(): int`, `getFormTemplate(): ?string`, `computeRecipients(): array|string` (az absztrakt `computeRecipients()`), `getMessageVariables(): array`, `getVariableValues(): array`, `alterHtmlBody(): string`; `MessageVarInterface::setPriority(): static`. A hgabka projektekben (portfolio, bap-sf8, autowallis-sf8, tranzit-sf8) ezek a felülírások már típusosak voltak, tehát nem kellett módosítani őket.
+- `AbstractRecipientType::addFormFields()` már nem ad vissza értéket (korábban `return $formBuilder;`, amit senki sem használt).
+- A típusok a docblockokból és a kódból jönnek, de csak ahol a PHPStan (9-es szint, Doctrine-bővítménnyel), a bundle tesztjei és az öt projekt tesztjei nem találtak ellentmondást.
+
+## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
+
+A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ezért a mezők `datetime_immutable` típusúak lettek (az SQL oszloptípus ugyanaz, migráció nem kell). A getter `\DateTimeImmutable`-t ad, a setter ilyet vár:
+
+- `Entity\Message`: `getSendAt()`/`setSendAt()`, `getSentAt()`/`setSentAt()`;
+- `Entity\EmailQueue`: `getSendAt()`/`setSendAt()`;
+- a `createdAt`/`updatedAt` mezők a `hgabka/utils-bundle` `TimestampableEntity` trait-jéből jönnek (minden entitásnál).
+
+A `hgabka/utils-bundle` és a `hgabka/media-bundle` minimum verziója `^8.2`.
 
 ## Licenc
 
